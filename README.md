@@ -8,7 +8,7 @@
 [![Стек](https://img.shields.io/badge/stack-Tauri%202%20%7C%20React%2019%20%7C%20Rust-0a7c44.svg)](zapret-manager/package.json)
 [![CI](https://github.com/b1tn3zy2-arch/Zapret-Manager/actions/workflows/ci.yml/badge.svg)](https://github.com/b1tn3zy2-arch/Zapret-Manager/actions/workflows/ci.yml)
 
-> Актуально для релиза **1.0.2** (2026-11-23).
+> Актуально для релиза **1.1.0** (2026-12-10).
 
 ## Оглавление
 
@@ -115,9 +115,9 @@ pnpm dev
 
 | Артефакт | Размер | Назначение |
 | --- | --- | --- |
-| `Zapret_1.0.2_x64-setup.exe` | 308,33 МБ | NSIS-установщик со встроенным WebView2, русский и английский языки |
-| `Zapret_1.0.2_x64_ru-RU.msi` | 307,46 МБ | MSI-установщик со встроенным WebView2 (русская локаль) |
-| `ZapretManager_1.0.2_x64_portable.zip` | 25,5 МБ | Портативная версия: exe + `resources` + `icons` |
+| `Zapret_1.1.9_x64-setup.exe` | 308,33 МБ | NSIS-установщик со встроенным WebView2, русский и английский языки |
+| `Zapret_1.1.9_x64_ru-RU.msi` | 307,46 МБ | MSI-установщик со встроенным WebView2 (русская локаль) |
+| `ZapretManager_1.1.0_x64_portable.zip` | 25,5 МБ | Портативная версия: exe + `resources` + `icons` |
 | `SHA256SUMS.txt` | — | Контрольные суммы трёх артефактов |
 
 Установщики включают offline-рантайм WebView2, поэтому их размер около 300 МБ; интернет при установке не нужен.
