@@ -157,7 +157,7 @@ function DashboardHero({
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}
-      <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
+      <div className="flex min-w-0 flex-col items-center gap-3 sm:items-start">
         {/* Выводим текстовое содержимое в JSX. */}
         <Badge variant={badgeVariant}>
           {/* Выводим текстовое содержимое в JSX. */}
@@ -196,7 +196,7 @@ function DashboardHero({
 
       {/* Карта мира отдельным блоком справа: точка следует за местоположением IP. */}
       {/* Выводим текстовое содержимое в JSX. */}
-      <div className="hidden shrink-0 lg:block">
+      <div className="ml-10 hidden shrink-0 self-center lg:block">
         {/* Выводим текстовое содержимое в JSX. */}
         <ConnectionMapCard />
         {/* Выводим текстовое содержимое в JSX. */}

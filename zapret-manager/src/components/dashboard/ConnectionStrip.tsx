@@ -6,6 +6,12 @@ import { memo } from "react";
 import CountryFlag from "@/components/dashboard/CountryFlag";
 // Импортируем зависимости из модуля @/hooks/useNetworkInfo.
 import { useNetworkInfo } from "@/hooks/useNetworkInfo";
+// Импортируем зависимости из модуля @/hooks/usePing.
+import { usePing } from "@/hooks/usePing";
+// Импортируем зависимости из модуля @/lib/constants.
+import { PING_HOSTS } from "@/lib/constants";
+// Импортируем зависимости из модуля @/lib/pingUtils.
+import { formatPing, getPingColor, lastLatency } from "@/lib/pingUtils";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // — разделитель логических блоков —
@@ -22,6 +28,13 @@ function ConnectionStrip() {
   // ручная кнопка обновления больше не нужна.
   // Обрабатываем конструкцию: const { info } = useNetworkInfo().
   const { info } = useNetworkInfo();
+  // Пинг стоит прямо рядом с IP-адресом в той же строке.
+  // Обрабатываем конструкцию: const { history } = usePing().
+  const { history } = usePing();
+  // Обрабатываем конструкцию: const pingHost = PING_HOSTS[0]?.host ?? "".
+  const pingHost = PING_HOSTS[0]?.host ?? "";
+  // Обрабатываем конструкцию: const latency = lastLatency(history[pingHost] ?? []).
+  const latency = lastLatency(history[pingHost] ?? []);
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <span className=flex flex-wrap items-center gap-x-3 g….
@@ -54,6 +67,49 @@ function ConnectionStrip() {
       </span>
       {/* Выводим текстовое содержимое в JSX. */}
       <span className="text-text-primary font-mono">{info?.ip || EMPTY}</span>
+      {/* Пинг сразу после IP, на той же строке. */}
+      {/* Выводим текстовое содержимое в JSX. */}
+      <span className="flex items-center gap-1.5">
+        {/* Выводим текстовое содержимое в JSX. */}
+        <svg
+          // Обрабатываем конструкцию: width.
+          width="14"
+          // Обрабатываем конструкцию: height.
+          height="14"
+          // Обрабатываем конструкцию: viewBox.
+          viewBox="0 0 24 24"
+          // Обрабатываем конструкцию: fill.
+          fill={getPingColor(latency)}
+          // Обрабатываем конструкцию: aria-hidden.
+          aria-hidden="true"
+          // Продолжаем выражение.
+        >
+          {/* Выводим текстовое содержимое в JSX. */}
+          <rect x="3" y="15" width="3.4" height="6" rx="1" />
+          {/* Выводим текстовое содержимое в JSX. */}
+          <rect x="9" y="11" width="3.4" height="10" rx="1" />
+          {/* Выводим текстовое содержимое в JSX. */}
+          <rect x="15" y="7" width="3.4" height="14" rx="1" />
+          {/* Выводим текстовое содержимое в JSX. */}
+        </svg>
+        {/* Выводим текстовое содержимое в JSX. */}
+        <span className="text-text-secondary">
+          {t("dashboard.connection.ping")}:
+        </span>
+        {/* Выводим текстовое содержимое в JSX. */}
+        <span
+          // Обрабатываем конструкцию: className.
+          className="font-semibold tabular-nums"
+          // Обрабатываем конструкцию: style.
+          style={{ color: getPingColor(latency) }}
+          // Продолжаем выражение.
+        >
+          {/* Выводим текстовое содержимое в JSX. */}
+          {formatPing(latency)}
+          {/* Выводим текстовое содержимое в JSX. */}
+        </span>
+        {/* Выводим текстовое содержимое в JSX. */}
+      </span>
       {/* Выводим текстовое содержимое в JSX. */}
       <span className="text-text-tertiary truncate">
         {/* Выводим текстовое содержимое в JSX. */}
