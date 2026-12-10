@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { Badge, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/components/dashboard/StatusOrb.
 import StatusOrb from "@/components/dashboard/StatusOrb";
+// Импортируем зависимости из модуля @/components/dashboard/ConnectionMapCard.
+import ConnectionMapCard from "@/components/dashboard/ConnectionMapCard";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/i18n/types.
@@ -188,6 +190,15 @@ function DashboardHero({
         {children}
         {/* — разделитель логических блоков — */}
 
+        {/* Выводим текстовое содержимое в JSX. */}
+      </div>
+      {/* — разделитель логических блоков — */}
+
+      {/* Карта мира отдельным блоком справа: точка следует за местоположением IP. */}
+      {/* Выводим текстовое содержимое в JSX. */}
+      <div className="hidden shrink-0 lg:block">
+        {/* Выводим текстовое содержимое в JSX. */}
+        <ConnectionMapCard />
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
       {/* Выводим текстовое содержимое в JSX. */}

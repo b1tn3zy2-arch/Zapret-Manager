@@ -30,6 +30,11 @@ export interface NetworkInfo {
   city: string;
   // Обрабатываем конструкцию: isp.
   isp: string;
+  // Координаты для точки на карте; null — провайдер их не отдал.
+  // Обрабатываем конструкцию: lat.
+  lat?: number | null | undefined;
+  // Обрабатываем конструкцию: lon.
+  lon?: number | null | undefined;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —

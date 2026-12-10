@@ -331,6 +331,10 @@ fn test_network_info_serializes_camel_case() {
         city: "Амстердам".to_string(),
         // Выполняем операцию: isp: "Example".to_string(),.
         isp: "Example".to_string(),
+        // Выполняем операцию: lat: Some(52.37),.
+        lat: Some(52.37),
+        // Выполняем операцию: lon: Some(4.9),.
+        lon: Some(4.9),
         // Закрываем блок.
     })
     // Выполняем операцию: .expect("сериализуется");.
@@ -340,5 +344,34 @@ fn test_network_info_serializes_camel_case() {
     assert!(json.contains("\"countryCode\":\"NL\""));
     // Выполняем операцию: assert!(!json.contains("country_code"));.
     assert!(!json.contains("country_code"));
+    // Координаты уходят в json числами для точки на карте.
+    // Выполняем операцию: assert!(json.contains("\"lat\":52.37"));.
+    assert!(json.contains("\"lat\":52.37"));
+    // Выполняем операцию: assert!(json.contains("\"lon\":4.9"));.
+    assert!(json.contains("\"lon\":4.9"));
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_parse_primary_keeps_valid_coordinates.
+fn test_parse_primary_keeps_valid_coordinates() {
+    // Валидные координаты ipwho.is доходят до NetworkInfo.
+    // Выполняем операцию: let info = parse_primary(r#"{"success":true,"ip":"1.2.3.4","country":"France","country_code":"FR","city":"Paris","latitude":48.85,"longitude":2.35,"connection":{"isp":"Orange"}}"#).expect("парсится");.
+    let info = parse_primary(r#"{"success":true,"ip":"1.2.3.4","country":"France","country_code":"FR","city":"Paris","latitude":48.85,"longitude":2.35,"connection":{"isp":"Orange"}}"#).expect("парсится");
+    // Выполняем операцию: assert_eq!(info.lat, Some(48.85));.
+    assert_eq!(info.lat, Some(48.85));
+    // Выполняем операцию: assert_eq!(info.lon, Some(2.35));.
+    assert_eq!(info.lon, Some(2.35));
+
+    // Вне диапазона — отбрасываются, точка на карте не уезжает в космос.
+    // Выполняем операцию: let bad = parse_primary(r#"{"success":true,"ip":"1.2.3.4","latitude":999.0,"longitude":-999.0}"#).expect("парсится");.
+    let bad =
+        parse_primary(r#"{"success":true,"ip":"1.2.3.4","latitude":999.0,"longitude":-999.0}"#)
+            .expect("парсится");
+    // Выполняем операцию: assert_eq!(bad.lat, None);.
+    assert_eq!(bad.lat, None);
+    // Выполняем операцию: assert_eq!(bad.lon, None);.
+    assert_eq!(bad.lon, None);
     // Закрываем блок.
 }

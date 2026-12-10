@@ -68,6 +68,11 @@ pub struct NetworkInfo {
     pub city: String,
     // Выполняем операцию: pub isp: String,.
     pub isp: String,
+    // Координаты из ответа провайдера: точка на карте главного экрана.
+    // Выполняем операцию: pub lat: Option<f64>,.
+    pub lat: Option<f64>,
+    // Выполняем операцию: pub lon: Option<f64>,.
+    pub lon: Option<f64>,
     // Закрываем блок.
 }
 
@@ -85,6 +90,11 @@ struct PrimaryPayload {
     country_code: Option<String>,
     // Выполняем операцию: city: Option<String>,.
     city: Option<String>,
+    // ipwho.is отдаёт latitude/longitude числами.
+    // Выполняем операцию: latitude: Option<f64>,.
+    latitude: Option<f64>,
+    // Выполняем операцию: longitude: Option<f64>,.
+    longitude: Option<f64>,
     // Применяем атрибут к следующему объявлению.
     #[serde(default)]
     // Выполняем операцию: connection: Option<ConnectionPayload>,.
@@ -125,6 +135,11 @@ struct SecondaryPayload {
     #[serde(default, rename = "asnOrganization")]
     // Выполняем операцию: asn_organization: Option<String>,.
     asn_organization: Option<String>,
+    // freeipapi отдаёт latitude/longitude.
+    // Выполняем операцию: latitude: Option<f64>,.
+    latitude: Option<f64>,
+    // Выполняем операцию: longitude: Option<f64>,.
+    longitude: Option<f64>,
     // Закрываем блок.
 }
 
@@ -142,6 +157,11 @@ struct FallbackPayload {
     city: Option<String>,
     // Выполняем операцию: org: Option<String>,.
     org: Option<String>,
+    // ipapi.co отдаёт lat/lon.
+    // Выполняем операцию: lat: Option<f64>,.
+    lat: Option<f64>,
+    // Выполняем операцию: lon: Option<f64>,.
+    lon: Option<f64>,
     // Закрываем блок.
 }
 
@@ -444,6 +464,20 @@ pub async fn ping_hosts_inner(
     // Закрываем блок.
 }
 
+/// Координаты провайдера проверяются по диапазону: точка на карте
+/// не должна уезжать за пределы мира из-за битого ответа.
+// Объявляем функцию sanitize_coords.
+fn sanitize_coords(lat: Option<f64>, lon: Option<f64>) -> (Option<f64>, Option<f64>) {
+    // Объявляем переменную good .
+    let good = |value: Option<f64>, min: f64, max: f64| {
+        // Выполняем операцию: value.filter(|x| x.is_finite() && *x >= min && *x <= max).
+        value.filter(|x| x.is_finite() && *x >= min && *x <= max)
+    };
+    // Выполняем операцию: (good(lat, -90.0, 90.0), good(lon, -180.0, 180.0)).
+    (good(lat, -90.0, 90.0), good(lon, -180.0, 180.0))
+    // Закрываем блок.
+}
+
 // Объявляем функцию from_primary.
 fn from_primary(payload: PrimaryPayload) -> Option<NetworkInfo> {
     // Проверяем условие: !payload.success {.
@@ -464,6 +498,9 @@ fn from_primary(payload: PrimaryPayload) -> Option<NetworkInfo> {
         // Выполняем операцию: .unwrap_or_default();.
         .unwrap_or_default();
 
+    // Объявляем переменную (lat, lon) .
+    let (lat, lon) = sanitize_coords(payload.latitude, payload.longitude);
+
     // Выполняем операцию: Some(NetworkInfo {.
     Some(NetworkInfo {
         // Выполняем операцию: ip,.
@@ -476,6 +513,10 @@ fn from_primary(payload: PrimaryPayload) -> Option<NetworkInfo> {
         city: payload.city.unwrap_or_default(),
         // Выполняем операцию: isp,.
         isp,
+        // Выполняем операцию: lat,.
+        lat,
+        // Выполняем операцию: lon,.
+        lon,
         // Закрываем блок.
     })
     // Закрываем блок.
@@ -485,6 +526,9 @@ fn from_primary(payload: PrimaryPayload) -> Option<NetworkInfo> {
 fn from_fallback(payload: FallbackPayload) -> Option<NetworkInfo> {
     // Объявляем переменную ip .
     let ip = payload.ip?;
+
+    // Объявляем переменную (lat, lon) .
+    let (lat, lon) = sanitize_coords(payload.lat, payload.lon);
 
     // Выполняем операцию: Some(NetworkInfo {.
     Some(NetworkInfo {
@@ -498,6 +542,10 @@ fn from_fallback(payload: FallbackPayload) -> Option<NetworkInfo> {
         city: payload.city.unwrap_or_default(),
         // Выполняем операцию: isp: payload.org.unwrap_or_default(),.
         isp: payload.org.unwrap_or_default(),
+        // Выполняем операцию: lat,.
+        lat,
+        // Выполняем операцию: lon,.
+        lon,
         // Закрываем блок.
     })
     // Закрываем блок.
@@ -517,6 +565,9 @@ pub fn parse_secondary(raw: &str) -> Option<NetworkInfo> {
     // Объявляем переменную ip .
     let ip = payload.ip_address?;
 
+    // Объявляем переменную (lat, lon) .
+    let (lat, lon) = sanitize_coords(payload.latitude, payload.longitude);
+
     // Выполняем операцию: Some(NetworkInfo {.
     Some(NetworkInfo {
         // Выполняем операцию: ip,.
@@ -529,6 +580,10 @@ pub fn parse_secondary(raw: &str) -> Option<NetworkInfo> {
         city: payload.city_name.unwrap_or_default(),
         // Выполняем операцию: isp: payload.asn_organization.unwrap_or_default(),.
         isp: payload.asn_organization.unwrap_or_default(),
+        // Выполняем операцию: lat,.
+        lat,
+        // Выполняем операцию: lon,.
+        lon,
         // Закрываем блок.
     })
     // Закрываем блок.

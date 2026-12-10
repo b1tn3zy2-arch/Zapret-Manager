@@ -182,6 +182,10 @@ export interface NetworkInfo {
   city: string;
   // Обрабатываем конструкцию: isp.
   isp: string;
+  // Обрабатываем конструкцию: lat.
+  lat?: number | null | undefined;
+  // Обрабатываем конструкцию: lon.
+  lon?: number | null | undefined;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —

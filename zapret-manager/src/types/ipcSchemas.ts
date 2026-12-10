@@ -302,6 +302,11 @@ export const NetworkInfoSchema = z
     city: z.string().max(120),
     // Обрабатываем конструкцию: isp.
     isp: z.string().max(160),
+    // Координаты для точки на карте; старые ответы бэкенда их не имели.
+    // Обрабатываем конструкцию: lat.
+    lat: z.number().finite().nullable().optional(),
+    // Обрабатываем конструкцию: lon.
+    lon: z.number().finite().nullable().optional(),
     // Закрываем текущий блок.
   })
   // Продолжаем цепочку вызовов.

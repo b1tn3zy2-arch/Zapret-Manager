@@ -310,6 +310,10 @@ fn test_network_key_normalized_without_ip() {
         city: "Moscow".to_string(),
         // Выполняем операцию: ip: "1.2.3.4".to_string(),.
         ip: "1.2.3.4".to_string(),
+        // Выполняем операцию: lat: None,.
+        lat: None,
+        // Выполняем операцию: lon: None,.
+        lon: None,
         // Закрываем блок.
     };
 

@@ -2186,6 +2186,8 @@ export const en = {
       ip: "IP address",
       // Обрабатываем конструкцию: isp.
       isp: "Provider",
+      // Обрабатываем конструкцию: ping.
+      ping: "Ping",
       // Обрабатываем конструкцию: failed.
       failed: "Could not detect IP: {error}",
       // Закрываем текущий блок.
