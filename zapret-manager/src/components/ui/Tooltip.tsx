@@ -409,7 +409,7 @@ export default function Tooltip({
         // Обрабатываем конструкцию: onBlur.
         onBlur={handleLeave}
         // Обрабатываем конструкцию: className.
-        className={cn("inline-flex", wrapperClassName)}
+        className={cn("inline-flex items-center", wrapperClassName)}
         // Продолжаем выражение.
       >
         {/* Выводим текстовое содержимое в JSX. */}

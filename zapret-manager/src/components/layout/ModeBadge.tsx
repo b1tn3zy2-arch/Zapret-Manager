@@ -27,6 +27,9 @@ function ModeBadge({ onClick }: ModeBadgeProps) {
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const { label, tone } = status === vpn ? { label: t(set….
+  // Переходные состояния и ошибка не схлопываются в OFF: бейдж обязан
+  // показывать «подключение» и «ошибку» как отдельные состояния.
+  // Обрабатываем конструкцию: const { label, tone } =.
   const { label, tone } =
     // Обрабатываем конструкцию: status.
     status === "vpn"
@@ -39,9 +42,20 @@ function ModeBadge({ onClick }: ModeBadgeProps) {
         ? // Обрабатываем конструкцию: ?.
           // Продолжаем предыдущую конструкцию.
           { label: t("settings.vpn.badgeDpi"), tone: "dpi" as const }
-        : // Обрабатываем конструкцию: :.
-          // Продолжаем предыдущую конструкцию.
-          { label: t("settings.vpn.badgeOff"), tone: "off" as const };
+        : status === "connecting"
+          ? // Обрабатываем конструкцию: ?.
+            // Продолжаем предыдущую конструкцию.
+            {
+              label: t("settings.vpn.badgeConnecting"),
+              tone: "busy" as const,
+            }
+          : status === "error"
+            ? // Обрабатываем конструкцию: ?.
+              // Продолжаем предыдущую конструкцию.
+              { label: t("settings.vpn.badgeError"), tone: "error" as const }
+            : // Обрабатываем конструкцию: :.
+              // Продолжаем предыдущую конструкцию.
+              { label: t("settings.vpn.badgeOff"), tone: "off" as const };
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <button type=button onClick={onClick} aria-label={t(s….
@@ -65,7 +79,12 @@ function ModeBadge({ onClick }: ModeBadgeProps) {
         // Обрабатываем конструкцию: tone.
         tone === "dpi" && "bg-accent-primary/15 text-accent-primary",
         // Обрабатываем конструкцию: tone.
-        tone === "off" && "text-text-tertiary bg-glass-bg"
+        tone === "off" && "text-text-tertiary bg-glass-bg",
+        // Обрабатываем конструкцию: tone.
+        tone === "busy" &&
+          "bg-accent-warning/15 text-accent-warning motion-safe:animate-pulse",
+        // Обрабатываем конструкцию: tone.
+        tone === "error" && "bg-accent-danger/15 text-accent-danger"
         // Закрываем выражение или список аргументов.
       )}
       // Продолжаем выражение.

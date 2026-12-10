@@ -1,10 +1,12 @@
 // Подключаем модули: std::path::{Path, PathBuf};.
 use std::path::{Path, PathBuf};
+// Подключаем модули: std::sync::atomic::{AtomicBool, Ordering};.
+use std::sync::atomic::{AtomicBool, Ordering};
 // Подключаем модули: std::sync::Mutex;.
 use std::sync::Mutex;
 
-// Подключаем модули: serde::Serialize;.
-use serde::Serialize;
+// Подключаем модули: serde::{Deserialize, Serialize};.
+use serde::{Deserialize, Serialize};
 // Подключаем модули: tauri::{AppHandle, Emitter, State};.
 use tauri::{AppHandle, Emitter, State};
 
@@ -12,8 +14,11 @@ use tauri::{AppHandle, Emitter, State};
 use crate::commands::log_reader::{
     // Выполняем операцию: spawn_log_reader, strategy_line, system_line, EVENT_STR.
     spawn_log_reader,
+    // Выполняем операцию: strategy_line.
     strategy_line,
+    // Выполняем операцию: system_line.
     system_line,
+    // Выполняем операцию: EVENT_STRATEGY_LOG.
     EVENT_STRATEGY_LOG,
     // Закрываем блок.
 };
@@ -36,7 +41,7 @@ use crate::security::sanitize::escape_for_cmd;
 // Подключаем модули: crate::strategy::runner::{cleanup_games, prepare_run, r.
 use crate::strategy::runner::{cleanup_games, prepare_run, resolve_winws_path, GameRequest};
 // Подключаем модули: crate::winapi_helpers::{args_to_command_line, is_pid_al.
-use crate::winapi_helpers::{args_to_command_line, is_pid_alive, shell_execute_runas};
+use crate::winapi_helpers::{args_to_command_line, shell_execute_runas};
 
 // Объявляем константу EVENT_STRATEGY_STARTED.
 pub const EVENT_STRATEGY_STARTED: &str = "strategy-started";
@@ -44,6 +49,10 @@ pub const EVENT_STRATEGY_STARTED: &str = "strategy-started";
 pub const EVENT_STRATEGY_STOPPED: &str = "strategy-stopped";
 // Объявляем константу NO_UPDATE_CHECK_ENV.
 pub const NO_UPDATE_CHECK_ENV: &str = "NO_UPDATE_CHECK=1";
+// Объявляем константу EVENT_AUTO_PROBE.
+pub const EVENT_AUTO_PROBE: &str = "auto-probe";
+// Флаг отмены автоподбора, выставляется командой cancel_auto_probe.
+static AUTO_PROBE_CANCEL: AtomicBool = AtomicBool::new(false);
 
 // Применяем атрибут к следующему объявлению.
 #[derive(Default)]
@@ -142,6 +151,7 @@ pub fn build_arguments(bat_path: &Path, log_path: &Path) -> AppResult<String> {
     Ok(format!(
         // Выполняем операцию: "/d /s /c \"set \"{NO_UPDATE_CHECK_ENV}\" && call {bat}.
         "/d /s /c \"set \"{NO_UPDATE_CHECK_ENV}\" && call {bat} > {log} 2>&1\"" // Закрываем выражение или коллекцию.
+                                                                                // Закрываем выражение или список аргументов.
     ))
     // Закрываем блок.
 }
@@ -186,6 +196,63 @@ async fn ensure_empty_log(log_path: &Path) -> AppResult<()> {
 
     // Выполняем операцию: tokio::fs::write(log_path, "").await.map_err(AppError::.
     tokio::fs::write(log_path, "").await.map_err(AppError::Io)
+    // Закрываем блок.
+}
+
+/// Ждёт, пока legacy-стратегия запустит winws, и возвращает его PID.
+///
+/// `.bat` стартует обход через `start`, а сам cmd завершается через
+/// пару секунд. Если отслеживать только cmd, карточка показывала
+/// ошибку при реально работающем обходе. Потомки ищутся по дереву
+/// процессов cmd, поэтому чужие winws не привязываются.
+// Объявляем функцию wait_for_winws_children.
+async fn wait_for_winws_children(parent: u32) -> Vec<u32> {
+    // Опрос в блокирующем пуле: снимок процессов синхронный.
+    tokio::task::spawn_blocking(move || {
+        // Объявляем переменную deadline .
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+
+        // Повторяем, пока выполняется условие.
+        while std::time::Instant::now() < deadline {
+            // Объявляем переменную winws .
+            let winws = crate::commands::winws::find_winws_pids();
+            // Объявляем переменную children .
+            let children: Vec<u32> = crate::winapi_helpers::process_tree(parent)
+                // Выполняем операцию: .into_iter().
+                .into_iter()
+                // Выполняем операцию: .filter(|pid| winws.contains(pid)).
+                .filter(|pid| winws.contains(pid))
+                // Выполняем операцию: .collect();.
+                .collect();
+
+            // Проверяем условие: !children.is_empty() {.
+            if !children.is_empty() {
+                // Консоль, открытую `start`, скрываем сразу после старта.
+                // Перебираем элементы коллекции.
+                for pid in &children {
+                    // Выполняем операцию: crate::winapi_helpers::hide_process_console(*pid);.
+                    crate::winapi_helpers::hide_process_console(*pid);
+                    // Закрываем блок.
+                }
+
+                // Возвращаем результат из функции.
+                return children;
+                // Закрываем блок.
+            }
+
+            // Выполняем операцию: std::thread::sleep(std::time::Duration::from_millis(250));.
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: Vec::new().
+        Vec::new()
+        // Закрываем блок.
+    })
+    // Выполняем операцию: .await.
+    .await
+    // Выполняем операцию: .unwrap_or_default().
+    .unwrap_or_default()
     // Закрываем блок.
 }
 
@@ -435,7 +502,12 @@ pub async fn run_strategy(
         "Стратегия {strategy_id} запущена, cmd PID {pid}, лог {}",
         // Выполняем операцию: log_path.display().
         log_path.display() // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
     );
+
+    // Дочерние winws: cmd завершается, а обход продолжает работать.
+    // Выполняем операцию: let children = wait_for_winws_children(pid).await;.
+    let children = wait_for_winws_children(pid).await;
 
     // Выполняем операцию: state.insert(.
     state.insert(
@@ -445,6 +517,8 @@ pub async fn run_strategy(
         RunningProcess {
             // Выполняем операцию: pid,.
             pid,
+            // Выполняем операцию: children,.
+            children,
             // Выполняем операцию: log_path: log_path.clone(),.
             log_path: log_path.clone(),
             // Выполняем операцию: started_at,.
@@ -492,8 +566,10 @@ fn games_summary(games: &crate::strategy::games_hostlist::GamesPayload) -> Strin
         "Игры: домены {}, IP {} → {}",
         // Выполняем операцию: games.domains_count, games.ips_count, target.
         games.domains_count,
+        // Выполняем операцию: games.ips_count.
         games.ips_count,
         target // Закрываем выражение или коллекцию.
+               // Закрываем выражение или список аргументов.
     )
     // Закрываем блок.
 }
@@ -583,6 +659,7 @@ pub async fn run_strategy_native(
             "winws.exe не найден: {}",
             // Выполняем операцию: winws_path.display().
             winws_path.display() // Закрываем выражение или коллекцию.
+                                 // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -596,6 +673,7 @@ pub async fn run_strategy_native(
         "Запуск winws.exe напрямую для стратегии {strategy_id}: {}",
         // Выполняем операцию: prepared.config.source_filename.
         prepared.config.source_filename // Закрываем выражение или коллекцию.
+                                        // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную launched .
@@ -628,6 +706,7 @@ pub async fn run_strategy_native(
             "Встроенный движок: winws.exe запущен напрямую (PID {pid}), групп фильтров {}",
             // Выполняем операцию: prepared.config.filter_groups_count().
             prepared.config.filter_groups_count() // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
         ),
         // Закрываем выражение или коллекцию.
     )];
@@ -658,6 +737,9 @@ pub async fn run_strategy_native(
         RunningProcess {
             // Выполняем операцию: pid,.
             pid,
+            // Прямой запуск отслеживает сам winws: дочерних процессов нет.
+            // Выполняем операцию: children: Vec::new(),.
+            children: Vec::new(),
             // Выполняем операцию: log_path: log_path.clone(),.
             log_path: log_path.clone(),
             // Выполняем операцию: started_at,.
@@ -876,6 +958,7 @@ async fn run_legacy_with_games(
         "Стратегия {strategy_id} запущена, cmd PID {pid}, лог {}",
         // Выполняем операцию: log_path.display().
         log_path.display() // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -895,6 +978,10 @@ async fn run_legacy_with_games(
         // Закрываем выражение или коллекцию.
     );
 
+    // Дочерние winws: cmd завершается, а обход продолжает работать.
+    // Выполняем операцию: let children = wait_for_winws_children(pid).await;.
+    let children = wait_for_winws_children(pid).await;
+
     // Выполняем операцию: state.insert(.
     state.insert(
         // Выполняем операцию: strategy_id.clone(),.
@@ -903,6 +990,8 @@ async fn run_legacy_with_games(
         RunningProcess {
             // Выполняем операцию: pid,.
             pid,
+            // Выполняем операцию: children,.
+            children,
             // Выполняем операцию: log_path: log_path.clone(),.
             log_path: log_path.clone(),
             // Выполняем операцию: started_at,.
@@ -959,9 +1048,18 @@ pub async fn stop_strategy(
             usize::from(stopped)
             // Закрываем блок.
         }
-        // Выполняем операцию: None => 0,.
-        None => 0,
-        // Закрываем блок.
+        // Записи нет: приложение перезапускалось или статус уже сбросился,
+        // а winws мог остаться висеть. Явная остановка должна гарантированно
+        // погасить обход, иначе он продолжает работать в фоне.
+        None => {
+            // Объявляем переменную orphans .
+            let orphans = kill_winws_for_shutdown().await;
+
+            // Выполняем операцию: usize::from(orphans > 0).
+            usize::from(orphans > 0)
+            // Закрываем блок.
+        } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Выполняем операцию: cleanup_games();.
@@ -1036,7 +1134,18 @@ pub async fn check_strategy_status(
     // Объявляем переменную started_at .
     let started_at = entry.started_at;
     // Объявляем переменную running .
-    let running = entry.handle.is_running();
+    let running = entry.is_alive();
+    // В legacy-режиме живой обход - это дочерний winws, а не cmd.
+    // Объявляем переменную winws_pids .
+    let winws_pids = if entry.children.is_empty() {
+        // Обычный случай: отслеживается сам процесс.
+        vec![pid]
+    // Закрываем блок.
+    } else {
+        // .bat: cmd уже мог завершиться.
+        entry.children.clone()
+        // Закрываем блок.
+    };
 
     // Проверяем условие: running {.
     if running {
@@ -1047,8 +1156,8 @@ pub async fn check_strategy_status(
         return Ok(ProcessStatus {
             // Выполняем операцию: running: true,.
             running: true,
-            // Выполняем операцию: winws_pids: vec![pid],.
-            winws_pids: vec![pid],
+            // Выполняем операцию: winws_pids,.
+            winws_pids,
             // Выполняем операцию: started_at: Some(started_at),.
             started_at: Some(started_at),
             // Выполняем операцию: uptime: Some(now_millis().saturating_sub(started_at)),.
@@ -1098,8 +1207,8 @@ pub async fn list_running_processes(
                 log_path: entry.log_path.to_string_lossy().to_string(),
                 // Выполняем операцию: started_at: entry.started_at,.
                 started_at: entry.started_at,
-                // Выполняем операцию: alive: is_pid_alive(entry.pid),.
-                alive: is_pid_alive(entry.pid),
+                // Выполняем операцию: alive: entry.is_alive(),.
+                alive: entry.is_alive(),
                 // Закрываем блок.
             };
             // Выполняем операцию: state.insert(strategy_id, entry);.
@@ -1133,6 +1242,356 @@ pub async fn kill_all_processes(state: State<'_, ProcessManager>) -> AppResult<u
     // Закрываем блок.
 }
 
+/// Останавливает все запущенные стратегии перед заменой файлов
+/// обновлением. Без этого `WinDivert64.sys` остаётся загруженным и
+/// не перезаписывается (`os error 32`). Заодно вычищаются чужие
+/// winws.exe, держащие те же файлы.
+// Объявляем функцию stop_all_for_update.
+pub async fn stop_all_for_update(app: &AppHandle, manager: &ProcessManager) -> usize {
+    // Объявляем переменную stopped .
+    let mut stopped = 0usize;
+
+    // Перебираем зарегистрированные стратегии.
+    for id in manager.ids() {
+        // Проверяем условие: let Some(pid) = manager.terminate(&id) {.
+        if let Some(pid) = manager.terminate(&id) {
+            // Проверяем условие: spawn_blocking_kill_tree(pid).await.unwrap_or(false) {.
+            if spawn_blocking_kill_tree(pid).await.unwrap_or(false) {
+                // Выполняем операцию: stopped += 1;.
+                stopped += 1;
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }
+        // Сообщаем интерфейсу, что стратегия остановлена.
+        let _ = app.emit(EVENT_STRATEGY_STOPPED, &id);
+        // Закрываем блок.
+    }
+
+    // Добиваем незарегистрированные winws.exe, держащие файлы.
+    let killed = kill_winws_for_shutdown().await;
+
+    // Приложение может не быть от администратора, а winws.exe запускается
+    // с повышением прав: обычный taskkill не убивает elevated-процесс.
+    // Перед заменой WinDivert64.sys пробуем повышенный taskkill.
+    #[cfg(windows)]
+    // Выполняем операцию: crate::commands::winws::kill_winws_elevated_for_update().
+    crate::commands::winws::kill_winws_elevated_for_update();
+    // Выполняем операцию: cleanup_games();.
+    cleanup_games();
+
+    // Проверяем условие: stopped > 0 || killed > 0 {.
+    if stopped > 0 || killed > 0 {
+        // Выполняем операцию: tracing::info!(.
+        tracing::info!(
+            // Выполняем операцию: "Перед обновлением остановлено стратегий: {stopped}, winws.exe: {killed}".
+            "Перед обновлением остановлено стратегий: {stopped}, winws.exe: {killed}" // Закрываем выражение или список аргументов.
+                                                                                      // Закрываем выражение или список аргументов.
+        );
+        // Выполняем операцию: let _ = app.emit(.
+        let _ = app.emit(
+            // Выполняем операцию: EVENT_STRATEGY_LOG,.
+            EVENT_STRATEGY_LOG,
+            // Выполняем операцию: vec![system_line(.
+            vec![system_line(
+                // Выполняем операцию: "warn",.
+                "warn",
+                // Выполняем операцию: format!(.
+                format!(
+                    // Выполняем операцию: "Обновление стратегий: остановлено процессов winws.exe: {killed}".
+                    "Обновление стратегий: остановлено процессов winws.exe: {killed}" // Закрываем выражение или коллекцию.
+                                                                                      // Закрываем выражение или список аргументов.
+                ),
+                // Закрываем выражение или коллекцию.
+            )],
+            // Закрываем выражение или коллекцию.
+        );
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: stopped + killed.
+    stopped + killed
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[derive(Debug, Clone, Deserialize)]
+// Применяем атрибут к следующему объявлению.
+#[serde(rename_all = "camelCase")]
+// Объявляем структуру ProbeRequest.
+pub struct ProbeRequest {
+    // Выполняем операцию: pub strategy_id: String,.
+    pub strategy_id: String,
+    // Выполняем операцию: pub path: String,.
+    pub path: String,
+    // Сервисы стратегии нужны существующему замеру рейтинга.
+    #[serde(default)]
+    // Выполняем операцию: pub services: Vec<String>,.
+    pub services: Vec<String>,
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[derive(Debug, Clone, Serialize)]
+// Применяем атрибут к следующему объявлению.
+#[serde(rename_all = "camelCase")]
+// Объявляем структуру ProbeOutcome.
+pub struct ProbeOutcome {
+    // Выполняем операцию: pub strategy_id: String,.
+    pub strategy_id: String,
+    // Выполняем операцию: pub reachable: usize,.
+    pub reachable: usize,
+    // Выполняем операцию: pub total: usize,.
+    pub total: usize,
+    // Выполняем операцию: pub youtube: bool,.
+    pub youtube: bool,
+    // Выполняем операцию: pub discord: bool,.
+    pub discord: bool,
+    // Закрываем блок.
+}
+
+/// Останавливает только процесс, запущенный самим подбором.
+///
+/// В отличие от `stop_strategy`, не ищет осиротевшие `winws.exe`:
+/// иначе фоновая проверка могла бы погасить стратегию, которую
+/// пользователь запустил вручную.
+async fn stop_probe_strategy(app: &AppHandle, state: &ProcessManager, strategy_id: &str) {
+    // Записи нет — подбор уже ничего не запускал или пользователь
+    // заменил его своей стратегией.
+    let Some(pid) = state.terminate(strategy_id) else {
+        // Возвращаем результат из функции.
+        return;
+        // Закрываем блок.
+    };
+
+    // Гасим только дерево процесса подбора.
+    let _ = spawn_blocking_kill_tree(pid).await;
+    // Убираем временные файлы игровых профилей.
+    cleanup_games();
+    // Сообщаем интерфейсу, что проверка этой стратегии завершена.
+    let _ = app.emit(EVENT_STRATEGY_STOPPED, strategy_id);
+    // Закрываем блок.
+}
+
+/// Подбирает стратегию: запускает каждую по очереди, проверяет
+/// доступность YouTube/Discord и останавливает обход.
+///
+/// Запуск требует прав администратора: иначе каждая стратегия
+/// показывала бы отдельный запрос UAC.
+// Объявляем функцию auto_probe_strategies.
+#[tauri::command]
+// Объявляем функцию auto_probe_strategies.
+pub async fn auto_probe_strategies(
+    // Выполняем операцию: app: AppHandle,.
+    app: AppHandle,
+    // Выполняем операцию: state: State<'_, ProcessManager>,.
+    state: State<'_, ProcessManager>,
+    // Выполняем операцию: scan: State<'_, ScanState>,.
+    scan: State<'_, ScanState>,
+    // Выполняем операцию: xray: State<'_, XrayRuntime>,.
+    xray: State<'_, XrayRuntime>,
+    // Выполняем операцию: strategies: Vec<ProbeRequest>,.
+    strategies: Vec<ProbeRequest>,
+    // Фоновый подбор не должен останавливать стратегию или VPN пользователя.
+    background: Option<bool>,
+    // Закрываем выражение или коллекцию.
+) -> AppResult<Vec<ProbeOutcome>> {
+    // Проверяем условие: !crate::winapi_helpers::is_process_elevated() {.
+    if !crate::winapi_helpers::is_process_elevated() {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom(
+            // Выполняем операцию: "Автоподбор требует запуска приложения от имени администратора.
+            "Автоподбор требует запуска приложения от имени администратора",
+            // Закрываем выражение или список аргументов.
+        ));
+        // Закрываем блок.
+    }
+
+    // Ограничиваем перебор, чтобы случайный длинный список не занял часы.
+    // Объявляем переменную candidates .
+    let candidates: Vec<ProbeRequest> = strategies.into_iter().take(64).collect();
+    // Объявляем переменную total .
+    let total = candidates.len();
+    // Объявляем переменную results .
+    let mut results: Vec<ProbeOutcome> = Vec::with_capacity(total);
+    // Выполняем операцию: AUTO_PROBE_CANCEL.store(false, Ordering::Relaxed);.
+    AUTO_PROBE_CANCEL.store(false, Ordering::Relaxed);
+    // Фоновый режим включён только для скрытого автоподбора.
+    let background = background.unwrap_or(false);
+
+    // Перебираем элементы коллекции.
+    for (index, item) in candidates.iter().enumerate() {
+        // Проверяем условие: AUTO_PROBE_CANCEL.load(Ordering::Relaxed) {.
+        if AUTO_PROBE_CANCEL.load(Ordering::Relaxed) {
+            // Выполняем операцию: break;.
+            break;
+            // Закрываем блок.
+        }
+
+        // Скрытый подбор уступает пользователю: если он уже запустил
+        // стратегию или подключил VPN, ничего не останавливаем.
+        if background && (!state.ids().is_empty() || xray.xray.is_running()) {
+            // Выполняем операцию: break;.
+            break;
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: let _ = app.emit(.
+        let _ = app.emit(
+            // Выполняем операцию: EVENT_AUTO_PROBE,.
+            EVENT_AUTO_PROBE,
+            // Выполняем операцию: serde_json::json!({.
+            serde_json::json!({
+                // Выполняем операцию: "stage": "start",.
+                "stage": "start",
+                // Выполняем операцию: "index": index,.
+                "index": index,
+                // Выполняем операцию: "total": total,.
+                "total": total,
+                // Выполняем операцию: "strategyId": item.strategy_id,.
+                "strategyId": item.strategy_id,
+                // Закрываем блок.
+            }),
+            // Закрываем выражение или коллекцию.
+        );
+
+        // Объявляем переменную launched .
+        let launched = run_strategy_auto(
+            // Выполняем операцию: app.clone(),.
+            app.clone(),
+            // Выполняем операцию: state.clone(),.
+            state.clone(),
+            // Выполняем операцию: scan.clone(),.
+            scan.clone(),
+            // Выполняем операцию: xray.clone(),.
+            xray.clone(),
+            // Выполняем операцию: item.strategy_id.clone(),.
+            item.strategy_id.clone(),
+            // Выполняем операцию: item.path.clone(),.
+            item.path.clone(),
+            // Выполняем операцию: Vec::new(),.
+            Vec::new(),
+            // Закрываем выражение или коллекцию.
+        )
+        // Выполняем операцию: .await;.
+        .await;
+
+        // Даём winws время поднять фильтры и загрузить списки.
+        // Объявляем переменную probes .
+        let mut probes = Vec::new();
+        // Проверяем условие: launched.is_ok() {.
+        if launched.is_ok() {
+            // Выполняем операцию: tokio::time::sleep(std::time::Duration::from_secs(8)).await;.
+            tokio::time::sleep(std::time::Duration::from_secs(8)).await;
+            // Пользователь подключил VPN — гасим только свой процесс
+            // и прекращаем фоновую проверку.
+            if xray.xray.is_running() {
+                // Выполняем операцию: stop_probe_strategy(…).await;.
+                stop_probe_strategy(&app, state.inner(), &item.strategy_id).await;
+                // Выполняем операцию: break;.
+                break;
+                // Закрываем блок.
+            }
+            // Пользователь запустил свою стратегию — не приписываем
+            // ему чужие замеры и ничего не останавливаем.
+            if !state.contains(&item.strategy_id) {
+                // Выполняем операцию: break;.
+                break;
+                // Закрываем блок.
+            }
+            // Выполняем операцию: probes = crate::commands::network::probe_sites_inner().await;.
+            probes = crate::commands::network::probe_sites_inner().await;
+            // Замер рейтинга обновляет данные карточек стратегий.
+            // Объявляем переменную _ .
+            let _ = crate::commands::strategy_rating::measure_strategy_rating(
+                // Выполняем операцию: crate::commands::strategy_rating::StrategyMeasurementInput {.
+                crate::commands::strategy_rating::StrategyMeasurementInput {
+                    // Выполняем операцию: strategy_id: item.strategy_id.clone(),.
+                    strategy_id: item.strategy_id.clone(),
+                    // Выполняем операцию: strategy_path: item.path.clone(),.
+                    strategy_path: item.path.clone(),
+                    // Выполняем операцию: services: item.services.clone(),.
+                    services: item.services.clone(),
+                    // Закрываем блок.
+                },
+                // Закрываем выражение или коллекцию.
+            )
+            // Выполняем операцию: .await;.
+            .await;
+            // Закрываем блок.
+        }
+
+        // Останавливаем обход перед следующей стратегией.
+        // Объявляем переменную _ .
+        stop_probe_strategy(&app, state.inner(), &item.strategy_id).await;
+
+        // Объявляем переменную reachable .
+        let reachable = probes.iter().filter(|probe| probe.ok).count();
+        // Выполняем операцию: results.push(ProbeOutcome {.
+        results.push(ProbeOutcome {
+            // Выполняем операцию: strategy_id: item.strategy_id.clone(),.
+            strategy_id: item.strategy_id.clone(),
+            // Выполняем операцию: reachable,.
+            reachable,
+            // Выполняем операцию: total: probes.len(),.
+            total: probes.len(),
+            // Выполняем операцию: youtube: probes.iter().any(|probe| probe.name == "youtube" && probe.ok),.
+            youtube: probes
+                // Выполняем операцию: .iter().
+                .iter()
+                // Выполняем операцию: .any(|probe| probe.name == "youtube" && probe.ok).
+                .any(|probe| probe.name == "youtube" && probe.ok),
+            // Выполняем операцию: discord: probes.iter().any(|probe| probe.name == "discord" && probe.ok),.
+            discord: probes
+                // Выполняем операцию: .iter().
+                .iter()
+                // Выполняем операцию: .any(|probe| probe.name == "discord" && probe.ok).
+                .any(|probe| probe.name == "discord" && probe.ok),
+            // Закрываем блок.
+        });
+
+        // Выполняем операцию: let _ = app.emit(.
+        let _ = app.emit(
+            // Выполняем операцию: EVENT_AUTO_PROBE,.
+            EVENT_AUTO_PROBE,
+            // Выполняем операцию: serde_json::json!({.
+            serde_json::json!({
+                // Выполняем операцию: "stage": "done",.
+                "stage": "done",
+                // Выполняем операцию: "index": index,.
+                "index": index,
+                // Выполняем операцию: "total": total,.
+                "total": total,
+                // Выполняем операцию: "strategyId": item.strategy_id,.
+                "strategyId": item.strategy_id,
+                // Закрываем блок.
+            }),
+            // Закрываем выражение или коллекцию.
+        );
+
+        // Пауза между стратегиями, чтобы фильтры успели выгрузиться.
+        // Выполняем операцию: tokio::time::sleep(std::time::Duration::from_secs(1)).await;.
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: let _ = app.emit(EVENT_AUTO_PROBE, serde_json::json!({ "stage": "finished" }));.
+    let _ = app.emit(EVENT_AUTO_PROBE, serde_json::json!({ "stage": "finished" }));
+
+    // Выполняем операцию: Ok(results).
+    Ok(results)
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[tauri::command]
+// Объявляем функцию cancel_auto_probe.
+pub fn cancel_auto_probe() {
+    // Выполняем операцию: AUTO_PROBE_CANCEL.store(true, Ordering::Relaxed);.
+    AUTO_PROBE_CANCEL.store(true, Ordering::Relaxed);
+    // Закрываем блок.
+}
+
 // Выполняем операцию: pub async fn kill_winws_for_shutdown() -> usize {.
 pub async fn kill_winws_for_shutdown() -> usize {
     // Выполняем операцию: tokio::task::spawn_blocking(kill_winws_by_name).
@@ -1146,9 +1605,6 @@ pub async fn kill_winws_for_shutdown() -> usize {
 
 // Выполняем операцию: pub async fn cleanup_orphans(app: &AppHandle, manager: .
 pub async fn cleanup_orphans(app: &AppHandle, manager: &ProcessManager) {
-    // Выполняем операцию: cleanup_games();.
-    cleanup_games();
-
     // Объявляем переменную stale .
     let stale = manager.ids();
 
@@ -1160,33 +1616,47 @@ pub async fn cleanup_orphans(app: &AppHandle, manager: &ProcessManager) {
             "Найдено {} незакрытых процессов от прошлого запуска",
             // Выполняем операцию: stale.len().
             stale.len() // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: manager.clear();.
         manager.clear();
         // Закрываем блок.
     }
 
-    // Объявляем переменную killed .
-    let killed = kill_winws_by_name();
+    // Уборка теперь идёт в фоне уже после появления окна: если
+    // пользователь успел запустить стратегию, её winws.exe убивать
+    // нельзя — иначе первый же запуск оборвётся. Пустой менеджер
+    // означает, что приложение ещё ничего не запускало. Сгенерированные
+    // hostlist-файлы игр удаляются там же: запущенная стратегия может
+    // ещё читать их.
+    // Проверяем условие: manager.ids().is_empty() {.
+    if manager.ids().is_empty() {
+        // Выполняем операцию: cleanup_games();.
+        cleanup_games();
 
-    // Проверяем условие: killed > 0 {.
-    if killed > 0 {
-        // Выполняем операцию: tracing::warn!("Остановлено осиротевших winws.exe: {kil.
-        tracing::warn!("Остановлено осиротевших winws.exe: {killed}");
-        // Объявляем переменную line .
-        let line = system_line(
-            // Выполняем операцию: "warn",.
-            "warn",
-            // Выполняем операцию: format!(.
-            format!(
-                // Выполняем операцию: "При запуске приложения остановлено {killed} процессов .
-                "При запуске приложения остановлено {killed} процессов winws.exe, оставшихся от прошлого сеанса"
+        // Объявляем переменную killed .
+        let killed = kill_winws_by_name();
+
+        // Проверяем условие: killed > 0 {.
+        if killed > 0 {
+            // Выполняем операцию: tracing::warn!("Остановлено осиротевших winws.exe: {kil.
+            tracing::warn!("Остановлено осиротевших winws.exe: {killed}");
+            // Объявляем переменную line .
+            let line = system_line(
+                // Выполняем операцию: "warn",.
+                "warn",
+                // Выполняем операцию: format!(.
+                format!(
+                    // Выполняем операцию: "При запуске приложения остановлено {killed} процессов .
+                    "При запуске приложения остановлено {killed} процессов winws.exe, оставшихся от прошлого сеанса"
+                // Закрываем выражение или коллекцию.
+                ),
             // Закрываем выражение или коллекцию.
-            ),
-        // Закрываем выражение или коллекцию.
-        );
-        // Объявляем переменную _ .
-        let _ = app.emit(EVENT_STRATEGY_LOG, vec![line]);
+            );
+            // Объявляем переменную _ .
+            let _ = app.emit(EVENT_STRATEGY_LOG, vec![line]);
+            // Закрываем блок.
+        }
         // Закрываем блок.
     }
 

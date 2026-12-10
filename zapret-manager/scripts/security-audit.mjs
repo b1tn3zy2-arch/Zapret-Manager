@@ -1,26 +1,46 @@
 import { readFile, readdir } from "node:fs/promises";
+// Импортируем зависимости из модуля node:path.
 import path from "node:path";
+// Импортируем зависимости из модуля node:process.
 import process from "node:process";
 
+// Объявляем константу ROOT.
 const ROOT = process.cwd();
+// Объявляем константу SRC.
 const SRC = path.join(ROOT, "src");
+// Объявляем константу RUST_SRC.
 const RUST_SRC = path.join(ROOT, "src-tauri", "src");
+// Объявляем константу SKIP_DIRS.
 const SKIP_DIRS = new Set(["node_modules", "dist", "target", "gen", ".git"]);
 
+// Объявляем константу FORBIDDEN_PATTERNS.
 const FORBIDDEN_PATTERNS = [
+  // Выводим текстовое содержимое в JSX.
   { name: "dangerouslySetInnerHTML", pattern: /dangerouslySetInnerHTML/ },
+  // Выводим текстовое содержимое в JSX.
   { name: "eval(", pattern: /\beval\s*\(/ },
+  // Выводим текстовое содержимое в JSX.
   { name: "new Function(", pattern: /new\s+Function\s*\(/ },
+  // Выводим текстовое содержимое в JSX.
   { name: "innerHTML =", pattern: /\.innerHTML\s*=/ },
+  // Выводим текстовое содержимое в JSX.
   { name: "document.write", pattern: /document\.write\s*\(/ },
+  // Выводим текстовое содержимое в JSX.
   {
+    // Обрабатываем конструкцию: name: "http:// in source".
     name: "http:// in source",
+    // Выполняем операцию: pattern: /http:\/\/(?!localhost|ipc\.localhost|www\.w3\.org)/.
     pattern: /http:\/\/(?!localhost|ipc\.localhost|www\.w3\.org)/,
+    // Закрываем текущий блок.
   },
+  // Закрываем массив или коллекцию.
 ];
 
+// Объявляем константу RUST_PATTERNS.
 const RUST_PATTERNS = [
+  // Выводим текстовое содержимое в JSX.
   { name: "unwrap()", pattern: /\.unwrap\s*\(\s*\)/ },
+  // Выводим текстовое содержимое в JSX.
   { name: "expect()", pattern: /\.expect\s*\(\s*"[^"]*"\s*\)/ },
   { name: "panic!()", pattern: /\bpanic!\s*\(/ },
 ];

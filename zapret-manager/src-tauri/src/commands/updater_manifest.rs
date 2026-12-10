@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 
 // Подключаем модули: crate::error::{AppError, AppResult};.
 use crate::error::{AppError, AppResult};
+// Подключаем модули: crate::commands::updater_backup::BACKUP_DIR_NAME;.
+use crate::commands::updater_backup::BACKUP_DIR_NAME;
 
 // Объявляем константу MANIFEST_NAME.
 pub const MANIFEST_NAME: &str = "installed.json";
@@ -103,22 +105,103 @@ pub fn read_manifest(backup: &Path) -> Vec<String> {
     // Закрываем блок.
 }
 
+/// Собирает относительные пути всех файлов бэкапа в общий список:
+/// файлы, отсутствующие в целевом бэкапе, откат удалит из рабочей папки.
+fn collect_backed_up_files(root: &Path, into: &mut Vec<String>) {
+    // Выполняем операцию: collect_into(root, root, into);.
+    collect_into(root, root, into);
+    // Закрываем блок.
+}
+
+// Обход дерева бэкапа: пути считаются от его корня, а не от подкаталога.
+fn collect_into(base: &Path, current: &Path, into: &mut Vec<String>) {
+    // Проверяем условие: let Ok(entries) = std::fs::read_dir(current) {.
+    if let Ok(entries) = std::fs::read_dir(current) {
+        // Перебираем элементы коллекции.
+        for entry in entries.flatten() {
+            // Объявляем переменную path .
+            let path = entry.path();
+
+            // Проверяем условие: path.is_dir() {.
+            if path.is_dir() {
+                // Выполняем операцию: collect_into(base, &path, into);.
+                collect_into(base, &path, into);
+                // Закрываем блок.
+            } else if let Ok(relative) = path.strip_prefix(base) {
+                // Объявляем переменную name .
+                let name = relative.to_string_lossy().replace('\\', "/");
+
+                // Проверяем условие: !into.contains(&name) {.
+                if !into.contains(&name) {
+                    // Выполняем операцию: into.push(name);.
+                    into.push(name);
+                    // Закрываем блок.
+                }
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+    // Закрываем блок.
+}
+
+/// Удаляет пакетные файлы, которых нет в целевом бэкапе: сначала список
+/// нового пакета, затем — известные файлы соседних пакетов. Манифест
+/// одного пакета не знает файлов другого: без объединения откат
+/// 2.0.0 → 1.10.3 оставлял оба набора стратегий (46 вместо 23).
+/// Пользовательские файлы в манифесты не попадают и не трогаются.
 // Объявляем функцию remove_installed_extras.
 pub fn remove_installed_extras(backup: &Path, dir: &Path) -> usize {
+    // Объявляем переменную installed .
+    let mut installed = read_manifest(backup);
+    // Объявляем переменную backups_root .
+    let backups_root = dir.join(BACKUP_DIR_NAME);
+
+    // Проверяем условие: let Ok(entries) = std::fs::read_dir(&backups_root) {.
+    if let Ok(entries) = std::fs::read_dir(&backups_root) {
+        // Перебираем элементы коллекции.
+        for entry in entries.flatten() {
+            // Проверяем условие: entry.path() == backup {.
+            if entry.path() == backup {
+                // Выполняем операцию: continue;.
+                continue;
+                // Закрываем блок.
+            }
+
+            // Перебираем элементы коллекции.
+            for known in read_manifest(&entry.path()) {
+                // Проверяем условие: !installed.contains(&known) {.
+                if !installed.contains(&known) {
+                    // Выполняем операцию: installed.push(known);.
+                    installed.push(known);
+                    // Закрываем блок.
+                }
+                // Закрываем блок.
+            }
+
+            // Манифест соседнего пакета может отсутствовать или не знать
+            // своих же файлов (старые бэкапы писались до манифестов):
+            // физические файлы соседних бэкапов тоже пакетные.
+            // Выполняем операцию: collect_backed_up_files(&entry.path(), &mut installed);.
+            collect_backed_up_files(&entry.path(), &mut installed);
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
     // Объявляем переменную removed .
     let mut removed = 0usize;
 
     // Перебираем элементы коллекции.
-    for entry in read_manifest(backup) {
+    for entry in installed {
         // Объявляем переменную Some(relative) .
         let Some(relative) = sanitize(&entry) else {
-            // Выполняем операцию: tracing::warn!("Пропущен небезопасный путь манифеста: {.
-            tracing::warn!("Пропущен небезопасный путь манифеста: {entry}");
             // Выполняем операцию: continue;.
             continue;
             // Закрываем блок.
         };
 
+        // Файл был до обновления — его восстановит copy_tree.
         // Проверяем условие: backup.join(&relative).exists() {.
         if backup.join(&relative).exists() {
             // Выполняем операцию: continue;.
@@ -129,19 +212,8 @@ pub fn remove_installed_extras(backup: &Path, dir: &Path) -> usize {
         // Объявляем переменную target .
         let target = dir.join(&relative);
 
-        // Объявляем переменную removed_ok .
-        let removed_ok = if target.is_dir() {
-            // Выполняем операцию: std::fs::remove_dir_all(&target).is_ok().
-            std::fs::remove_dir_all(&target).is_ok()
-        // Закрываем блок.
-        } else {
-            // Выполняем операцию: std::fs::remove_file(&target).is_ok().
-            std::fs::remove_file(&target).is_ok()
-            // Закрываем блок.
-        };
-
-        // Проверяем условие: removed_ok {.
-        if removed_ok {
+        // Проверяем условие: target.is_file() && std::fs::remove_file(&target).is_ok() {.
+        if target.is_file() && std::fs::remove_file(&target).is_ok() {
             // Выполняем операцию: removed += 1;.
             removed += 1;
             // Закрываем блок.

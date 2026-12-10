@@ -19,8 +19,8 @@ use serde::{Deserialize, Serialize};
 // Подключаем модули: sha2::{Digest, Sha256};.
 use sha2::{Digest, Sha256};
 
-// Подключаем модули: crate::commands::network::{fetch_network_info, NetworkI.
-use crate::commands::network::{fetch_network_info, NetworkInfo};
+// Подключаем модули: crate::commands::network::{fetch_network_info_direct, NetworkI.
+use crate::commands::network::{fetch_network_info_direct, NetworkInfo};
 // Подключаем модули: crate::commands::vpn_store::app_data_dir;.
 use crate::commands::vpn_store::app_data_dir;
 // Подключаем модули: crate::error::{AppError, AppResult};.
@@ -387,6 +387,7 @@ fn norm_key(info: &Option<NetworkInfo>) -> String {
         normalize_text(&info.country_code),
         // Выполняем операцию: normalize_text(&info.city).
         normalize_text(&info.city) // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: hash_string(&source).
@@ -537,6 +538,10 @@ async fn measure_services(services: &[String]) -> StrategyMeasurementSummary {
     let client = reqwest::Client::builder()
         // Выполняем операцию: .timeout(Duration::from_millis(MEASURE_TIMEOUT_MS)).
         .timeout(Duration::from_millis(MEASURE_TIMEOUT_MS))
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить пробы в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .ok();.
@@ -857,7 +862,7 @@ pub async fn measure_strategy_rating(
     // Объявляем переменную strategy_hash .
     let strategy_hash = strategy_hash(&input.strategy_path).await?;
     // Объявляем переменную network_info .
-    let network_info = fetch_network_info().await.ok();
+    let network_info = fetch_network_info_direct().await.ok();
     // Объявляем переменную network .
     let network = norm_key(&network_info);
     // Объявляем переменную machine .
@@ -924,7 +929,7 @@ pub async fn get_strategy_ratings(
     // Закрываем выражение или коллекцию.
 ) -> AppResult<Vec<StrategyRatingRecord>> {
     // Объявляем переменную network_info .
-    let network_info = fetch_network_info().await.ok();
+    let network_info = fetch_network_info_direct().await.ok();
     // Объявляем переменную network .
     let network = norm_key(&network_info);
     // Объявляем переменную machine .

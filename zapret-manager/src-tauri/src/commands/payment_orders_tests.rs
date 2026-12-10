@@ -233,3 +233,72 @@ async fn test_create_payment_order_rejects_bad_devices() {
     assert!(error.to_string().contains("устройств"));
     // Закрываем блок.
 }
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_parse_autologin_token.
+fn test_parse_autologin_token() {
+    // Выполняем операцию: assert_eq!(.
+    assert_eq!(
+        // Выполняем операцию: parse_autologin_token(r#"{"success":true,"data":{"token":".
+        parse_autologin_token(r#"{"success":true,"data":{"token":"abc123"}}"#).expect("токен"),
+        // Выполняем операцию: "abc123".
+        "abc123" // Закрываем выражение или коллекцию.
+                 // Закрываем выражение или список аргументов.
+    );
+    // Выполняем операцию: assert_eq!(.
+    assert_eq!(
+        // Выполняем операцию: parse_autologin_token(r#"{"access_token":"xyz"}"#).expe.
+        parse_autologin_token(r#"{"access_token":"xyz"}"#).expect("токен"),
+        // Выполняем операцию: "xyz".
+        "xyz" // Закрываем выражение или коллекцию.
+              // Закрываем выражение или список аргументов.
+    );
+    // Выполняем операцию: assert!(parse_autologin_token(r#"{"success":true}"#).is_e.
+    assert!(parse_autologin_token(r#"{"success":true}"#).is_err());
+    // Выполняем операцию: assert!(parse_autologin_token("not json").is_err());.
+    assert!(parse_autologin_token("not json").is_err());
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_parse_service_id_and_payment.
+fn test_parse_service_id_and_payment() {
+    // Числовой id в data.
+    // Выполняем операцию: assert_eq!(parse_service_id(r#"{"success":true,"data":{"id":1.
+    assert_eq!(
+        // Выполняем операцию: parse_service_id(r#"{"success":true,"data":{"id":1,"price":30}.
+        parse_service_id(r#"{"success":true,"data":{"id":1,"price":30}}"#).expect("id"),
+        // Выполняем операцию: "1".
+        "1" // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+    );
+    // Строковый service_id без обёртки data.
+    // Выполняем операцию: assert_eq!(parse_service_id(r#"{"service_id":"reset-7"}"#).e.
+    assert_eq!(
+        // Выполняем операцию: parse_service_id(r#"{"service_id":"reset-7"}"#).expect("id").
+        parse_service_id(r#"{"service_id":"reset-7"}"#).expect("id"),
+        // Выполняем операцию: "reset-7".
+        "reset-7" // Закрываем выражение или список аргументов.
+                  // Закрываем выражение или список аргументов.
+    );
+
+    // Ссылка кассы и сумма из ответа create-service.
+    // Объявляем переменную order .
+    let order = parse_service_payment_body(
+        // Выполняем операцию: r#"{"success":true,"data":{"guid":"g-1","amount":30,"paym.
+        r#"{"success":true,"data":{"guid":"g-1","amount":30,"payment_url":"https://maximacloud.online/pay/transactions/abc"}}"#,
+        // Закрываем выражение или коллекцию.
+    )
+    // Выполняем операцию: .expect("оплата");.
+    .expect("оплата");
+
+    // Выполняем операцию: assert_eq!(order.guid, "g-1");.
+    assert_eq!(order.guid, "g-1");
+    // Выполняем операцию: assert_eq!(order.amount, Some(30));.
+    assert_eq!(order.amount, Some(30));
+    // Выполняем операцию: assert!(order.url.contains("maximacloud.online"));.
+    assert!(order.url.contains("maximacloud.online"));
+    // Закрываем блок.
+}

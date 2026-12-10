@@ -4,6 +4,10 @@ import { lazy, Suspense, useCallback, useState } from "react";
 
 // Импортируем зависимости из модуля @/components/about/AboutActions.
 import AboutActions from "@/components/about/AboutActions";
+// Импортируем зависимости из модуля @/components/about/AboutAppUpdateCard.
+import AboutAppUpdateCard from "@/components/about/AboutAppUpdateCard";
+// Импортируем зависимости из модуля @/components/about/AboutDescriptionCard.
+import AboutDescriptionCard from "@/components/about/AboutDescriptionCard";
 // Импортируем зависимости из модуля @/components/about/AboutIdentity.
 import AboutIdentity from "@/components/about/AboutIdentity";
 // Импортируем зависимости из модуля @/components/about/AboutSystemCard.
@@ -48,8 +52,16 @@ type OpenFolderKind = "logs" | "config" | "strategies";
 export default function About() {
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
-  // Обрабатываем конструкцию: const { info } = useSystemInfo().
-  const { info } = useSystemInfo();
+  // Обрабатываем конструкцию: const { info, error: systemError, refresh: refreshSystem } =….
+  const {
+    // Обрабатываем конструкцию: info.
+    info,
+    // Обрабатываем конструкцию: error.
+    error: systemError,
+    // Обрабатываем конструкцию: refresh.
+    refresh: refreshSystem,
+    // Закрываем текущий блок.
+  } = useSystemInfo();
   // Обрабатываем конструкцию: const { check } = useUpdater().
   const { check } = useUpdater();
   // Обрабатываем конструкцию: const { copy, copied } = useCopyToClipboard(2500).
@@ -117,7 +129,24 @@ export default function About() {
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}
-      <AboutSystemCard info={info} t={t} />
+      <AboutDescriptionCard t={t} />
+      {/* — разделитель логических блоков — */}
+
+      {/* Выводим текстовое содержимое в JSX. */}
+      <AboutAppUpdateCard />
+      {/* — разделитель логических блоков — */}
+
+      {/* Выводим текстовое содержимое в JSX. */}
+      <AboutSystemCard
+        info={info}
+        t={t}
+        error={systemError}
+        onRetry={() => {
+          // Обрабатываем конструкцию: void refreshSystem().
+          void refreshSystem();
+          // Закрываем текущий блок.
+        }}
+      />
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}

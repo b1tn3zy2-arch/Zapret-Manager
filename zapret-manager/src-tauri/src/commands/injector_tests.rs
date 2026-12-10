@@ -9,8 +9,11 @@ use crate::commands::injector_backup::{create_backup, list_backups_for, restore_
 use crate::commands::injector_text::{
     // Выполняем операцию: append_marker_section, chrono_stamp, collect_new_entrie.
     append_marker_section,
+    // Выполняем операцию: chrono_stamp.
     chrono_stamp,
+    // Выполняем операцию: collect_new_entries.
     collect_new_entries,
+    // Выполняем операцию: read_existing_entries.
     read_existing_entries,
     // Выполняем операцию: remove_marker_section,.
     remove_marker_section,
@@ -65,6 +68,7 @@ fn test_parse_config_paths_skips_user_lists() {
         !targets.iter().any(|item| item.path.contains("-user.txt")),
         // Выполняем операцию: "пользовательские списки не должны инъецироваться".
         "пользовательские списки не должны инъецироваться" // Закрываем выражение или коллекцию.
+                                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -88,6 +92,7 @@ fn test_parse_config_paths_skips_excludes_and_inline_domains() {
             .any(|item| item.path.contains("discord.media")),
         // Выполняем операцию: "--hostlist-domains это inline-домен, а не файл".
         "--hostlist-domains это inline-домен, а не файл" // Закрываем выражение или коллекцию.
+                                                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -344,6 +349,7 @@ fn test_marker_roundtrip_with_crlf() {
         !injected.contains('\n')
             // Выполняем операцию: || injected.matches("\r\n").count() == injected.matches.
             || injected.matches("\r\n").count() == injected.matches('\n').count() // Закрываем выражение или коллекцию.
+                                                                                  // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

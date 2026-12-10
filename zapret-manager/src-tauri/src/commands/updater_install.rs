@@ -1,5 +1,9 @@
+// Подключаем модули: std::io::Read;.
+use std::io::Read;
 // Подключаем модули: std::path::{Path, PathBuf};.
 use std::path::{Path, PathBuf};
+// Подключаем модули: std::time::Duration;.
+use std::time::Duration;
 
 // Подключаем модули: serde::Serialize;.
 use serde::Serialize;
@@ -8,8 +12,11 @@ use serde::Serialize;
 use crate::commands::injector_text::{
     // Выполняем операцию: append_marker_section, extract_marker_entries, read_exi.
     append_marker_section,
+    // Выполняем операцию: extract_marker_entries.
     extract_marker_entries,
+    // Выполняем операцию: read_existing_entries.
     read_existing_entries,
+    // Выполняем операцию: remove_marker_section.
     remove_marker_section,
     // Закрываем блок.
 };
@@ -23,8 +30,64 @@ pub const CHECK_UPDATES_FLAG: &str = "utils/check_updates.enabled";
 
 // Объявляем константу MERGEABLE_EXTENSIONS.
 const MERGEABLE_EXTENSIONS: [&str; 2] = ["txt", "bat"];
+// Объявляем константу COPY_RETRY_ATTEMPTS.
+const COPY_RETRY_ATTEMPTS: usize = 20;
+// Объявляем константу COPY_RETRY_DELAY.
+const COPY_RETRY_DELAY: Duration = Duration::from_millis(150);
+
+/// Копирование файла с повторами: после остановки winws.exe драйвер
+/// WinDivert может освобождать `.sys` асинхронно. Вместо мгновенной
+/// ошибки `os error 32` ждём, пока файл перестанут держать.
+// Объявляем функцию copy_file_with_retry.
+fn copy_file_with_retry(source: &Path, target: &Path) -> AppResult<()> {
+    // Объявляем переменную last .
+    let mut last_error: Option<std::io::Error> = None;
+
+    // Перебираем элементы коллекции.
+    for attempt in 0..COPY_RETRY_ATTEMPTS {
+        // Выбираем вариант по значению.
+        match std::fs::copy(source, target) {
+            // Выполняем операцию: Ok(_) => return Ok(()),.
+            Ok(_) => return Ok(()),
+            // Выполняем операцию: Err(error) => {.
+            Err(error) => {
+                // Выполняем операцию: last_error = Some(error);.
+                last_error = Some(error);
+                // Проверяем условие: attempt + 1 < COPY_RETRY_ATTEMPTS {.
+                if attempt + 1 < COPY_RETRY_ATTEMPTS {
+                    // Выполняем операцию: std::thread::sleep(COPY_RETRY_DELAY);.
+                    std::thread::sleep(COPY_RETRY_DELAY);
+                    // Закрываем блок.
+                }
+                // Закрываем блок.
+            } // Закрываем блок.
+              // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+
+    // Объявляем переменную detail .
+    let detail = last_error
+        // Выполняем операцию: .map(|error| error.to_string()).
+        .map(|error| error.to_string())
+        // Выполняем операцию: .unwrap_or_else(|| "неизвестная ошибка".to_string());.
+        .unwrap_or_else(|| "неизвестная ошибка".to_string());
+
+    // Возвращаем результат из функции.
+    Err(AppError::custom(format!(
+        // Выполняем операцию: "Не удалось заменить файл {}: {detail}. Остановите winws.exe и повторите обновление.",.
+        "Не удалось заменить файл {}: {detail}. Остановите winws.exe и повторите обновление.",
+        // Выполняем операцию: target.display().
+        target.display() // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
+    )))
+    // Закрываем блок.
+}
 // Объявляем константу MAX_ARCHIVE_ENTRIES.
 const MAX_ARCHIVE_ENTRIES: usize = 5000;
+/// Потолок распакованных данных: архив до 200 МБ не должен уметь
+/// развернуться в гигабайты и забить диск.
+const MAX_EXTRACTED_BYTES: u64 = 512 * 1024 * 1024;
 
 // Применяем атрибут к следующему объявлению.
 #[derive(Debug, Clone, Default, Serialize)]
@@ -108,6 +171,8 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> AppResult<usize> {
     let root = strip_single_root(&names);
     // Объявляем переменную extracted .
     let mut extracted = 0usize;
+    // Объявляем переменную unpacked_bytes .
+    let mut unpacked_bytes = 0u64;
 
     // Выполняем операцию: std::fs::create_dir_all(dest)?;.
     std::fs::create_dir_all(dest)?;
@@ -167,10 +232,47 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> AppResult<usize> {
             // Закрываем блок.
         }
 
+        // Суммарный размер проверяем до записи, чтобы zip-бомба не
+        // успела занять диск.
+        // Объявляем переменную next_total .
+        let next_total = unpacked_bytes.saturating_add(entry.size());
+        // Проверяем условие: next_total > MAX_EXTRACTED_BYTES {.
+        if next_total > MAX_EXTRACTED_BYTES {
+            // Возвращаем результат из функции.
+            return Err(AppError::custom(
+                // Выполняем операцию: "Распакованный архив превышает допустимый размер".
+                "Распакованный архив превышает допустимый размер",
+                // Закрываем выражение или список аргументов.
+            ));
+            // Закрываем блок.
+        }
+        // Заголовок архива может занижать размер: ограничиваем и фактически
+        // записанные байты, чтобы подделанный zip не обошёл лимит.
+        // Объявляем переменную remaining .
+        let remaining = MAX_EXTRACTED_BYTES.saturating_sub(unpacked_bytes);
         // Объявляем переменную out .
         let mut out = std::fs::File::create(&out_path)?;
-        // Выполняем операцию: std::io::copy(&mut entry, &mut out)?;.
-        std::io::copy(&mut entry, &mut out)?;
+        // Выполняем операцию: let copied = std::io::copy(....
+        let copied = std::io::copy(&mut entry.by_ref().take(remaining + 1), &mut out)?;
+
+        // Проверяем условие: copied > remaining {.
+        if copied > remaining {
+            // Удаляем недописанный файл, чтобы не оставлять мусор.
+            drop(out);
+            // Объявляем переменную _ .
+            let _ = std::fs::remove_file(&out_path);
+
+            // Возвращаем результат из функции.
+            return Err(AppError::custom(
+                // Выполняем операцию: "Распакованный архив превышает допустимый размер".
+                "Распакованный архив превышает допустимый размер",
+                // Закрываем выражение или список аргументов.
+            ));
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: unpacked_bytes = ....
+        unpacked_bytes = unpacked_bytes.saturating_add(copied);
         // Выполняем операцию: extracted += 1;.
         extracted += 1;
         // Закрываем блок.
@@ -199,8 +301,8 @@ pub fn merge_file(source: &Path, target: &Path) -> AppResult<usize> {
 
     // Проверяем условие: !MERGEABLE_EXTENSIONS.contains(&extension.as_str().
     if !MERGEABLE_EXTENSIONS.contains(&extension.as_str()) {
-        // Выполняем операцию: std::fs::copy(source, target)?;.
-        std::fs::copy(source, target)?;
+        // Выполняем операцию: copy_file_with_retry(source, target)?;.
+        copy_file_with_retry(source, target)?;
 
         // Возвращаем результат из функции.
         return Ok(0);
@@ -330,13 +432,14 @@ pub fn copy_one(source: &Path, target: &Path, report: &mut InstallReport) -> App
         Err(error) => {
             // Выполняем операцию: tracing::warn!("Не удалось объединить {}: {error}", sou.
             tracing::warn!("Не удалось объединить {}: {error}", source.display());
-            // Выполняем операцию: std::fs::copy(source, target)?;.
-            std::fs::copy(source, target)?;
+            // Выполняем операцию: copy_file_with_retry(source, target)?;.
+            copy_file_with_retry(source, target)?;
 
             // Выполняем операцию: Ok(1).
             Ok(1)
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }
@@ -414,6 +517,7 @@ pub fn install_archive(
         backup_path: backup.to_string_lossy().to_string(),
         // Выполняем операцию: ..InstallReport::default().
         ..InstallReport::default() // Закрываем блок.
+                                   // Закрываем блок.
     };
 
     // Объявляем переменную installed .
@@ -443,6 +547,17 @@ pub fn install_archive(
         // Закрываем блок.
     }
 
+    // Старые стратегии, которых нет в новом пакете, не остаются
+    // «сверху» при обновлении — иначе счёт стратегий растёт (например 46).
+    // Пользовательские добавления вне пакета удаляются только среди `.bat`.
+    let removed_stale = remove_stale_strategy_files(dir, &installed)?;
+    // Проверяем условие: if removed_stale > 0 {.
+    if removed_stale > 0 {
+        // Выполняем операцию: tracing::info!("При обновлении удалено устаревших стратегий: {.
+        tracing::info!("При обновлении удалено устаревших стратегий: {removed_stale}");
+        // Закрываем блок.
+    }
+
     // Выполняем операцию: report.check_updates_disabled = disable_upstream_update.
     report.check_updates_disabled = disable_upstream_updater(dir);
     // Выполняем операцию: crate::commands::updater::write_version(dir, version)?;.
@@ -456,10 +571,122 @@ pub fn install_archive(
         report.files,
         // Выполняем операцию: report.preserved_entries.
         report.preserved_entries // Закрываем выражение или коллекцию.
+                                 // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: Ok(report).
     Ok(report)
+    // Закрываем блок.
+}
+
+/// Удаляет `.bat`-стратегии, которых нет в новом пакете. `.version`,
+/// `backup`, бинарники и пользовательские файлы не трогает. Пакет
+/// сравнивается по нормализованным `/`-путям без учёта регистра.
+// Объявляем функцию remove_stale_strategy_files.
+pub fn remove_stale_strategy_files(dir: &Path, installed: &[String]) -> AppResult<usize> {
+    // Объявляем переменную removed .
+    let mut removed = 0usize;
+    // Выполняем операцию: remove_stale_in(dir, dir, installed, &mut removed)?;.
+    remove_stale_in(dir, dir, installed, &mut removed)?;
+    // Выполняем операцию: Ok(removed).
+    Ok(removed)
+    // Закрываем блок.
+}
+
+// Объявляем функцию remove_stale_in.
+fn remove_stale_in(
+    // Выполняем операцию: root: &Path.
+    root: &Path,
+    // Выполняем операцию: current: &Path.
+    current: &Path,
+    // Выполняем операцию: installed: &[String].
+    installed: &[String],
+    // Выполняем операцию: removed: &mut usize.
+    removed: &mut usize,
+    // Закрываем выражение или список аргументов.
+) -> AppResult<()> {
+    // Объявляем переменную Ok(entries) .
+    let Ok(entries) = std::fs::read_dir(current) else {
+        // Выполняем операцию: return Ok(());.
+        return Ok(());
+        // Закрываем блок.
+    };
+
+    // Перебираем элементы коллекции.
+    for entry in entries.flatten() {
+        // Объявляем переменную name .
+        let name = entry.file_name().to_string_lossy().to_string();
+        // Проверяем условие: name.eq_ignore_ascii_case("backup") {.
+        if name.eq_ignore_ascii_case("backup") {
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Объявляем переменную path .
+        let path = entry.path();
+        // Проверяем условие: path.is_dir() {.
+        if path.is_dir() {
+            // Выполняем операцию: remove_stale_in(root, &path, installed, removed)?;.
+            remove_stale_in(root, &path, installed, removed)?;
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Проверяем условие: !name.to_lowercase().ends_with(".bat") {.
+        if !name.to_lowercase().ends_with(".bat") {
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Объявляем переменную Ok(relative) .
+        let Ok(relative) = path.strip_prefix(root) else {
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        };
+        // Объявляем переменную relative_name .
+        let relative_name = normalize_relative(&relative.to_string_lossy());
+
+        // Проверяем условие: installed.iter().any(|item| normalize_relative(item) == relative_name) {.
+        if installed
+            // Выполняем операцию: .iter().
+            .iter()
+            // Выполняем операцию: .any(|item| normalize_relative(item) == relative_name).
+            .any(|item| normalize_relative(item) == relative_name)
+        // Выполняем операцию: {.
+        {
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Проверяем условие: std::fs::remove_file(&path).is_ok() {.
+        if std::fs::remove_file(&path).is_ok() {
+            // Выполняем операцию: *removed += 1;.
+            *removed += 1;
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: Ok(()).
+    Ok(())
+    // Закрываем блок.
+}
+
+// Объявляем функцию normalize_relative.
+fn normalize_relative(value: &str) -> String {
+    // Выполняем операцию: value.replace('\\', "/").trim_start_matches('/').to_lowercase().
+    value
+        // Выполняем операцию: .replace('\\', "/").
+        .replace('\\', "/")
+        // Выполняем операцию: .trim_start_matches('/').
+        .trim_start_matches('/')
+        // Выполняем операцию: .to_lowercase().
+        .to_lowercase()
     // Закрываем блок.
 }
 

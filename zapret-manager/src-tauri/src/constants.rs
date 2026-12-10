@@ -21,6 +21,8 @@ pub const MAX_LOG_LINES_PER_EVENT: usize = 50;
 
 // Объявляем константу WINWS_PROCESS_NAME.
 pub const WINWS_PROCESS_NAME: &str = "winws.exe";
+// Объявляем константу WINWS2_PROCESS_NAME.
+pub const WINWS2_PROCESS_NAME: &str = "winws2.exe";
 
 // Объявляем константу GAME_FILTER_DEFAULT_PORT.
 pub const GAME_FILTER_DEFAULT_PORT: &str = "12";
@@ -82,8 +84,8 @@ pub static SERVICE_KEYWORDS: LazyLock<Vec<(&str, Vec<&str>)>> = LazyLock::new(||
 pub static STRATEGY_TYPE_KEYWORDS: LazyLock<Vec<(&str, Vec<&str>)>> = LazyLock::new(|| {
     // Выполняем операцию: vec![.
     vec![
-        // Выполняем операцию: ("winws", vec!["winws.exe", "winws "]),.
-        ("winws", vec!["winws.exe", "winws "]),
+        // Выполняем операцию: ("winws", vec!["winws.exe", "winws2.exe", "winws "]),.
+        ("winws", vec!["winws.exe", "winws2.exe", "winws "]),
         // Выполняем операцию: ("goodbye-dpi", vec!["goodbyedpi.exe", "goodbye-dpi"]),.
         ("goodbye-dpi", vec!["goodbyedpi.exe", "goodbye-dpi"]),
         // Выполняем операцию: ("zapret", vec!["zapret"]),.
@@ -111,16 +113,30 @@ pub static TECHNIQUE_KEYWORDS: LazyLock<Vec<(&str, Vec<&str>)>> = LazyLock::new(
                 "tls_clienthello_",
                 // Выполняем операцию: "--dpi-desync-fake-tls",.
                 "--dpi-desync-fake-tls",
+                // Выполняем операцию: "--lua-desync=fake:blob=tls",.
+                "--lua-desync=fake:blob=tls",
                 // Выполняем операцию: ],.
             ],
             // Закрываем выражение или коллекцию.
         ),
-        // Выполняем операцию: ("multisplit", vec!["--dpi-desync=multisplit"]),.
-        ("multisplit", vec!["--dpi-desync=multisplit"]),
+        // Выполняем операцию: ("multisplit", vec!["--dpi-desync=multisplit", "--lua-desync=multisplit"]),.
+        (
+            // Выполняем операцию: "multisplit".
+            "multisplit",
+            // Выполняем операцию: vec!["--dpi-desync=multisplit", "--lua-desync=multisplit"].
+            vec!["--dpi-desync=multisplit", "--lua-desync=multisplit"],
+            // Закрываем выражение или список аргументов.
+        ),
         // Выполняем операцию: ("split-seqovl", vec!["--dpi-desync-split-seqovl="]),.
         ("split-seqovl", vec!["--dpi-desync-split-seqovl="]),
-        // Выполняем операцию: ("quic-fake", vec!["--dpi-desync-fake-quic="]),.
-        ("quic-fake", vec!["--dpi-desync-fake-quic="]),
+        // Выполняем операцию: ("quic-fake", vec!["--dpi-desync-fake-quic=", "--lua-desync=fake:blob=quic"]),.
+        (
+            // Выполняем операцию: "quic-fake".
+            "quic-fake",
+            // Выполняем операцию: vec!["--dpi-desync-fake-quic=", "--lua-desync=fake:blob=quic"].
+            vec!["--dpi-desync-fake-quic=", "--lua-desync=fake:blob=quic"],
+            // Закрываем выражение или список аргументов.
+        ),
         // Выполняем операцию: ("l7-filter", vec!["--filter-l7="]),.
         ("l7-filter", vec!["--filter-l7="]),
         // Выполняем операцию: ("ipset", vec!["--ipset=\""]),.
@@ -137,8 +153,8 @@ pub static TECHNIQUE_KEYWORDS: LazyLock<Vec<(&str, Vec<&str>)>> = LazyLock::new(
         ("multidisorder", vec!["multidisorder"]),
         // Выполняем операцию: ("syndata", vec!["syndata"]),.
         ("syndata", vec!["syndata"]),
-        // Выполняем операцию: ("fake", vec!["--dpi-desync=fake"]),.
-        ("fake", vec!["--dpi-desync=fake"]),
+        // Выполняем операцию: ("fake", vec!["--dpi-desync=fake", "--lua-desync=fake"]),.
+        ("fake", vec!["--dpi-desync=fake", "--lua-desync=fake"]),
         // Выполняем операцию: ].
     ]
     // Закрываем блок.
@@ -170,6 +186,7 @@ pub static SKIP_DESCRIPTION_PREFIXES: &[&str] = &[
 pub static NAME_ACRONYMS: &[&str] = &[
     // Выполняем операцию: "TLS", "ALT", "TCP", "UDP", "UTF8", "EXP", "DNS", "HTTP.
     "TLS", "ALT", "TCP", "UDP", "UTF8", "EXP", "DNS", "HTTP",
+    // Выполняем операцию: "QUIC".
     "QUIC",
     // Закрываем выражение или коллекцию.
 ];

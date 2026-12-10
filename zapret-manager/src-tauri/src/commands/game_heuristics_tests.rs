@@ -40,11 +40,13 @@ fn test_is_excluded_path_skips_stores_and_system() {
     assert!(is_excluded_path(Path::new(
         // Выполняем операцию: "D:\\Steam\\steamapps\\downloading\\x".
         "D:\\Steam\\steamapps\\downloading\\x" // Закрываем выражение или коллекцию.
+                                               // Закрываем выражение или список аргументов.
     )));
     // Выполняем операцию: assert!(is_excluded_path(Path::new(.
     assert!(is_excluded_path(Path::new(
         // Выполняем операцию: "C:\\Program Files\\Epic Games\\Launcher\\Portal".
         "C:\\Program Files\\Epic Games\\Launcher\\Portal" // Закрываем выражение или коллекцию.
+                                                          // Закрываем выражение или список аргументов.
     )));
     // Выполняем операцию: assert!(!is_excluded_path(Path::new("D:\\Games\\Portal".
     assert!(!is_excluded_path(Path::new("D:\\Games\\Portal")));
@@ -334,6 +336,7 @@ fn test_collect_candidates_accepts_small_unity_launcher() {
         1,
         // Выполняем операцию: "Unity-игра с маленьким exe должна находиться".
         "Unity-игра с маленьким exe должна находиться" // Закрываем выражение или коллекцию.
+                                                       // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(candidates[0].ends_with("tld.exe"));.
     assert!(candidates[0].ends_with("tld.exe"));
@@ -364,6 +367,7 @@ fn test_collect_candidates_still_skips_small_exe_without_unity_folder() {
         candidates.is_empty(),
         // Выполняем операцию: "мелкий exe без признаков игры — это не игра".
         "мелкий exe без признаков игры — это не игра" // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

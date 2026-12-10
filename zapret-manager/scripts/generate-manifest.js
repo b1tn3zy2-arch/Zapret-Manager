@@ -1,45 +1,79 @@
 import { createHash } from "node:crypto";
+// Выполняем операцию: import {.
 import {
+  // Подключаем именованный импорт existsSync.
   existsSync,
+  // Подключаем именованный импорт readdirSync.
   readdirSync,
+  // Подключаем именованный импорт readFileSync.
   readFileSync,
+  // Подключаем именованный импорт statSync.
   statSync,
+  // Подключаем именованный импорт writeFileSync.
   writeFileSync,
+  // Закрываем текущий блок.
 } from "node:fs";
+// Импортируем зависимости из модуля node:path.
 import { dirname, join, relative, resolve, sep } from "node:path";
+// Импортируем зависимости из модуля node:url.
 import { fileURLToPath } from "node:url";
 
+// Объявляем константу SCRIPT_DIR.
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+// Объявляем константу ROOT.
 const ROOT = resolve(SCRIPT_DIR, "..");
+// Объявляем константу RESOURCES_DIR.
 const RESOURCES_DIR = join(ROOT, "src-tauri", "resources");
+// Объявляем константу MANIFEST_PATH.
 const MANIFEST_PATH = join(RESOURCES_DIR, "manifest.json");
+// Объявляем константу VERSION_FILE.
 const VERSION_FILE = join(RESOURCES_DIR, "zapret", "service.bat");
+// Объявляем константу MANIFEST_NAME.
 const MANIFEST_NAME = "manifest.json";
 
+// Объявляем константу HASH_PREFIX.
 const HASH_PREFIX = "sha256:";
+// Объявляем константу SKIP_DIRS.
 const SKIP_DIRS = new Set(["backups", "cache"]);
-const TEXT_EXTENSIONS = new Set([".bat", ".txt", ".md", ".json"]);
+// .lua входит в манифест: это часть движка, и её нужно сверять и обновлять.
+const TEXT_EXTENSIONS = new Set([".bat", ".txt", ".md", ".json", ".lua"]);
 
+// Объявляем функцию isTextFile.
 function isTextFile(path) {
+  // Возвращаем результат: TEXT_EXTENSIONS.has(extname(path)).
   return TEXT_EXTENSIONS.has(extname(path));
+  // Закрываем текущий блок.
 }
 
+// Объявляем функцию extname.
 function extname(path) {
+  // Объявляем переменную index .
   const index = path.lastIndexOf(".");
 
+  // Возвращаем результат: index === -1 ? "" : path.slice(index).toLowerCase().
   return index === -1 ? "" : path.slice(index).toLowerCase();
+  // Закрываем текущий блок.
 }
 
+// Объявляем функцию hashFile.
 function hashFile(path) {
+  // Возвращаем результат: createHash("sha256").update(readFileSync(path)).digest("hex").
   return createHash("sha256").update(readFileSync(path)).digest("hex");
+  // Закрываем текущий блок.
 }
 
+// Объявляем функцию readVersion.
 function readVersion() {
+  // Проверяем условие: if (!existsSync(VERSION_FILE)) {.
   if (!existsSync(VERSION_FILE)) {
+    // Выполняем операцию: throw new Error(`Не найден ${VERSION_FILE}`).
     throw new Error(`Не найден ${VERSION_FILE}`);
+    // Закрываем текущий блок.
   }
 
+  // Объявляем переменную match .
   const match = readFileSync(VERSION_FILE, "utf8").match(
+    // Выполняем операцию: /LOCAL_VERSION=([^\r\n"]+)/.
     /LOCAL_VERSION=([^\r\n"]+)/
   );
 

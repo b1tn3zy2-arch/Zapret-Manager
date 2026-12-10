@@ -26,11 +26,15 @@ use super::game_sources_stores::{scan_epic, scan_steam};
 use super::game_sources_system::{
     // Выполняем операцию: scan_known_folders, scan_store_folders, scan_uninstall_.
     scan_known_folders,
+    // Выполняем операцию: scan_store_folders.
     scan_store_folders,
+    // Выполняем операцию: scan_uninstall_registry.
     scan_uninstall_registry,
+    // Выполняем операцию: scan_user_folders.
     scan_user_folders,
     // Выполняем операцию: scan_user_home_games, scan_volume_roots,.
     scan_user_home_games,
+    // Выполняем операцию: scan_volume_roots.
     scan_volume_roots,
     // Закрываем блок.
 };
@@ -366,6 +370,7 @@ pub fn validate_user_folders(folders: &[String]) -> AppResult<Vec<String>> {
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Слишком много папок для сканирования: максимум {MAX_US.
             "Слишком много папок для сканирования: максимум {MAX_USER_FOLDERS}" // Закрываем выражение или коллекцию.
+                                                                                // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -401,6 +406,7 @@ pub fn validate_user_folders(folders: &[String]) -> AppResult<Vec<String>> {
             return Err(AppError::custom(format!(
                 // Выполняем операцию: "Путь к папке должен быть абсолютным: {trimmed}".
                 "Путь к папке должен быть абсолютным: {trimmed}" // Закрываем выражение или коллекцию.
+                                                                 // Закрываем выражение или список аргументов.
             )));
             // Закрываем блок.
         }
@@ -482,6 +488,7 @@ fn run_scan(app: &AppHandle, user_folders: &[String]) -> AppResult<Vec<Installed
             .collect::<Vec<_>>()
             // Выполняем операцию: .join(", ").
             .join(", ") // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: Ok(merged).
@@ -628,8 +635,31 @@ fn existing_only(games: Vec<InstalledGame>) -> Vec<InstalledGame> {
     games
         // Выполняем операцию: .into_iter().
         .into_iter()
-        // Выполняем операцию: .filter(|game| Path::new(&game.executable_path).is_file.
-        .filter(|game| Path::new(&game.executable_path).is_file())
+        // Выполняем операцию: .filter(|game| {.
+        .filter(|game| {
+            // Объявляем переменную path .
+            let path = Path::new(&game.executable_path);
+            // Проверяем условие: !path.is_file() {.
+            if !path.is_file() {
+                // Выполняем операцию: return false;.
+                return false;
+                // Закрываем блок.
+            }
+            // Объявляем переменную stem .
+            let stem = path
+                // Выполняем операцию: .file_stem().
+                .file_stem()
+                // Выполняем операцию: .and_then(|value| value.to_str()).
+                .and_then(|value| value.to_str())
+                // Выполняем операцию: .unwrap_or_default();.
+                .unwrap_or_default();
+            // На странице игр добавляем только игры, не произвольные
+            // приложения: служебные exe и лаунчеры отбрасываем.
+            !super::game_heuristics::is_excluded_name(stem)
+                // Выполняем операцию: && !super::game_heuristics::is_excluded_path(path).
+                && !super::game_heuristics::is_excluded_path(path)
+            // Закрываем блок.
+        })
         // Выполняем операцию: .collect().
         .collect()
     // Закрываем блок.

@@ -288,6 +288,21 @@ export async function prepareSubscriptionServers(): Promise<number> {
  * без capability приложения, текстов i18n у него самого нет.
  // Сохраняем пояснение разработчика: 
  */
+/// Создаёт оплату сброса трафика Maxima и возвращает свежую ссылку кассы.
+// Обрабатываем конструкцию: export.
+export async function createTrafficResetPayment(): Promise<CreatedOrder> {
+  // Возвращаем результат: secureInvokeValidated( create_traffic_reset_order_command, CreatedOrderSchema).
+  return secureInvokeValidated(
+    // Обрабатываем конструкцию: create_traffic_reset_order_command.
+    "create_traffic_reset_order_command",
+    // Обрабатываем конструкцию: CreatedOrderSchema.
+    CreatedOrderSchema
+    // Закрываем выражение или список аргументов.
+  );
+  // Закрываем текущий блок.
+}
+// — разделитель логических блоков —
+
 // Обрабатываем конструкцию: export.
 export async function openPaymentWindow(
   // Обрабатываем конструкцию: url.

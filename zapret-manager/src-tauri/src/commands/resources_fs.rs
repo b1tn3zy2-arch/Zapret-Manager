@@ -10,8 +10,11 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use crate::commands::resources_core::{
     // Выполняем операцию: APP_SUBDIRS, RESOURCES_DIR, STRATEGIES_SUBDIR, ZAPRET_S.
     APP_SUBDIRS,
+    // Выполняем операцию: RESOURCES_DIR.
     RESOURCES_DIR,
+    // Выполняем операцию: STRATEGIES_SUBDIR.
     STRATEGIES_SUBDIR,
+    // Выполняем операцию: ZAPRET_SUBDIR.
     ZAPRET_SUBDIR,
     // Закрываем блок.
 };

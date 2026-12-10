@@ -85,8 +85,10 @@ function stringList(value: unknown): string[] {
   // Для массива сужаем тип каждого элемента, иначе возвращаем пустой список.
   return Array.isArray(value)
     ? // Продолжаем предыдущую конструкцию.
+      // Выполняем операцию: value.filter((item): item is string => typeof item === "string.
       value.filter((item): item is string => typeof item === "string")
     : // Продолжаем предыдущую конструкцию.
+      // Выполняем операцию: [].
       [];
   // Продолжаем предыдущую конструкцию.
 }
@@ -117,10 +119,13 @@ function parseSections(parsed: Record<string, unknown>): AppSettings {
   // Секция обновлений может отсутствовать — готовим пустой объект заранее.
   const updates = isRecord(parsed.strategyUpdates)
     ? // Продолжаем предыдущую конструкцию.
+      // Выполняем операцию: parsed.strategyUpdates.
       parsed.strategyUpdates
     : // Продолжаем предыдущую конструкцию.
+      // Выводим текстовое содержимое в JSX.
       {};
   // — разделитель: все поля нормализованы, возвращаем итоговую структуру —
+  // Возвращаем результат: {.
   return {
     // Папка со стратегиями; пустая строка означает «использовать путь по умолчанию».
     strategiesFolder: text(parsed.strategiesFolder, ""),

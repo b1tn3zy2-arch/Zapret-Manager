@@ -91,6 +91,7 @@ async fn read_bat(path: PathBuf) -> Result<BatPayload, ScanError> {
             });
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Проверяем условие: metadata.len() > MAX_FILE_SIZE_FOR_PARSE {.
@@ -122,6 +123,7 @@ async fn read_bat(path: PathBuf) -> Result<BatPayload, ScanError> {
             });
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Объявляем переменную content .
@@ -140,6 +142,7 @@ async fn read_bat(path: PathBuf) -> Result<BatPayload, ScanError> {
             });
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Объявляем переменную modified_at .
@@ -172,11 +175,13 @@ async fn collect_bat_paths(directory: &PathBuf) -> AppResult<Vec<PathBuf>> {
                 "Не удалось прочитать папку {}: {error}",
                 // Выполняем операцию: directory.display().
                 directory.display() // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
             );
             // Возвращаем результат из функции.
             return Err(AppError::Io(error));
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Объявляем переменную paths.
@@ -263,6 +268,7 @@ pub async fn scan_folder(
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Папка со стратегиями не найдена: {folder}".
             "Папка со стратегиями не найдена: {folder}" // Закрываем выражение или коллекцию.
+                                                        // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -355,6 +361,7 @@ pub async fn scan_folder(
         "Просканировано {} стратегий в {folder}, пропущено {skipped}",
         // Выполняем операцию: results.len().
         results.len() // Закрываем выражение или коллекцию.
+                      // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: Ok(results).

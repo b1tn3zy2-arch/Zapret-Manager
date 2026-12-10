@@ -269,6 +269,7 @@ pub fn ensure_extension(mut path: PathBuf, kind: FileKind) -> AppResult<PathBuf>
         Some(extension) => Err(AppError::custom(format!(
             // Выполняем операцию: "Недопустимое расширение файла: .{extension}".
             "Недопустимое расширение файла: .{extension}" // Закрываем выражение или коллекцию.
+                                                          // Закрываем выражение или список аргументов.
         ))),
         // Выполняем операцию: None => {.
         None => {
@@ -278,6 +279,7 @@ pub fn ensure_extension(mut path: PathBuf, kind: FileKind) -> AppResult<PathBuf>
             Ok(path)
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }
@@ -316,6 +318,7 @@ mod tests {
             path.extension().and_then(|value| value.to_str()),
             // Выполняем операцию: Some("txt").
             Some("txt") // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -345,6 +348,7 @@ mod tests {
             dialog_title(&"x".repeat(MAX_TITLE_LEN + 1)),
             // Выполняем операцию: "Zapret Manager".
             "Zapret Manager" // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert!(!dialog_title("bad\0title").contains('\0'));.
         assert!(!dialog_title("bad\0title").contains('\0'));

@@ -123,6 +123,7 @@ fn test_coverage_counts_services_and_success_counts_probes() {
         (summary.coverage - 1.0).abs() < 1e-9,
         // Выполняем операцию: "оба сервиса ответили".
         "оба сервиса ответили" // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!((summary.success_rate - 4.0 / 6.0).abs() < 1e-9.
     assert!((summary.success_rate - 4.0 / 6.0).abs() < 1e-9);

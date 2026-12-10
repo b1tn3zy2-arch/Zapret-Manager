@@ -80,8 +80,8 @@ export function formatVpnState(state: VpnState, t: Translate): string {
 
 // Обрабатываем конструкцию: export.
 export function formatUptime(seconds: number | null): string {
-  // Проверяем бизнес-условие: seconds === null || seconds <= 0.
-  if (seconds === null || seconds <= 0) {
+  // Проверяем бизнес-условие: seconds === null.
+  if (seconds === null) {
     // Возвращаем результат: —.
     return "—";
     // Закрываем текущий блок.

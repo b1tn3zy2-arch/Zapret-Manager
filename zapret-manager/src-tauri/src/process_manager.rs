@@ -5,19 +5,38 @@ use std::path::PathBuf;
 // Подключаем модули: std::sync::Mutex;.
 use std::sync::Mutex;
 
-// Подключаем модули: crate::winapi_helpers::OwnedProcessHandle;.
-use crate::winapi_helpers::OwnedProcessHandle;
+// Подключаем модули: crate::winapi_helpers::{is_pid_alive, terminate_pid, OwnedProcessHandle};.
+use crate::winapi_helpers::{is_pid_alive, terminate_pid, OwnedProcessHandle};
 
 // Объявляем структуру RunningProcess.
 pub struct RunningProcess {
     // Выполняем операцию: pub pid: u32,.
     pub pid: u32,
+    // В legacy-режиме .bat запускает winws через `start`, а сам cmd
+    // завершается. Дочерние PID нужны, чтобы стратегия считалась
+    // живой и останавливалась вместе с обходом.
+    // Выполняем операцию: pub children: Vec<u32>,.
+    pub children: Vec<u32>,
     // Выполняем операцию: pub log_path: PathBuf,.
     pub log_path: PathBuf,
     // Выполняем операцию: pub started_at: u64,.
     pub started_at: u64,
     // Выполняем операцию: pub handle: OwnedProcessHandle,.
     pub handle: OwnedProcessHandle,
+    // Закрываем блок.
+}
+
+// Открываем реализацию типа.
+impl RunningProcess {
+    // Объявляем функцию is_alive.
+    pub fn is_alive(&self) -> bool {
+        // Живой cmd или живой запущенный им winws.
+        // Выполняем операцию: self.handle.is_running().
+        self.handle.is_running()
+            // Выполняем операцию: || self.children.iter().any(|pid| is_pid_alive(*pid)).
+            || self.children.iter().any(|pid| is_pid_alive(*pid))
+        // Закрываем блок.
+    }
     // Закрываем блок.
 }
 
@@ -83,6 +102,7 @@ impl ProcessManager {
                 poisoned.into_inner().insert(id, process);
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }
@@ -111,8 +131,17 @@ impl ProcessManager {
 
         // Объявляем переменную pid .
         let pid = entry.pid;
-        // Объявляем переменную _ .
+        // Выполняем операцию: let _ = entry.handle.terminate(1);.
         let _ = entry.handle.terminate(1);
+
+        // Если cmd уже завершился, winws остаётся сиротой: гасим его
+        // по записанным PID, иначе обход живёт после «остановки».
+        // Перебираем элементы коллекции.
+        for child in &entry.children {
+            // Выполняем операцию: terminate_pid(*child);.
+            terminate_pid(*child);
+            // Закрываем блок.
+        }
 
         // Выполняем операцию: Some(pid).
         Some(pid)
@@ -191,6 +220,8 @@ mod tests {
         let process = RunningProcess {
             // Выполняем операцию: pid: 1,.
             pid: 1,
+            // Выполняем операцию: children: Vec::new(),.
+            children: Vec::new(),
             // Выполняем операцию: log_path: PathBuf::from("a.log"),.
             log_path: PathBuf::from("a.log"),
             // Выполняем операцию: started_at: 0,.
@@ -226,6 +257,8 @@ mod tests {
             RunningProcess {
                 // Выполняем операцию: pid: 7,.
                 pid: 7,
+                // Выполняем операцию: children: Vec::new(),.
+                children: Vec::new(),
                 // Выполняем операцию: log_path: PathBuf::from("a.log"),.
                 log_path: PathBuf::from("a.log"),
                 // Выполняем операцию: started_at: 10,.
@@ -260,6 +293,44 @@ mod tests {
 
     // Применяем атрибут к следующему объявлению.
     #[test]
+    // Объявляем функцию test_is_alive_uses_children_when_handle_is_dead.
+    fn test_is_alive_uses_children_when_handle_is_dead() {
+        // В legacy-режиме cmd уже завершился, но winws ещё живёт.
+        // Объявляем переменную process .
+        let process = RunningProcess {
+            // Выполняем операцию: pid: 0,.
+            pid: 0,
+            // Выполняем операцию: children: vec![std::process::id()],.
+            children: vec![std::process::id()],
+            // Выполняем операцию: log_path: PathBuf::from("a.log"),.
+            log_path: PathBuf::from("a.log"),
+            // Выполняем операцию: started_at: 0,.
+            started_at: 0,
+            // Выполняем операцию: handle: OwnedProcessHandle::from_raw(0),.
+            handle: OwnedProcessHandle::from_raw(0),
+            // Закрываем блок.
+        };
+
+        // Выполняем операцию: assert!(process.is_alive());.
+        assert!(process.is_alive());
+
+        // Мёртвый дочерний PID не считается живым.
+        // Объявляем переменную dead .
+        let dead = RunningProcess {
+            // Выполняем операцию: children: vec![0xFFFFFF],.
+            children: vec![0xFFFFFF],
+            // Выполняем операцию: ..process.
+            ..process // Закрываем блок.
+                      // Закрываем блок.
+        };
+
+        // Выполняем операцию: assert!(!dead.is_alive());.
+        assert!(!dead.is_alive());
+        // Закрываем блок.
+    }
+
+    // Применяем атрибут к следующему объявлению.
+    #[test]
     // Объявляем функцию test_clear_drains_everything.
     fn test_clear_drains_everything() {
         // Объявляем переменную manager .
@@ -275,6 +346,8 @@ mod tests {
                 RunningProcess {
                     // Выполняем операцию: pid: index,.
                     pid: index,
+                    // Выполняем операцию: children: Vec::new(),.
+                    children: Vec::new(),
                     // Выполняем операцию: log_path: PathBuf::from("a.log"),.
                     log_path: PathBuf::from("a.log"),
                     // Выполняем операцию: started_at: 0,.

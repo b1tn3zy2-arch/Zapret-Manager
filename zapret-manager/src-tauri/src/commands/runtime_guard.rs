@@ -60,6 +60,7 @@ pub fn decide(target: RuntimeTarget, snapshot: RuntimeSnapshot) -> AppResult<()>
                 return Err(AppError::custom(format!(
                     // Выполняем операцию: "{VPN_RUNNING}|Включён VPN — остановите его перед запус.
                     "{VPN_RUNNING}|Включён VPN — остановите его перед запуском стратегии" // Закрываем выражение или коллекцию.
+                                                                                          // Закрываем выражение или список аргументов.
                 )));
                 // Закрываем блок.
             }
@@ -73,6 +74,7 @@ pub fn decide(target: RuntimeTarget, snapshot: RuntimeSnapshot) -> AppResult<()>
                 return Err(AppError::custom(format!(
                     // Выполняем операцию: "{STRATEGY_RUNNING}|Остановите запущенную стратегию пер.
                     "{STRATEGY_RUNNING}|Остановите запущенную стратегию перед включением VPN" // Закрываем выражение или коллекцию.
+                                                                                              // Закрываем выражение или список аргументов.
                 )));
                 // Закрываем блок.
             }
@@ -85,6 +87,7 @@ pub fn decide(target: RuntimeTarget, snapshot: RuntimeSnapshot) -> AppResult<()>
             }
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
 
     // Выполняем операцию: Ok(()).

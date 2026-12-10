@@ -42,6 +42,21 @@ pub fn run() {
 
     // Объявляем переменную builder .
     let builder = tauri::Builder::default()
+        // Один экземпляр приложения: повторный запуск поднимает
+        // уже созданное окно, а не заводит вторую копию winws.exe.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            // Поднимаем основное окно второго запуска.
+            if let Some(window) = app.get_webview_window("main") {
+                // Объявляем переменную _ .
+                let _ = window.show();
+                // Объявляем переменную _ .
+                let _ = window.unminimize();
+                // Объявляем переменную _ .
+                let _ = window.set_focus();
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }))
         // Выполняем операцию: .plugin(tauri_plugin_fs::init()).
         .plugin(tauri_plugin_fs::init())
         // Выполняем операцию: .plugin(tauri_plugin_dialog::init()).
@@ -80,6 +95,10 @@ pub fn run() {
             commands::runner::run_strategy_native,
             // Выполняем операцию: commands::runner::run_strategy_auto,.
             commands::runner::run_strategy_auto,
+            // Выполняем операцию: commands::runner::auto_probe_strategies,.
+            commands::runner::auto_probe_strategies,
+            // Выполняем операцию: commands::runner::cancel_auto_probe,.
+            commands::runner::cancel_auto_probe,
             // Выполняем операцию: commands::runner::stop_strategy,.
             commands::runner::stop_strategy,
             // Выполняем операцию: commands::runner::check_strategy_status,.
@@ -148,6 +167,12 @@ pub fn run() {
             commands::game_covers::game_exe_icon,
             // Выполняем операцию: commands::updater::check_for_updates,.
             commands::updater::check_for_updates,
+            // Выполняем операцию: commands::app_updater::check_app_update,.
+            commands::app_updater::check_app_update,
+            // Выполняем операцию: commands::app_updater::download_app_update,.
+            commands::app_updater::download_app_update,
+            // Выполняем операцию: commands::app_updater::install_app_update,.
+            commands::app_updater::install_app_update,
             // Выполняем операцию: commands::updater_download::download_update,.
             commands::updater_download::download_update,
             // Выполняем операцию: commands::updater_apply::install_update,.
@@ -160,6 +185,18 @@ pub fn run() {
             commands::updater_apply::list_update_backups,
             // Выполняем операцию: commands::updater_apply::rollback_update,.
             commands::updater_apply::rollback_update,
+            // Выполняем операцию: commands::service_config::get_service_config,.
+            commands::service_config::get_service_config,
+            // Выполняем операцию: commands::service_config::save_game_filter,.
+            commands::service_config::save_game_filter,
+            // Выполняем операцию: commands::service_config::set_youtube_ws_mode,.
+            commands::service_config::set_youtube_ws_mode,
+            // Выполняем операцию: commands::service_config::set_check_updates,.
+            commands::service_config::set_check_updates,
+            // Выполняем операцию: commands::service_config::set_ipset_state,.
+            commands::service_config::set_ipset_state,
+            // Выполняем операцию: commands::service_config::update_ipset_list,.
+            commands::service_config::update_ipset_list,
             // Выполняем операцию: commands::system::get_system_info,.
             commands::system::get_system_info,
             // Выполняем операцию: commands::system::open_folder,.
@@ -210,6 +247,8 @@ pub fn run() {
             commands::payment::find_subscription_in_maxima_page,
             // Выполняем операцию: commands::payment_orders::create_payment_order_command,.
             commands::payment_orders::create_payment_order_command,
+            // Выполняем операцию: commands::payment_orders::create_traffic_reset_order_command,.
+            commands::payment_orders::create_traffic_reset_order_command,
             // Выполняем операцию: commands::strategy_rating::measure_strategy_rating,.
             commands::strategy_rating::measure_strategy_rating,
             // Выполняем операцию: commands::strategy_rating::get_strategy_ratings,.
@@ -278,8 +317,6 @@ pub fn run() {
         .setup(|app| {
             // Объявляем переменную handle .
             let handle = app.handle().clone();
-            // Объявляем переменную state .
-            let state = handle.state::<process_manager::ProcessManager>();
             // Выполняем операцию: window_behavior::register(&handle);.
             window_behavior::register(&handle);
 
@@ -299,18 +336,85 @@ pub fn run() {
                 // Закрываем блок.
             }
 
+            // Вложенные окна WebView2 создаются уже после setup: без
+            // повтора подкласс на них не встаёт, и меню живёт там.
+            // Выполняем операцию: let retry_handle = handle.clone();.
+            let retry_handle = handle.clone();
+            // Выполняем операцию: std::thread::spawn(move || {.
+            std::thread::spawn(move || {
+                // Окна WebView2 могут появляться не сразу: повторяем
+                // с нарастающей паузой, пока цепочка не будет закрыта.
+                // Перебираем элементы коллекции.
+                for delay_secs in [2u64, 3, 5, 8] {
+                    // Выполняем операцию: std::thread::sleep(std::time::Duration::from_secs(delay….
+                    std::thread::sleep(std::time::Duration::from_secs(delay_secs));
+                    // Подкласс ставится только из потока окна: из фонового
+                    // потока SetWindowSubclass возвращает отказ на все окна.
+                    // Объявляем переменную iteration_handle .
+                    let iteration_handle = retry_handle.clone();
+                    // Выполняем операцию: let _ = retry_handle.run_on_main_thread(move || {.
+                    let _ = retry_handle.run_on_main_thread(move || {
+                        // Перебираем элементы коллекции.
+                        for label in [tray::WINDOW_LABEL, crate::tray_menu::MENU_WINDOW_LABEL] {
+                            // Проверяем условие: let Some(window) = iteration_handle.get_webv….
+                            if let Some(window) = iteration_handle.get_webview_window(label) {
+                                // Выполняем операцию: window_menu::retry_context_menu(&window);.
+                                window_menu::retry_context_menu(&window);
+                                // Закрываем блок.
+                            }
+                            // Закрываем блок.
+                        }
+                        // Закрываем блок.
+                    });
+                    // Закрываем блок.
+                }
+                // Закрываем блок.
+            });
+
             // Выполняем операцию: tray::register(&handle);.
             tray::register(&handle);
 
             // Прокси от прошлого запуска мог остаться, если приложение
             // убили, не успев его выключить: тогда страницы не
-            // открываются ни в приложении, ни в системе.
+            // открываются ни в приложении, ни в системе. Это чтение
+            // двух значений реестра, поэтому проверка остаётся на
+            // стартовом пути и выполняется до первых запросов WebView.
             // Выполняем операцию: commands::vpn_proxy::clear_stale_tunnel_proxy(commands:.
             commands::vpn_proxy::clear_stale_tunnel_proxy(commands::vpn_xray::DEFAULT_HTTP_PORT);
-            // Выполняем операцию: tauri::async_runtime::block_on(async {.
-            tauri::async_runtime::block_on(async {
-                // Выполняем операцию: commands::runner::cleanup_orphans(&handle, &state).awai.
-                commands::runner::cleanup_orphans(&handle, &state).await;
+
+            // Восстановление политики firewall и уборка осиротевших
+            // процессов занимают секунды (netsh и обход списка процессов)
+            // и не нужны для первого кадра. Уводим их в фоновый поток:
+            // окно появляется сразу, а уборка завершается параллельно.
+            let cleanup_handle = handle.clone();
+            // Выполняем операцию: std::thread::spawn(move || {.
+            std::thread::spawn(move || {
+                // Исправление: при старте восстанавливаем политику firewall,
+                // если предыдущий сеанс упал с включённым kill-switch
+                // (оставлен `killswitch-policy.txt`).
+                // Проверяем условие: let Ok(killswitch_dir) = commands::vpn_store::configs_dir().
+                if let Ok(killswitch_dir) = commands::vpn_store::configs_dir() {
+                    // Проверяем условие: commands::vpn_killswitch::read_saved_policy(&killswitch_dir).
+                    if commands::vpn_killswitch::read_saved_policy(&killswitch_dir).is_some() {
+                        // Выполняем операцию: tauri::async_runtime::block_on(async {.
+                        tauri::async_runtime::block_on(async {
+                            // Объявляем переменную _ .
+                            let _ = commands::vpn_killswitch::disable(&killswitch_dir).await;
+                            // Закрываем блок.
+                        });
+                        // Закрываем блок.
+                    }
+                    // Закрываем блок.
+                }
+
+                // Объявляем переменную state .
+                let state = cleanup_handle.state::<process_manager::ProcessManager>();
+                // Выполняем операцию: tauri::async_runtime::block_on(async {.
+                tauri::async_runtime::block_on(async {
+                    // Выполняем операцию: commands::runner::cleanup_orphans(&cleanup_handle, &state).awai.
+                    commands::runner::cleanup_orphans(&cleanup_handle, &state).await;
+                    // Закрываем блок.
+                });
                 // Закрываем блок.
             });
             // Выполняем операцию: tray::create_tray(&handle)?;.
@@ -395,6 +499,19 @@ pub fn run() {
                     // Закрываем блок.
                 }
 
+                // Исправление: при закрытии снимаем WireGuard-туннель и
+                // восстанавливаем политику firewall kill-switch.
+                // Проверяем условие: let Some(vpn_state) = handle.try_state::<commands::.
+                if let Some(vpn_state) = handle.try_state::<commands::vpn::VpnState>() {
+                    // Выполняем операцию: tauri::async_runtime::block_on(async {.
+                    tauri::async_runtime::block_on(async {
+                        // Объявляем переменную _ .
+                        let _ = commands::vpn_switch::disconnect(&handle, vpn_state.inner()).await;
+                        // Закрываем блок.
+                    });
+                    // Закрываем блок.
+                }
+
                 // Объявляем переменную killed .
                 let killed = tauri::async_runtime::block_on(async {
                     // Выполняем операцию: commands::runner::kill_winws_for_shutdown().await.
@@ -406,6 +523,7 @@ pub fn run() {
                 tracing::info!(
                     // Выполняем операцию: "Закрытие окна: процессов в менеджере {tracked}, winws..
                     "Закрытие окна: процессов в менеджере {tracked}, winws.exe {killed}" // Закрываем выражение или коллекцию.
+                                                                                         // Закрываем выражение или список аргументов.
                 );
 
                 // Выполняем операцию: tracked.

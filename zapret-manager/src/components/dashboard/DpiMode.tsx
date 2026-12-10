@@ -1,5 +1,5 @@
 // Импортируем зависимости из модуля react.
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 // Импортируем зависимости из модуля framer-motion.
 import { motion } from "framer-motion";
 // — разделитель логических блоков —
@@ -22,6 +22,8 @@ import { useStrategyRunner } from "@/hooks/useStrategyRunner";
 import { useUptime } from "@/hooks/useUptime";
 // Импортируем зависимости из модуля @/hooks/useVpn.
 import { useVpn } from "@/hooks/useVpn";
+// Импортируем зависимости из модуля @/hooks/useVpnCore.
+import { useVpnCore } from "@/hooks/useVpnCore";
 // Импортируем зависимости из модуля @/stores/useAppStore.
 import { useAppStore } from "@/stores/useAppStore";
 // Импортируем зависимости из модуля @/stores/useSettingsStore.
@@ -40,6 +42,14 @@ import {
 } from "@/stores/selectors";
 // Импортируем зависимости из модуля @/stores/useVpnStore.
 import { selectActiveConfig, useVpnStore } from "@/stores/useVpnStore";
+// Импортируем зависимости из модуля @/stores/useStrategiesStore.
+import { useStrategiesStore } from "@/stores/useStrategiesStore";
+// Импортируем зависимости из модуля @/stores/useStrategyRatingStore.
+import { useStrategyRatingStore } from "@/stores/useStrategyRatingStore";
+// Импортируем зависимости из модуля @/stores/useVpnCoreStore.
+import { useVpnCoreStore } from "@/stores/useVpnCoreStore";
+// Импортируем зависимости из модуля @/types.
+import type { Strategy } from "@/types";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -84,14 +94,65 @@ export default function DpiMode({ intro = true }: DpiModeProps) {
   const { run, stop, isStarting, isStopping } = useStrategyRunner();
   // Обрабатываем конструкцию: const { disconnect: disconnectVpn } = useVpn().
   const { disconnect: disconnectVpn } = useVpn();
+  // Обрабатываем конструкцию: const { disconnect: disconnectXray } = useVpnCore().
+  const { disconnect: disconnectXray } = useVpnCore();
+  // Обрабатываем конструкцию: const xrayRunning = useVpnCoreStore( (state) => state.s….
+  const xrayRunning = useVpnCoreStore(
+    // Объявляем функцию-обработчик или стрелочную функцию.
+    (state) => state.status?.running === true
+    // Закрываем выражение или список аргументов.
+  );
+  // Обрабатываем конструкцию: const strategies = useStrategiesStore((state) => stat….
+  const strategies = useStrategiesStore((state) => state.strategies);
+  // Обрабатываем конструкцию: const ratings = useStrategyRatingStore((state) => stat….
+  const ratings = useStrategyRatingStore((state) => state.records);
   // Обрабатываем конструкцию: const { containerVariants, itemVariants } = useDashboar….
   const { containerVariants, itemVariants } = useDashboardStagger();
   // Обрабатываем конструкцию: const uptime = useUptime(startedAt).
   const uptime = useUptime(startedAt);
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const strategyName = activeStrategy?.name ?? lastStrate….
-  const strategyName = activeStrategy?.name ?? lastStrategy?.name ?? null;
+  // Лучший обход по замерам: records уже отфильтрованы бэкендом по
+  // текущей сети, машине и хешу файла, поэтому максимум — та стратегия,
+  // которую орб и должен запускать.
+  // Обрабатываем конструкцию: const bestStrategy = useMemo((): Strategy | null => {.
+  const bestStrategy = useMemo((): Strategy | null => {
+    // Обрабатываем конструкцию: let winner.
+    let winner: Strategy | null = null;
+    // Обрабатываем конструкцию: let winnerScore = -1.
+    let winnerScore = -1;
+
+    // Перебираем элементы коллекции strategies.
+    for (const strategy of strategies) {
+      // Обрабатываем конструкцию: const record = ratings[strategy.id].
+      const record = ratings[strategy.id];
+
+      // Проверяем бизнес-условие: !record || record.samples === 0 || record.ratingSc….
+      if (!record || record.samples === 0 || record.ratingScore === null) {
+        // Переходим к следующей итерации цикла.
+        continue;
+        // Закрываем блок.
+      }
+
+      // Проверяем бизнес-условие: record.ratingScore > winnerScore.
+      if (record.ratingScore > winnerScore) {
+        // Обрабатываем конструкцию: winnerScore = record.ratingScore; winner = strategy;.
+        winnerScore = record.ratingScore;
+        winner = strategy;
+        // Закрываем блок.
+      }
+      // Закрываем блок.
+    }
+
+    // Возвращаем результат: winner.
+    return winner;
+    // Закрываем блок.
+  }, [strategies, ratings]);
+  // — разделитель логических блоков —
+
+  // Обрабатываем конструкцию: const strategyName = activeStrategy?.name ?? bestStrat….
+  const strategyName =
+    activeStrategy?.name ?? bestStrategy?.name ?? lastStrategy?.name ?? null;
   // Обрабатываем конструкцию: const isBusy = isStarting || isStopping.
   const isBusy = isStarting || isStopping;
   // — разделитель логических блоков —
@@ -106,8 +167,8 @@ export default function DpiMode({ intro = true }: DpiModeProps) {
     }
     // — разделитель логических блоков —
 
-    // Обрабатываем конструкцию: const target = activeStrategy ?? lastStrategy.
-    const target = activeStrategy ?? lastStrategy;
+    // Обрабатываем конструкцию: const target = activeStrategy ?? bestStrategy ?? last….
+    const target = activeStrategy ?? bestStrategy ?? lastStrategy;
     // — разделитель логических блоков —
 
     // Проверяем бизнес-условие: target === undefined.
@@ -123,15 +184,36 @@ export default function DpiMode({ intro = true }: DpiModeProps) {
     // Обрабатываем конструкцию: void run(target.id, target.path).
     void run(target.id, target.path);
     // Закрываем текущий блок.
-  }, [activeStrategy, lastStrategy, run, setActivePage, vpnConnected]);
+  }, [
+    activeStrategy,
+    bestStrategy,
+    lastStrategy,
+    run,
+    setActivePage,
+    vpnConnected,
+  ]);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const handleDisconnect = useCallback((): void => { if (….
   const handleDisconnect = useCallback((): void => {
     // Проверяем бизнес-условие: connectionStatus === vpn.
     if (connectionStatus === "vpn") {
-      // Обрабатываем конструкцию: void disconnectVpn().
-      void disconnectVpn();
+      // Туннель мог поднять любой стек: гасим оба по фактическому
+      // состоянию, иначе Xray продолжит работу после WireGuard-off.
+      // Проверяем бизнес-условие: xrayRunning.
+      if (xrayRunning) {
+        // Обрабатываем конструкцию: void disconnectXray().
+        void disconnectXray();
+        // Закрываем блок.
+      }
+
+      // Проверяем бизнес-условие: vpnConnected.
+      if (vpnConnected) {
+        // Обрабатываем конструкцию: void disconnectVpn().
+        void disconnectVpn();
+        // Закрываем блок.
+      }
+
       // Завершаем функцию без возвращаемого значения.
       return;
       // Закрываем текущий блок.
@@ -149,7 +231,15 @@ export default function DpiMode({ intro = true }: DpiModeProps) {
     // Обрабатываем конструкцию: void stop(activeStrategy.id, activeStrategy.path).
     void stop(activeStrategy.id, activeStrategy.path);
     // Закрываем текущий блок.
-  }, [activeStrategy, connectionStatus, disconnectVpn, stop]);
+  }, [
+    activeStrategy,
+    connectionStatus,
+    disconnectVpn,
+    disconnectXray,
+    stop,
+    vpnConnected,
+    xrayRunning,
+  ]);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const handleOpenAllLogs = useCallback((): void => { set….

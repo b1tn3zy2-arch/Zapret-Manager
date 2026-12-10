@@ -6,12 +6,24 @@ import { useI18n } from "@/i18n";
 import PingSparkline from "@/components/dashboard/PingSparkline";
 // Импортируем зависимости из модуля @/components/shared/GlassPanel.
 import { GlassPanel } from "@/components/shared/GlassPanel";
+// Импортируем зависимости из модуля @/components/ui.
+import { Badge } from "@/components/ui";
 // Импортируем зависимости из модуля @/hooks/usePing.
 import { usePing } from "@/hooks/usePing";
 // Импортируем зависимости из модуля @/lib/constants.
 import { MONITOR_PING_HISTORY_SIZE, PING_HOSTS } from "@/lib/constants";
 // Импортируем зависимости из модуля @/lib/pingUtils.
-import { formatPing, getPingColor, lastLatency } from "@/lib/pingUtils";
+import {
+  // Подключаем именованный импорт formatPing.
+  formatPing,
+  // Подключаем именованный импорт getPingColor.
+  getPingColor,
+  // Подключаем именованный импорт lastLatency.
+  lastLatency,
+  // Подключаем именованный импорт pingStats.
+  pingStats,
+  // Закрываем текущий блок.
+} from "@/lib/pingUtils";
 // Импортируем зависимости из модуля @/hooks/usePing.
 import type { PingHistory } from "@/hooks/usePing";
 // Импортируем зависимости из модуля @/lib/pingUtils.
@@ -40,6 +52,8 @@ function PingChip({ label, points, title }: PingChipProps) {
   const color = getPingColor(latency);
   // Обрабатываем конструкцию: const isWaiting = points.length === 0.
   const isWaiting = points.length === 0;
+  // Обрабатываем конструкцию: const stats = pingStats(points).
+  const stats = pingStats(points);
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <div title={title} className=border-glass-border bg-b….
@@ -68,9 +82,42 @@ function PingChip({ label, points, title }: PingChipProps) {
             {t("monitor.ping.waiting")}
             {/* Выводим текстовое содержимое в JSX. */}
           </span>
-        ) : // Закрываем выражение или список аргументов.
-        // Продолжаем предыдущую конструкцию.
-        null}
+        ) : (
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
+          // Продолжаем предыдущую конструкцию.
+          // Обрабатываем конструкцию: <span title=….
+          <span
+            // Обрабатываем конструкцию: title.
+            title={
+              // Обрабатываем конструкцию: stats.
+              stats.min === null || stats.max === null
+                ? // Обрабатываем конструкцию: ?.
+                  // Продолжаем предыдущую конструкцию.
+                  undefined
+                : // Обрабатываем конструкцию: :.
+                  // Продолжаем предыдущую конструкцию.
+                  t("monitor.ping.range", {
+                    // Обрабатываем конструкцию: min.
+                    min: formatPing(stats.min),
+                    // Обрабатываем конструкцию: max.
+                    max: formatPing(stats.max),
+                    // Закрываем текущий блок.
+                  })
+              // Закрываем выражение или список аргументов.
+            }
+            // Обрабатываем конструкцию: className.
+            className="text-text-tertiary truncate text-[10px] tabular-nums"
+            // Продолжаем выражение.
+          >
+            {/* Выводим текстовое содержимое в JSX. */}
+            {t("monitor.ping.average", { value: formatPing(stats.average) })}
+            {/* Выводим текстовое содержимое в JSX. */}
+          </span>
+          // Закрываем выражение или список аргументов.
+        )}
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
       {/* — разделитель логических блоков — */}
@@ -82,11 +129,13 @@ function PingChip({ label, points, title }: PingChipProps) {
           // Обрабатываем конструкцию: points.
           points={points}
           // Обрабатываем конструкцию: height.
-          height={22}
+          height={24}
           // Обрабатываем конструкцию: capacity.
           capacity={MONITOR_PING_HISTORY_SIZE}
           // Обрабатываем конструкцию: showEmptyState.
           showEmptyState={false}
+          // Обрабатываем конструкцию: className.
+          className="w-24"
           // Продолжаем выражение.
         />
         {/* Выводим текстовое содержимое в JSX. */}
@@ -139,20 +188,64 @@ function PingMonitor() {
   });
   // — разделитель логических блоков —
 
+  // Готовим строки один раз: точки нужны и чипам, и счётчику доступности.
+  const rows = PING_HOSTS.map(({ host, label }) => ({
+    // Обрабатываем конструкцию: host.
+    host,
+    // Обрабатываем конструкцию: label.
+    label,
+    // Обрабатываем конструкцию: points.
+    points: resolve(history, host),
+    // Закрываем текущий блок.
+  }));
+  // Объявляем переменную available .
+  const available = rows.filter(
+    // Выполняем операцию: (row) => lastLatency(row.points) !== null.
+    (row) => lastLatency(row.points) !== null
+    // Закрываем выражение или список аргументов.
+  ).length;
+  // — разделитель логических блоков —
+
   // Возвращаем результат: ( <GlassPanel padding=md className=flex flex-col gap-3>….
   return (
     // Обрабатываем конструкцию: <GlassPanel padding=md className=flex flex-col gap-3>.
     <GlassPanel padding="md" className="flex flex-col gap-3">
       {/* Выводим текстовое содержимое в JSX. */}
-      <span className="text-text-tertiary text-xs font-medium">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Выводим текстовое содержимое в JSX. */}
-        {t("monitor.ping.section")}
+        <span className="text-text-tertiary text-xs font-medium">
+          {/* Выводим текстовое содержимое в JSX. */}
+          {t("monitor.ping.section")}
+          {/* Выводим текстовое содержимое в JSX. */}
+        </span>
+        {/* — разделитель логических блоков — */}
+
         {/* Выводим текстовое содержимое в JSX. */}
-      </span>
+        <Badge
+          // Обрабатываем конструкцию: variant.
+          variant={available === rows.length ? "success" : "warning"}
+          // Обрабатываем конструкцию: size.
+          size="sm"
+          // Обрабатываем конструкцию: dot.
+          dot
+          // Продолжаем выражение.
+        >
+          {/* Выводим текстовое содержимое в JSX. */}
+          {t("monitor.ping.available", {
+            // Обрабатываем конструкцию: available.
+            available,
+            // Обрабатываем конструкцию: total.
+            total: rows.length,
+            // Закрываем текущий блок.
+          })}
+          {/* Выводим текстовое содержимое в JSX. */}
+        </Badge>
+        {/* Выводим текстовое содержимое в JSX. */}
+      </div>
       {/* Выводим текстовое содержимое в JSX. */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {/* Выводим текстовое содержимое в JSX. */}
-        {PING_HOSTS.map(({ host, label }) => (
+        {rows.map(({ host, label, points }) => (
           // Рендерим самозакрывающийся элемент PingChip.
           <PingChip
             // Обрабатываем конструкцию: key.
@@ -160,7 +253,7 @@ function PingMonitor() {
             // Обрабатываем конструкцию: label.
             label={label}
             // Обрабатываем конструкцию: points.
-            points={resolve(history, host)}
+            points={points}
             // Обрабатываем конструкцию: title.
             title={host}
             // Продолжаем выражение.

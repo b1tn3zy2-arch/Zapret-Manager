@@ -357,13 +357,13 @@ fn test_smart_update_never_touches_user_lists() {
     // Объявляем переменную root .
     let root = fixture("zapret-upd-lists");
     // Объявляем переменную manifest .
-    let manifest = manifest_of(&[("zapret/lists/list-general.txt", b"original")]);
+    let manifest = manifest_of(&[("zapret/lists/list-general-user.txt", b"original")]);
 
-    // Выполняем операцию: bundle(&root, &[("zapret/lists/list-general.txt", b"fre.
-    bundle(&root, &[("zapret/lists/list-general.txt", b"fresh")]);
+    // Выполняем операцию: bundle(&root, &[("zapret/lists/list-general-user.txt", b"fre.
+    bundle(&root, &[("zapret/lists/list-general-user.txt", b"fresh")]);
 
     // Объявляем переменную path .
-    let path = app_file(&root, "lists/list-general.txt", b"my domains");
+    let path = app_file(&root, "lists/list-general-user.txt", b"my domains");
     // Объявляем переменную app_dir .
     let app_dir = root.join("app");
 
@@ -473,8 +473,8 @@ fn test_restore_overwrites_broken_and_keeps_custom() {
     let manifest = manifest_of(&[
         // Выполняем операцию: ("zapret/general-00-baseline.bat", b"fresh"),.
         ("zapret/general-00-baseline.bat", b"fresh"),
-        // Выполняем операцию: ("zapret/lists/list-general.txt", b"fresh list"),.
-        ("zapret/lists/list-general.txt", b"fresh list"),
+        // Выполняем операцию: ("zapret/lists/list-general-user.txt", b"fresh list"),.
+        ("zapret/lists/list-general-user.txt", b"fresh list"),
         // Выполняем операцию: ]);.
     ]);
 
@@ -486,8 +486,8 @@ fn test_restore_overwrites_broken_and_keeps_custom() {
         &[
             // Выполняем операцию: ("zapret/general-00-baseline.bat", b"fresh"),.
             ("zapret/general-00-baseline.bat", b"fresh"),
-            // Выполняем операцию: ("zapret/lists/list-general.txt", b"fresh list"),.
-            ("zapret/lists/list-general.txt", b"fresh list"),
+            // Выполняем операцию: ("zapret/lists/list-general-user.txt", b"fresh list"),.
+            ("zapret/lists/list-general-user.txt", b"fresh list"),
             // Выполняем операцию: ],.
         ],
         // Закрываем выражение или коллекцию.
@@ -521,8 +521,11 @@ fn test_restore_overwrites_broken_and_keeps_custom() {
 #[test]
 // Объявляем функцию test_user_owned_covers_lists_and_outlast.
 fn test_user_owned_covers_lists_and_outlast() {
-    // Выполняем операцию: assert!(user_owned("zapret/lists/list-general.txt"));.
-    assert!(user_owned("zapret/lists/list-general.txt"));
+    // Базовые списки обновляются с пакетом, пользовательские - нет.
+    // Выполняем операцию: assert!(!user_owned("zapret/lists/list-general.txt"));.
+    assert!(!user_owned("zapret/lists/list-general.txt"));
+    // Выполняем операцию: assert!(user_owned("zapret/lists/list-general-user.txt"));.
+    assert!(user_owned("zapret/lists/list-general-user.txt"));
     // Выполняем операцию: assert!(user_owned("zapret/outlast/default-domains.txt".
     assert!(user_owned("zapret/outlast/default-domains.txt"));
     // Выполняем операцию: assert!(!user_owned("zapret/general-00-baseline.bat"));.

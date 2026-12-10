@@ -127,3 +127,43 @@ export function speedMs(ms: number): number {
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
+
+// Секундная версия для длительностей Framer Motion (там секунды, не мс).
+// Обрабатываем конструкцию: export.
+export function speedS(seconds: number): number {
+  // Возвращаем результат: seconds * getAnimationSpeedFactor().
+  return seconds * getAnimationSpeedFactor();
+  // Закрываем текущий блок.
+}
+// — разделитель логических блоков —
+
+// Пружина с учётом скорости: время пружины ∝ √(mass/stiffness), поэтому
+// ускорение в f раз требует stiffness / f² и damping / f (коэффициент
+// демпфирования при этом сохраняется). Как в AnimatedNumber.
+// Обрабатываем конструкцию: export.
+export function scaledSpring(
+  // Обрабатываем конструкцию: stiffness.
+  stiffness: number,
+  // Обрабатываем конструкцию: damping.
+  damping: number,
+  // Обрабатываем конструкцию: mass.
+  mass?: number
+  // Закрываем выражение или список аргументов.
+): { type: "spring"; stiffness: number; damping: number; mass?: number } {
+  // Обрабатываем конструкцию: const factor = getAnimationSpeedFactor().
+  const factor = getAnimationSpeedFactor();
+  // Возвращаем результат: { type: spring, stiffness: stiffness / factor ** 2, damping: damping / factor, ...(mass === undefined ? {} : { mass }) }.
+  return {
+    // Обрабатываем конструкцию: type.
+    type: "spring",
+    // Обрабатываем конструкцию: stiffness.
+    stiffness: stiffness / factor ** 2,
+    // Обрабатываем конструкцию: damping.
+    damping: damping / factor,
+    // Разворачиваем ...(mass === undefined ? {} : { mass }) в коллекцию.
+    ...(mass === undefined ? {} : { mass }),
+    // Закрываем текущий блок.
+  };
+  // Закрываем текущий блок.
+}
+// — разделитель логических блоков —

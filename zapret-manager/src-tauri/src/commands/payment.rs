@@ -14,6 +14,8 @@ use std::time::Duration;
 
 // Подключаем модули: tauri::webview::Color;.
 use tauri::webview::Color;
+// Подключаем модули: tauri::webview::NewWindowResponse;.
+use tauri::webview::NewWindowResponse;
 // Подключаем модули: tauri::AppHandle;.
 use tauri::AppHandle;
 // Подключаем модули: tauri::Manager;.
@@ -263,6 +265,8 @@ pub async fn open_payment_window(
             .navigate(url.clone())
             // Выполняем операцию: .map_err(|error| AppError::custom(format!("Окно оплаты .
             .map_err(|error| AppError::custom(format!("Окно оплаты не получено: {error}")))?;
+        // Выполняем операцию: window.unminimize()?;.
+        window.unminimize()?;
         // Выполняем операцию: window.show()?;.
         window.show()?;
         // Выполняем операцию: window.set_focus()?;.
@@ -276,8 +280,13 @@ pub async fn open_payment_window(
         // Закрываем блок.
     }
 
-    // Выполняем операцию: WebviewWindowBuilder::new(.
-    WebviewWindowBuilder::new(
+    // Окно создаётся один раз, и обработчик новых окон остаётся на нём
+    // до закрытия. Клон нужен, чтобы обработчик мог найти это же окно:
+    // builder ниже занимает ссылку на исходный handle.
+    let new_window_app = app.clone();
+
+    // Выполняем операцию: let builder = WebviewWindowBuilder::new(.
+    let builder = WebviewWindowBuilder::new(
         // Выполняем операцию: &app,.
         &app,
         // Выполняем операцию: PAYMENT_WINDOW_LABEL,.
@@ -296,6 +305,10 @@ pub async fn open_payment_window(
     .center()
     // Выполняем операцию: .resizable(true).
     .resizable(true)
+    // Окно оплаты должно сразу получать фокус, иначе Windows может
+    // оставить его позади основного окна приложения.
+    // Выполняем операцию: .focused(true).
+    .focused(true)
     // Принудительно тёмная тема: рамка окна и заголовок всегда
     // совпадают с приложением, даже на системах со светлой темой.
     // Выполняем операцию: .theme(Some(Theme::Dark)).
@@ -306,10 +319,65 @@ pub async fn open_payment_window(
     .initialization_script(loader_script)
     // Выполняем операцию: .on_navigation(move |next| is_allowed_navigation(next.a.
     .on_navigation(move |next| is_allowed_navigation(next.as_str()))
-    // Выполняем операцию: .build().
-    .build()
-    // Выполняем операцию: .map_err(|error| AppError::custom(format!("Окно оплаты .
-    .map_err(|error| AppError::custom(format!("Окно оплаты не удалось открыть: {error}")))?;
+    // Сайт Maxima открывает кассу YooMoney через window.open или ссылку
+    // с target="_blank". Без этого обработчика WebView2 молча гасит
+    // новое окно, и кнопка «Оплатить»/«Сбросить трафик» ничего не делает.
+    // Открываем разрешённый адрес в самом окне оплаты: сессия банка и
+    // опрос payment_window_url продолжают работать в одном WebView.
+    .on_new_window(move |next, _features| {
+        // Проверяем условие: !is_allowed_navigation(next.as_str()) {.
+        if !is_allowed_navigation(next.as_str()) {
+            // Выполняем операцию: tracing::warn!("Окно оплаты: переход отклонён: {next}").
+            tracing::warn!("Окно оплаты: переход отклонён: {next}");
+
+            // Возвращаем результат из функции.
+            return NewWindowResponse::Deny;
+            // Закрываем блок.
+        }
+
+        // Проверяем условие: let Some(window) = new_window_app.get_webview_windo.
+        if let Some(window) = new_window_app.get_webview_window(PAYMENT_WINDOW_LABEL) {
+            // Проверяем условие: let Err(error) = window.navigate(next) {.
+            if let Err(error) = window.navigate(next) {
+                // Выполняем операцию: tracing::warn!("Окно оплаты: не удалось открыть ад.
+                tracing::warn!("Окно оплаты: не удалось открыть адрес: {error}");
+                // Закрываем блок.
+            }
+            // Выполняем операцию: let _ = window.set_focus();.
+            let _ = window.set_focus();
+            // Закрываем блок.
+        }
+
+        // Новое окно не создаём: адрес уже открыт в текущем.
+        // Выполняем операцию: NewWindowResponse::Deny.
+        NewWindowResponse::Deny
+        // Закрываем блок.
+    });
+
+    // Делаем окно оплаты owned-окном основного: на Windows такое окно
+    // всегда находится выше родителя и не теряется за интерфейсом.
+    let builder = if let Some(main) = app.get_webview_window("main") {
+        // Выполняем операцию: builder.parent(&main)?.
+        builder.parent(&main)?
+    // Закрываем блок.
+    } else {
+        // Выполняем операцию: builder.
+        builder
+        // Закрываем блок.
+    };
+
+    // Выполняем операцию: let window = builder.build().
+    let window = builder
+        // Выполняем операцию: .build().
+        .build()
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("Окно оплаты .
+        .map_err(|error| AppError::custom(format!("Окно оплаты не удалось открыть: {error}")))?;
+
+    // Показываем окно и явно поднимаем его: создание окна само по себе
+    // не гарантирует фокус поверх основного интерфейса.
+    window.show()?;
+    // Выполняем операцию: window.set_focus()?.
+    window.set_focus()?;
 
     // Выполняем операцию: tracing::info!("Открыто окно оплаты");.
     tracing::info!("Открыто окно оплаты");
@@ -625,6 +693,10 @@ pub async fn find_subscription_in_maxima_page(raw: &str) -> AppResult<Option<Str
         .timeout(MAXIMA_PAGE_TIMEOUT)
         // Выполняем операцию: .user_agent(crate::commands::panel::USER_AGENT).
         .user_agent(crate::commands::panel::USER_AGENT)
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить запросы в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .map_err(|error| AppError::custom(format!("HTTP-клиент .

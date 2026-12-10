@@ -1,7 +1,5 @@
-// Импортируем зависимости из модуля react.
+﻿// Импортируем зависимости из модуля react.
 import { memo } from "react";
-// Импортируем зависимости из модуля lucide-react.
-import { RefreshCw } from "lucide-react";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля @/components/dashboard/CountryFlag.
@@ -10,8 +8,6 @@ import CountryFlag from "@/components/dashboard/CountryFlag";
 import { useNetworkInfo } from "@/hooks/useNetworkInfo";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
-// Импортируем зависимости из модуля @/lib/utils.
-import { cn } from "@/lib/utils";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: const EMPTY = —.
@@ -22,8 +18,10 @@ const EMPTY = "—";
 function ConnectionStrip() {
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
-  // Обрабатываем конструкцию: const { info, isLoading, refresh } = useNetworkInfo().
-  const { info, isLoading, refresh } = useNetworkInfo();
+  // Данные обновляются автоматически хуком (таймер и события VPN/стратегий):
+  // ручная кнопка обновления больше не нужна.
+  // Обрабатываем конструкцию: const { info } = useNetworkInfo().
+  const { info } = useNetworkInfo();
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <span className=flex flex-wrap items-center gap-x-3 g….
@@ -35,6 +33,10 @@ function ConnectionStrip() {
         // Рендерим самозакрывающийся элемент span.
         <span className="border-glass-border bg-glass-bg size-4 shrink-0 rounded-full border" />
       ) : (
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
         // Продолжаем предыдущую конструкцию.
         // Закрываем выражение или список аргументов.
         // Рендерим самозакрывающийся элемент CountryFlag.
@@ -65,43 +67,6 @@ function ConnectionStrip() {
         {t("dashboard.connection.isp")}: {info?.isp || EMPTY}
         {/* Выводим текстовое содержимое в JSX. */}
       </span>
-      {/* Выводим текстовое содержимое в JSX. */}
-      <button
-        // Обрабатываем конструкцию: type.
-        type="button"
-        // Обрабатываем конструкцию: aria-label.
-        aria-label={t("dashboard.connection.refreshAria")}
-        // Обрабатываем конструкцию: disabled.
-        disabled={isLoading}
-        // Обрабатываем конструкцию: onClick.
-        onClick={() => {
-          // Обрабатываем конструкцию: void refresh().
-          void refresh();
-          // Закрываем текущий блок.
-        }}
-        // Обрабатываем конструкцию: className.
-        className={cn(
-          // Обрабатываем конструкцию: text-text-tertiary hover:text-text-primary rounded p-0.….
-          "text-text-tertiary hover:text-text-primary rounded p-0.5 transition-colors",
-          // Обрабатываем конструкцию: disabled:cursor-not-allowed disabled:opacity-50.
-          "disabled:cursor-not-allowed disabled:opacity-50"
-          // Закрываем выражение или список аргументов.
-        )}
-        // Продолжаем выражение.
-      >
-        {/* Выводим текстовое содержимое в JSX. */}
-        <RefreshCw
-          // Обрабатываем конструкцию: aria-hidden.
-          aria-hidden="true"
-          // Обрабатываем конструкцию: className.
-          className={isLoading ? "size-3 animate-spin" : "size-3"}
-          // Обрабатываем конструкцию: strokeWidth.
-          strokeWidth={2}
-          // Продолжаем выражение.
-        />
-        {/* Выводим текстовое содержимое в JSX. */}
-      </button>
-      {/* Выводим текстовое содержимое в JSX. */}
     </span>
     // Закрываем выражение или список аргументов.
   );

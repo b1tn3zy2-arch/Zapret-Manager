@@ -23,6 +23,7 @@ fn test_parse_endpoint_is_reachable_from_vpn_module() {
         parse_endpoint("1.2.3.4:51820"),
         // Выполняем операцию: Some(("1.2.3.4".to_string(), 51820)).
         Some(("1.2.3.4".to_string(), 51820)) // Закрываем выражение или коллекцию.
+                                             // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -88,6 +89,7 @@ fn test_vpn_status_from_stale_handshake_is_connecting() {
         seconds_ago: Some(600),
         // Выполняем операцию: ..HandshakeInfo::default().
         ..HandshakeInfo::default() // Закрываем блок.
+                                   // Закрываем блок.
     };
 
     // Объявляем переменную status .
@@ -406,6 +408,7 @@ fn test_pasted_config_name_sanitizes_label() {
         !stem.contains('.'),
         // Выполняем операцию: "точка недопустима внутри имени: {name}".
         "точка недопустима внутри имени: {name}" // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(!stem.contains('/'), "слэш недопустим: {name}").
     assert!(!stem.contains('/'), "слэш недопустим: {name}");

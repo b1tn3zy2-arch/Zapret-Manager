@@ -200,6 +200,7 @@ pub fn import_config_text_into(dir: &Path, text: &str, stamp: u64) -> AppResult<
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Конфиг больше {MAX_VPN_CONF_BYTES} байт".
             "Конфиг больше {MAX_VPN_CONF_BYTES} байт" // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

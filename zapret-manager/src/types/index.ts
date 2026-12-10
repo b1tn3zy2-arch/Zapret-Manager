@@ -10,6 +10,8 @@ export * from "./log";
 export * from "./monitor";
 // Реэкспортируем значения из модуля export * from ./resources;.
 export * from "./resources";
+// Реэкспортируем значения из модуля export * from ./service;.
+export * from "./service";
 // Реэкспортируем значения из модуля export * from ./settings;.
 export * from "./settings";
 // Реэкспортируем значения из модуля export * from ./strategy;.
@@ -22,6 +24,8 @@ export * from "./strategy-rating";
 export * from "./subscription";
 // Реэкспортируем значения из модуля export * from ./tray;.
 export * from "./tray";
+// Реэкспортируем значения из модуля export * from ./app-update;.
+export * from "./app-update";
 // Реэкспортируем значения из модуля export * from ./update;.
 export * from "./update";
 // Реэкспортируем значения из модуля export * from ./vpn;.

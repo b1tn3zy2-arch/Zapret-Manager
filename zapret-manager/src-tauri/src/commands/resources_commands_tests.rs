@@ -219,6 +219,7 @@ async fn test_self_heal_restores_missing_and_broken_binaries_only() {
         std::fs::read(target.join("strategies").join("bin").join("winws.exe")).unwrap(),
         // Выполняем операцию: b"good-binary".
         b"good-binary" // Закрываем выражение или коллекцию.
+                       // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -226,6 +227,7 @@ async fn test_self_heal_restores_missing_and_broken_binaries_only() {
         std::fs::read(target.join("strategies").join("general-00.bat")).unwrap(),
         // Выполняем операцию: b"good-bat".
         b"good-bat" // Закрываем выражение или коллекцию.
+                    // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -235,6 +237,7 @@ async fn test_self_heal_restores_missing_and_broken_binaries_only() {
         b"user-list",
         // Выполняем операцию: "пользовательский текстовый список не перезаписывается".
         "пользовательский текстовый список не перезаписывается" // Закрываем выражение или коллекцию.
+                                                                // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -259,6 +262,7 @@ fn test_source_path_maps_manifest_key_to_bundle() {
             .join("zapret")
             // Выполняем операцию: .join("general-00-baseline.bat").
             .join("general-00-baseline.bat") // Закрываем выражение или коллекцию.
+                                             // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -294,23 +298,23 @@ fn test_cleanup_legacy_strategies_keeps_current_and_user_files() {
     // Выполняем операцию: std::fs::create_dir_all(&strategies).unwrap();.
     std::fs::create_dir_all(&strategies).unwrap();
 
-    // Выполняем операцию: std::fs::write(strategies.join("general (ALT2).bat"), b.
-    std::fs::write(strategies.join("general (ALT2).bat"), b"legacy").unwrap();
+    // Выполняем операцию: std::fs::write(strategies.join("general-01-alt.bat"), b.
+    std::fs::write(strategies.join("general-01-alt.bat"), b"legacy").unwrap();
     // Выполняем операцию: std::fs::write(.
     std::fs::write(
-        // Выполняем операцию: strategies.join("general (FAKE TLS AUTO ALT3).bat"),.
-        strategies.join("general (FAKE TLS AUTO ALT3).bat"),
+        // Выполняем операцию: strategies.join("general-21-faketls-auto-alt3.bat"),.
+        strategies.join("general-21-faketls-auto-alt3.bat"),
         // Выполняем операцию: b"legacy",.
         b"legacy",
         // Закрываем выражение или коллекцию.
     )
     // Выполняем операцию: .unwrap();.
     .unwrap();
-    // Выполняем операцию: std::fs::write(strategies.join("general.bat"), b"legacy.
-    std::fs::write(strategies.join("general.bat"), b"legacy").unwrap();
-    // актуальные и пользовательские имена не входят в список чистки
-    // Выполняем операцию: std::fs::write(strategies.join("general-00-baseline.bat.
-    std::fs::write(strategies.join("general-00-baseline.bat"), b"current").unwrap();
+    // актуальные имена 2.0.0 и пользовательские файлы не входят в список чистки
+    // Выполняем операцию: std::fs::write(strategies.join("general.bat"), b"current.
+    std::fs::write(strategies.join("general.bat"), b"current").unwrap();
+    // Выполняем операцию: std::fs::write(strategies.join("general (ALT2).bat"), b"c.
+    std::fs::write(strategies.join("general (ALT2).bat"), b"current").unwrap();
     // Выполняем операцию: std::fs::write(strategies.join("outlast-trials.bat"), b.
     std::fs::write(strategies.join("outlast-trials.bat"), b"user").unwrap();
     // Выполняем операцию: std::fs::write(strategies.join("my-own-settings.bat"), .
@@ -321,14 +325,14 @@ fn test_cleanup_legacy_strategies_keeps_current_and_user_files() {
     // Выполняем операцию: cleanup_legacy_strategies(&strategies);.
     cleanup_legacy_strategies(&strategies);
 
-    // Выполняем операцию: assert!(!strategies.join("general (ALT2).bat").exists().
-    assert!(!strategies.join("general (ALT2).bat").exists());
-    // Выполняем операцию: assert!(!strategies.join("general (FAKE TLS AUTO ALT3)..
-    assert!(!strategies.join("general (FAKE TLS AUTO ALT3).bat").exists());
-    // Выполняем операцию: assert!(!strategies.join("general.bat").exists());.
-    assert!(!strategies.join("general.bat").exists());
-    // Выполняем операцию: assert!(strategies.join("general-00-baseline.bat").is_f.
-    assert!(strategies.join("general-00-baseline.bat").is_file());
+    // Выполняем операцию: assert!(!strategies.join("general-01-alt.bat").exists().
+    assert!(!strategies.join("general-01-alt.bat").exists());
+    // Выполняем операцию: assert!(!strategies.join("general-21-faketls-auto-alt3).
+    assert!(!strategies.join("general-21-faketls-auto-alt3.bat").exists());
+    // Выполняем операцию: assert!(strategies.join("general.bat").is_file());.
+    assert!(strategies.join("general.bat").is_file());
+    // Выполняем операцию: assert!(strategies.join("general (ALT2).bat").is_file().
+    assert!(strategies.join("general (ALT2).bat").is_file());
     // Выполняем операцию: assert!(strategies.join("outlast-trials.bat").is_file().
     assert!(strategies.join("outlast-trials.bat").is_file());
     // Выполняем операцию: assert!(strategies.join("my-own-settings.bat").is_file(.

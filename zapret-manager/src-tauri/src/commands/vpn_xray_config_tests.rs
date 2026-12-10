@@ -30,6 +30,7 @@ fn test_vless_reality_config() {
         config["outbounds"][0]["settings"]["vnext"][0]["address"],
         // Выполняем операцию: "example.com".
         "example.com" // Закрываем выражение или коллекцию.
+                      // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -37,6 +38,7 @@ fn test_vless_reality_config() {
         config["outbounds"][0]["settings"]["vnext"][0]["users"][0]["id"],
         // Выполняем операцию: "11111111-2222-3333-4444-555555555555".
         "11111111-2222-3333-4444-555555555555" // Закрываем выражение или коллекцию.
+                                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -44,6 +46,7 @@ fn test_vless_reality_config() {
         config["outbounds"][0]["settings"]["vnext"][0]["users"][0]["flow"],
         // Выполняем операцию: "xtls-rprx-vision".
         "xtls-rprx-vision" // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -51,6 +54,7 @@ fn test_vless_reality_config() {
         config["outbounds"][0]["streamSettings"]["security"],
         // Выполняем операцию: "reality".
         "reality" // Закрываем выражение или коллекцию.
+                  // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -58,6 +62,7 @@ fn test_vless_reality_config() {
         config["outbounds"][0]["streamSettings"]["realitySettings"]["publicKey"],
         // Выполняем операцию: "PBK123".
         "PBK123" // Закрываем выражение или коллекцию.
+                 // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -81,6 +86,7 @@ fn test_real_user_reality_link_config() {
         outbound["settings"]["vnext"][0]["address"],
         // Выполняем операцию: "uk-24.gnodes.club".
         "uk-24.gnodes.club" // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(outbound["settings"]["vnext"][0]["port"], 44.
     assert_eq!(outbound["settings"]["vnext"][0]["port"], 443);
@@ -90,6 +96,7 @@ fn test_real_user_reality_link_config() {
         outbound["settings"]["vnext"][0]["users"][0]["id"],
         // Выполняем операцию: "a0aa9819-ea0d-4134-8371-bae21584ffdd".
         "a0aa9819-ea0d-4134-8371-bae21584ffdd" // Закрываем выражение или коллекцию.
+                                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -97,6 +104,7 @@ fn test_real_user_reality_link_config() {
         outbound["settings"]["vnext"][0]["users"][0]["encryption"],
         // Выполняем операцию: "none".
         "none" // Закрываем выражение или коллекцию.
+               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(outbound["streamSettings"]["network"], "tcp".
     assert_eq!(outbound["streamSettings"]["network"], "tcp");
@@ -108,6 +116,7 @@ fn test_real_user_reality_link_config() {
         outbound["streamSettings"]["realitySettings"]["serverName"],
         // Выполняем операцию: "dl.google.com".
         "dl.google.com" // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -115,6 +124,7 @@ fn test_real_user_reality_link_config() {
         outbound["streamSettings"]["realitySettings"]["fingerprint"],
         // Выполняем операцию: "firefox".
         "firefox" // Закрываем выражение или коллекцию.
+                  // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -122,6 +132,7 @@ fn test_real_user_reality_link_config() {
         outbound["streamSettings"]["realitySettings"]["publicKey"],
         // Выполняем операцию: "HfAZfvgOj5UVpSy5POBr_cyX-W1Tn5LOkIlcx6EBNkM".
         "HfAZfvgOj5UVpSy5POBr_cyX-W1Tn5LOkIlcx6EBNkM" // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(outbound["streamSettings"].get("tcpSettings").i.
     assert!(outbound["streamSettings"].get("tcpSettings").is_none());
@@ -147,6 +158,7 @@ fn test_socks_outbound_with_auth() {
         outbound["settings"]["servers"][0]["users"][0]["user"],
         // Выполняем операцию: "user".
         "user" // Закрываем выражение или коллекцию.
+               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -154,6 +166,7 @@ fn test_socks_outbound_with_auth() {
         outbound["settings"]["servers"][0]["users"][0]["pass"],
         // Выполняем операцию: "pass".
         "pass" // Закрываем выражение или коллекцию.
+               // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -175,6 +188,7 @@ fn test_vless_tls_ws_config() {
         config["outbounds"][0]["streamSettings"]["tlsSettings"]["serverName"],
         // Выполняем операцию: "cdn.example.com".
         "cdn.example.com" // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -182,6 +196,7 @@ fn test_vless_tls_ws_config() {
         config["outbounds"][0]["streamSettings"]["wsSettings"]["path"],
         // Выполняем операцию: "/ws".
         "/ws" // Закрываем выражение или коллекцию.
+              // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -189,6 +204,7 @@ fn test_vless_tls_ws_config() {
         config["outbounds"][0]["streamSettings"]["wsSettings"]["headers"]["Host"],
         // Выполняем операцию: "cdn.example.com".
         "cdn.example.com" // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -238,6 +254,7 @@ fn test_vmess_ws_config() {
         config["outbounds"][0]["settings"]["vnext"][0]["users"][0]["id"],
         // Выполняем операцию: "vmess-uuid".
         "vmess-uuid" // Закрываем выражение или коллекцию.
+                     // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(config["outbounds"][0]["streamSettings"]["ne.
     assert_eq!(config["outbounds"][0]["streamSettings"]["network"], "ws");
@@ -247,6 +264,7 @@ fn test_vmess_ws_config() {
         config["outbounds"][0]["streamSettings"]["tlsSettings"]["serverName"],
         // Выполняем операцию: "jp.example.com".
         "jp.example.com" // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -268,6 +286,7 @@ fn test_trojan_config() {
         config["outbounds"][0]["settings"]["servers"][0]["password"],
         // Выполняем операцию: "secret123".
         "secret123" // Закрываем выражение или коллекцию.
+                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -291,6 +310,7 @@ fn test_shadowsocks_config() {
         config["outbounds"][0]["settings"]["servers"][0]["method"],
         // Выполняем операцию: "aes-256-gcm".
         "aes-256-gcm" // Закрываем выражение или коллекцию.
+                      // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -298,6 +318,7 @@ fn test_shadowsocks_config() {
         config["outbounds"][0]["settings"]["servers"][0]["password"],
         // Выполняем операцию: "pass123".
         "pass123" // Закрываем выражение или коллекцию.
+                  // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -341,6 +362,7 @@ fn test_grpc_network() {
         config["outbounds"][0]["streamSettings"]["grpcSettings"]["serviceName"],
         // Выполняем операцию: "mygrpc".
         "mygrpc" // Закрываем выражение или коллекцию.
+                 // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -362,6 +384,7 @@ fn test_tcp_http_header() {
         config["outbounds"][0]["streamSettings"]["tcpSettings"]["header"]["type"],
         // Выполняем операцию: "http".
         "http" // Закрываем выражение или коллекцию.
+               // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

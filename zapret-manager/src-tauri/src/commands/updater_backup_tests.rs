@@ -184,7 +184,68 @@ fn test_rollback_restores_previous_files() {
         std::fs::read_to_string(dir.join("general.bat")).unwrap(),
         // Выполняем операцию: "old version".
         "old version" // Закрываем выражение или коллекцию.
+                      // Закрываем выражение или список аргументов.
     );
+
+    // Объявляем переменную _ .
+    let _ = std::fs::remove_dir_all(&dir);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_rollback_restores_backup_version.
+fn test_rollback_restores_backup_version() {
+    // Объявляем переменную dir .
+    let dir = temp_dir("zapret-backup-rollback-version");
+    // Объявляем переменную version_file .
+    let version_file = crate::commands::updater_install::VERSION_FILE_NAME;
+
+    // Версия до обновления сохраняется в бэкапе.
+    std::fs::write(dir.join("general.bat"), "old version").unwrap();
+    // Выполняем операцию: crate::commands::updater::write_version(&dir, "1.9.9").unwrap(.
+    crate::commands::updater::write_version(&dir, "1.9.9").unwrap();
+    // Объявляем переменную backup .
+    let backup = create_backup(&dir, 888).unwrap();
+
+    // Обновление подняло версию и переписало стратегию.
+    crate::commands::updater::write_version(&dir, "2.0.0").unwrap();
+
+    // Выполняем операцию: rollback_from(&backup, &dir).unwrap().
+    rollback_from(&backup, &dir).unwrap();
+
+    // После отката «О приложении» должно показывать старую версию.
+    assert_eq!(crate::commands::updater::read_version(&dir), "1.9.9");
+    // Выполняем операцию: assert!(dir.join(version_file).is_file()).
+    assert!(dir.join(version_file).is_file());
+
+    // Объявляем переменную _ .
+    let _ = std::fs::remove_dir_all(&dir);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_rollback_removes_stale_version_marker.
+fn test_rollback_removes_stale_version_marker() {
+    // Объявляем переменную dir .
+    let dir = temp_dir("zapret-backup-rollback-stale-version");
+    // Объявляем переменную version_file .
+    let version_file = crate::commands::updater_install::VERSION_FILE_NAME;
+
+    // Старый бэкап без .version: версия определялась по service.bat.
+    std::fs::write(dir.join("service.bat"), "rem old").unwrap();
+    // Объявляем переменную backup .
+    let backup = create_backup(&dir, 889).unwrap();
+
+    // Новое обновление записало .version, которого в бэкапе нет.
+    crate::commands::updater::write_version(&dir, "2.0.0").unwrap();
+
+    // Выполняем операцию: rollback_from(&backup, &dir).unwrap().
+    rollback_from(&backup, &dir).unwrap();
+
+    // Иначе после отката осталась бы версия нового пакета.
+    assert!(!dir.join(version_file).exists());
 
     // Объявляем переменную _ .
     let _ = std::fs::remove_dir_all(&dir);

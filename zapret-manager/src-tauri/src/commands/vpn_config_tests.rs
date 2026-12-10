@@ -116,6 +116,7 @@ fn test_parse_config_rejects_missing_keys() {
             .to_string(),
         // Выполняем операцию: "Не указан PrivateKey".
         "Не указан PrivateKey" // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -127,6 +128,7 @@ fn test_parse_config_rejects_missing_keys() {
             .to_string(),
         // Выполняем операцию: "Не указан Address".
         "Не указан Address" // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -138,6 +140,7 @@ fn test_parse_config_rejects_missing_keys() {
             .to_string(),
         // Выполняем операцию: "Не указан Endpoint".
         "Не указан Endpoint" // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -173,6 +176,7 @@ fn test_tunnel_name_drops_extension() {
         tunnel_name(Path::new(r"C:\vpn\configs\mullvad-nl.conf")),
         // Выполняем операцию: "mullvad-nl".
         "mullvad-nl" // Закрываем выражение или коллекцию.
+                     // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(tunnel_name(Path::new("мой-конфиг.conf")), ".
     assert_eq!(tunnel_name(Path::new("мой-конфиг.conf")), "мой-конфиг");
@@ -189,6 +193,7 @@ fn test_parse_endpoint_splits_host_and_port() {
         parse_endpoint("185.65.134.1:51820"),
         // Выполняем операцию: Some(("185.65.134.1".to_string(), 51820)).
         Some(("185.65.134.1".to_string(), 51820)) // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(parse_endpoint("host"), None);.
     assert_eq!(parse_endpoint("host"), None);
@@ -216,6 +221,7 @@ fn test_parse_sections_keeps_last_value_for_key() {
             .and_then(|entry| entry.get("address")),
         // Выполняем операцию: Some(&"10.0.0.2/32".to_string()).
         Some(&"10.0.0.2/32".to_string()) // Закрываем выражение или коллекцию.
+                                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

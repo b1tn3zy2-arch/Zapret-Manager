@@ -11,10 +11,15 @@ use std::sync::Mutex;
 use tracing_subscriber::{
     // Выполняем операцию: fmt, fmt::MakeWriter, layer::SubscriberExt, util::Subsc.
     fmt,
+    // Выполняем операцию: fmt::MakeWriter.
     fmt::MakeWriter,
+    // Выполняем операцию: layer::SubscriberExt.
     layer::SubscriberExt,
+    // Выполняем операцию: util::SubscriberInitExt.
     util::SubscriberInitExt,
+    // Выполняем операцию: EnvFilter.
     EnvFilter,
+    // Выполняем операцию: Layer.
     Layer,
     // Закрываем блок.
 };

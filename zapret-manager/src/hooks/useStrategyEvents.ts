@@ -4,6 +4,8 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useEffect } from "react";
 // — разделитель логических блоков —
 
+// Импортируем зависимости из модуля @/stores/useAppStore.
+import { useAppStore } from "@/stores/useAppStore";
 // Импортируем зависимости из модуля @/stores/useLogsStore.
 import { useLogsStore } from "@/stores/useLogsStore";
 // Импортируем зависимости из модуля @/stores/useStrategiesStore.
@@ -100,6 +102,12 @@ export function useStrategyEvents(): void {
     register(
       // Обрабатываем конструкцию: listen.
       listen<IncomingLogLine[]>("strategy-log", (event) => {
+        // Скрытый автоподбор не должен забивать логи пользователя.
+        if (useAppStore.getState().autoProbing) {
+          // Завершаем функцию без возвращаемого значения.
+          return;
+          // Закрываем текущий блок.
+        }
         // Обрабатываем конструкцию: addLogs.
         addLogs(
           // Обрабатываем конструкцию: event.
@@ -128,6 +136,12 @@ export function useStrategyEvents(): void {
     register(
       // Обрабатываем конструкцию: listen.
       listen<string>("strategy-stopped", (event) => {
+        // Во время автоподбора карточки не переключаются визуально.
+        if (useAppStore.getState().autoProbing) {
+          // Завершаем функцию без возвращаемого значения.
+          return;
+          // Закрываем текущий блок.
+        }
         // Обрабатываем конструкцию: setStatus.
         setStatus(event.payload, "idle");
         // Обрабатываем конструкцию: setPid.
@@ -144,6 +158,12 @@ export function useStrategyEvents(): void {
     register(
       // Обрабатываем конструкцию: listen.
       listen<string>("strategy-started", (event) => {
+        // Во время автоподбора карточки не переключаются визуально.
+        if (useAppStore.getState().autoProbing) {
+          // Завершаем функцию без возвращаемого значения.
+          return;
+          // Закрываем текущий блок.
+        }
         // Обрабатываем конструкцию: setStatus.
         setStatus(event.payload, "running");
         // Закрываем текущий блок.

@@ -17,6 +17,8 @@ use super::config::{FilterGroup, StrategyConfig};
 const GAME_FILTER_FILE: &str = "game_filter.enabled";
 // Объявляем константу GAME_FILTER_UTILS_DIR.
 const GAME_FILTER_UTILS_DIR: &str = "utils";
+// Объявляем константу YOUTUBE_WS_FILE.
+const YOUTUBE_WS_FILE: &str = "youtube_ws.enabled";
 // Объявляем константу GAME_FILTER_RANGE_DEFAULT.
 const GAME_FILTER_RANGE_DEFAULT: &str = "1024-65535";
 
@@ -38,8 +40,8 @@ pub fn expand_and_split(
     let position = tokens
         // Выполняем операцию: .iter().
         .iter()
-        // Выполняем операцию: .position(|token| token.to_ascii_lowercase().ends_with(.
-        .position(|token| token.to_ascii_lowercase().ends_with("winws.exe"))
+        // winws2-стратегии (zapret2) запускают winws2.exe, winws1 — winws.exe.
+        .position(|token| is_winws_token(token))
         // Выполняем операцию: .ok_or_else(|| AppError::custom("в команде нет winws.ex.
         .ok_or_else(|| AppError::custom("в команде нет winws.exe"))?;
 
@@ -53,12 +55,32 @@ pub fn expand_and_split(
     // Закрываем блок.
 }
 
+// Объявляем функцию is_winws_token.
+fn is_winws_token(token: &str) -> bool {
+    // Объявляем переменную lower .
+    let lower = token.to_ascii_lowercase();
+    // winws.exe — zapret1, winws2.exe — zapret2.
+    lower.ends_with("winws.exe") || lower.ends_with("winws2.exe")
+    // Закрываем блок.
+}
+
+// Объявляем функцию line_contains_winws.
+fn line_contains_winws(line: &str) -> bool {
+    // Объявляем переменную lower .
+    let lower = line.to_ascii_lowercase();
+    // winws2.exe не содержит подстроку winws.exe.
+    lower.contains("winws.exe") || lower.contains("winws2.exe")
+    // Закрываем блок.
+}
+
 // Объявляем функцию extract_winws_command.
 pub fn extract_winws_command(content: &str) -> Option<String> {
     // Объявляем переменную result .
     let mut result = String::new();
     // Объявляем переменную capturing .
     let mut capturing = false;
+    // Объявляем переменную continued .
+    let mut continued = false;
 
     // Перебираем элементы коллекции.
     for raw_line in content.lines() {
@@ -67,8 +89,8 @@ pub fn extract_winws_command(content: &str) -> Option<String> {
 
         // Проверяем условие: !capturing {.
         if !capturing {
-            // Проверяем условие: !line.to_ascii_lowercase().contains("winws.exe") {.
-            if !line.to_ascii_lowercase().contains("winws.exe") {
+            // Проверяем условие: !line_contains_winws(&line) {.
+            if !line_contains_winws(line) {
                 // Выполняем операцию: continue;.
                 continue;
                 // Закрываем блок.
@@ -78,10 +100,18 @@ pub fn extract_winws_command(content: &str) -> Option<String> {
             // Закрываем блок.
         }
 
-        // Объявляем переменную continued .
-        let continued = line.ends_with('^');
+        // В пакете 2.0.0 после `^` стоят пустые строки-разделители.
+        // Это продолжение той же команды, поэтому не завершаем разбор.
+        if line.is_empty() && continued {
+            // Выполняем операцию: continue.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Объявляем переменную ends_with_caret .
+        let ends_with_caret = line.ends_with('^');
         // Объявляем переменную stripped .
-        let stripped = if continued {
+        let stripped = if ends_with_caret {
             // Выполняем операцию: line.trim_end_matches('^').trim_end().
             line.trim_end_matches('^').trim_end()
         // Закрываем блок.
@@ -103,8 +133,11 @@ pub fn extract_winws_command(content: &str) -> Option<String> {
         // Выполняем операцию: result.push_str(&unescaped);.
         result.push_str(&unescaped);
 
-        // Проверяем условие: !continued {.
-        if !continued {
+        // Выполняем операцию: continued = ends_with_caret;.
+        continued = ends_with_caret;
+
+        // Проверяем условие: !ends_with_caret {.
+        if !ends_with_caret {
             // Выполняем операцию: break;.
             break;
             // Закрываем блок.
@@ -227,8 +260,16 @@ fn classify_args(args: Vec<String>) -> (Option<String>, Option<String>, Vec<Filt
 
     // Перебираем элементы коллекции.
     for arg in args {
-        // Проверяем условие: let Some(value) = arg.strip_prefix("--wf-tcp=") {.
-        if let Some(value) = arg.strip_prefix("--wf-tcp=") {
+        // zapret2 использует --wf-tcp-out, zapret1 --wf-tcp: оба варианта
+        // означают один и тот же исходящий фильтр.
+        // Проверяем условие: let Some(value) = arg.
+        if let Some(value) = arg
+            // Выполняем операцию: .strip_prefix("--wf-tcp=").
+            .strip_prefix("--wf-tcp=")
+            // Выполняем операцию: .or_else(|| arg.strip_prefix("--wf-tcp-out=")).
+            .or_else(|| arg.strip_prefix("--wf-tcp-out="))
+        // Выполняем операцию: {.
+        {
             // Выполняем операцию: wf_tcp = Some(value.to_string());.
             wf_tcp = Some(value.to_string());
             // Выполняем операцию: continue;.
@@ -236,8 +277,14 @@ fn classify_args(args: Vec<String>) -> (Option<String>, Option<String>, Vec<Filt
             // Закрываем блок.
         }
 
-        // Проверяем условие: let Some(value) = arg.strip_prefix("--wf-udp=") {.
-        if let Some(value) = arg.strip_prefix("--wf-udp=") {
+        // Проверяем условие: let Some(value) = arg.
+        if let Some(value) = arg
+            // Выполняем операцию: .strip_prefix("--wf-udp=").
+            .strip_prefix("--wf-udp=")
+            // Выполняем операцию: .or_else(|| arg.strip_prefix("--wf-udp-out=")).
+            .or_else(|| arg.strip_prefix("--wf-udp-out="))
+        // Выполняем операцию: {.
+        {
             // Выполняем операцию: wf_udp = Some(value.to_string());.
             wf_udp = Some(value.to_string());
             // Выполняем операцию: continue;.
@@ -285,6 +332,185 @@ fn classify_args(args: Vec<String>) -> (Option<String>, Option<String>, Vec<Filt
 
     // Выполняем операцию: (wf_tcp, wf_udp, groups).
     (wf_tcp, wf_udp, groups)
+    // Закрываем блок.
+}
+
+// Объявляем функцию youtube_ws_mode.
+fn youtube_ws_mode(working_dir: &Path) -> String {
+    // Объявляем переменную path .
+    let path = working_dir
+        // Выполняем операцию: .join(GAME_FILTER_UTILS_DIR).
+        .join(GAME_FILTER_UTILS_DIR)
+        // Выполняем операцию: .join(YOUTUBE_WS_FILE).
+        .join(YOUTUBE_WS_FILE);
+    // Объявляем переменную Ok(content) .
+    let Ok(content) = std::fs::read_to_string(&path) else {
+        // Без файла service.bat включает режим по умолчанию.
+        return "ws-disorder".to_string();
+        // Закрываем блок.
+    };
+
+    // Перебираем элементы коллекции.
+    for line in content.lines() {
+        // Объявляем переменную lowered .
+        let lowered = line.trim().to_ascii_lowercase();
+        // Проверяем условие: let Some(mode) = lowered.strip_prefix("mode=") {.
+        if let Some(mode) = lowered.strip_prefix("mode=") {
+            // Объявляем переменную mode .
+            let mode = mode.trim();
+            // Проверяем условие: !mode.is_empty().
+            if !mode.is_empty()
+                // Разрешены только буквы, цифры и дефис.
+                && mode
+                    // Выполняем операцию: .chars().
+                    .chars()
+                    // Выполняем операцию: .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-').
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            // Выполняем операцию: {.
+            {
+                // Возвращаем результат из функции.
+                return mode.to_string();
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+
+    // Некорректный файл трактуем как режим по умолчанию.
+    "ws-disorder".to_string()
+    // Закрываем блок.
+}
+
+/// Глобальные опции и профиль YouTube WS из `service.bat`.
+///
+/// `youtube_ws_status` добавляет к запуску GooglevideoWS-группу и
+/// wssize-lua. Без них встроенный движок запускал winws2 без правил
+/// для видеопотока YouTube, и сайт не открывался.
+// Объявляем функцию youtube_ws_args.
+pub(crate) fn youtube_ws_args(working_dir: &Path) -> (Vec<String>, Vec<String>) {
+    // Объявляем переменную mode .
+    let mode = youtube_ws_mode(working_dir);
+
+    // Проверяем условие: mode == "disabled" {.
+    if mode == "disabled" {
+        // Возвращаем результат из функции.
+        return (Vec::new(), Vec::new());
+        // Закрываем блок.
+    }
+
+    // Объявляем переменную lua .
+    let lua = working_dir.join("lua");
+    // Объявляем переменную options .
+    let mut options: Vec<String> = vec![
+        // Выполняем операцию: "--wf-tcp-empty=1".to_string(),.
+        "--wf-tcp-empty=1".to_string(),
+        // Выполняем операцию: "--ipcache-hostname=1".to_string(),.
+        "--ipcache-hostname=1".to_string(),
+        // Выполняем операцию: format!("--lua-init=@{}", lua.join("wssize-compensate.lua").display()),.
+        format!(
+            // Выполняем операцию: "--lua-init=@{}".
+            "--lua-init=@{}",
+            // Выполняем операцию: lua.join("wssize-compensate.lua").display().
+            lua.join("wssize-compensate.lua").display() // Закрываем выражение или список аргументов.
+                                                        // Закрываем выражение или список аргументов.
+        ),
+        // Выполняем операцию: format!("--lua-init=@{}", lua.join("wssize-retry.lua").display()),.
+        format!("--lua-init=@{}", lua.join("wssize-retry.lua").display()),
+        // Закрываем массив или коллекцию.
+    ];
+
+    // Режимы повторяют service.bat: действия для ClientHello.
+    // Объявляем переменную actions .
+    let actions: Vec<&str> = match mode.as_str() {
+        // Выполняем операцию: "ws-fake" => {.
+        "ws-fake" => {
+            // Для этого режима нужен глобальный blob gz.
+            options.push("--blob=gz:0x00000000".to_string());
+            // Выполняем операцию: vec![.
+            vec![
+                // Выполняем операцию: "--lua-desync=fake:blob=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5",.
+                "--lua-desync=fake:blob=gz:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5",
+                // Выполняем операцию: "--lua-desync=multidisorder:pos=1,midsld:ip_id=zero",.
+                "--lua-desync=multidisorder:pos=1,midsld:ip_id=zero",
+                // Закрываем блок.
+            ]
+            // Закрываем блок.
+        }
+        // Выполняем операцию: "ws-disorder2" => vec!["--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero"],.
+        "ws-disorder2" => {
+            // Выполняем операцию: vec!["--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-.
+            vec!["--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero"]
+            // Закрываем блок.
+        }
+        // Неизвестный режим ведёт себя как ws-disorder.
+        _ => vec!["--lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero"],
+        // Закрываем блок.
+    };
+
+    // Объявляем переменную profile .
+    let mut profile: Vec<String> = vec![
+        // Выполняем операцию: "--name=GooglevideoWS".to_string(),.
+        "--name=GooglevideoWS".to_string(),
+        // Выполняем операцию: "--filter-tcp=443".to_string(),.
+        "--filter-tcp=443".to_string(),
+        // Выполняем операцию: "--hostlist-domains=googlevideo.com".to_string(),.
+        "--hostlist-domains=googlevideo.com".to_string(),
+        // Выполняем операцию: "--payload=all".to_string(),.
+        "--payload=all".to_string(),
+        // Выполняем операцию: "--in-range=-s1".to_string(),.
+        "--in-range=-s1".to_string(),
+        // Выполняем операцию: "--lua-desync=wssize_first_retry".to_string(),.
+        "--lua-desync=wssize_first_retry".to_string(),
+        // Выполняем операцию: "--lua-desync=wssize_compensate".to_string(),.
+        "--lua-desync=wssize_compensate".to_string(),
+        // Выполняем операцию: "--in-range=x".to_string(),.
+        "--in-range=x".to_string(),
+        // Выполняем операцию: "--lua-desync=wssize:wsize=1:scale=1".to_string(),.
+        "--lua-desync=wssize:wsize=1:scale=1".to_string(),
+        // Выполняем операцию: "--payload=tls_client_hello".to_string(),.
+        "--payload=tls_client_hello".to_string(),
+        // Закрываем блок.
+    ];
+    // Выполняем операцию: profile.extend(actions.into_iter().map(str::to_string));.
+    profile.extend(actions.into_iter().map(str::to_string));
+
+    // Выполняем операцию: (options, profile).
+    (options, profile)
+    // Закрываем блок.
+}
+
+// Объявляем функцию has_unexpanded_var.
+fn has_unexpanded_var(value: &str) -> bool {
+    // Объявляем переменную rest .
+    let mut rest = value;
+
+    // Повторяем, пока выполняется условие.
+    while let Some(start) = rest.find('%') {
+        // Объявляем переменную tail .
+        let tail = &rest[start + 1..];
+        // Объявляем переменную Some(end) .
+        let Some(end) = tail.find('%') else {
+            // Возвращаем результат из функции.
+            return false;
+            // Закрываем блок.
+        };
+
+        // Пустая пара %% не является именем переменной.
+        // Проверяем условие: end > 0 {.
+        if end > 0 {
+            // Возвращаем результат из функции.
+            return true;
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: rest = &tail[end + 1..];.
+        rest = &tail[end + 1..];
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: false.
+    false
     // Закрываем блок.
 }
 
@@ -510,6 +736,64 @@ pub fn parse_bat(
 
     // Объявляем переменную (winws_path, args) .
     let (winws_path, args) = expand_and_split(&command, &vars, working_dir)?;
+    // Переменные, которые выставляет service.bat (%YoutubeWSOptions%,
+    // %YoutubeWSProfile%), в самом .bat не объявлены. Подставляем их
+    // на исходные места: порядок групп в winws2 влияет на выбор профиля.
+    // Объявляем переменную args .
+    let mut args = args;
+
+    // Проверяем условие: content.to_ascii_lowercase().contains("load_youtube_ws") {.
+    if content.to_ascii_lowercase().contains("load_youtube_ws") {
+        // Объявляем переменную (options, profile) .
+        let (options, profile) = youtube_ws_args(working_dir);
+        // Объявляем переменную replaced .
+        let mut replaced: Vec<String> =
+            // Выполняем операцию: Vec::with_capacity(args.len() + options.len() + profile.len()).
+            Vec::with_capacity(args.len() + options.len() + profile.len());
+
+        // Перебираем элементы коллекции.
+        for arg in args {
+            // Проверяем условие: arg.eq_ignore_ascii_case("%YoutubeWSOptions%") {.
+            if arg.eq_ignore_ascii_case("%YoutubeWSOptions%") {
+                // Выполняем операцию: replaced.extend(options.iter().cloned());.
+                replaced.extend(options.iter().cloned());
+                // Выполняем операцию: continue;.
+                continue;
+                // Закрываем блок.
+            }
+
+            // Проверяем условие: arg.eq_ignore_ascii_case("%YoutubeWSProfile%") {.
+            if arg.eq_ignore_ascii_case("%YoutubeWSProfile%") {
+                // Выполняем операцию: replaced.extend(profile.iter().cloned());.
+                replaced.extend(profile.iter().cloned());
+                // Профиль в .bat завершается --new.
+                // Выполняем операцию: replaced.push("--new".to_string());.
+                replaced.push("--new".to_string());
+                // Выполняем операцию: continue;.
+                continue;
+                // Закрываем блок.
+            }
+
+            // Выполняем операцию: replaced.push(arg);.
+            replaced.push(arg);
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: args = replaced;.
+        args = replaced;
+        // Закрываем блок.
+    }
+
+    // Остальные неизвестные переменные отбрасываем: winws2 завершается
+    // на буквальном аргументе вида %VAR%.
+    // Объявляем переменную args .
+    let args: Vec<String> = args
+        // Выполняем операцию: .into_iter().
+        .into_iter()
+        // Выполняем операцию: .filter(|arg| !has_unexpanded_var(arg)).
+        .filter(|arg| !has_unexpanded_var(arg))
+        // Выполняем операцию: .collect();.
+        .collect();
     // Объявляем переменную (wf_tcp, wf_udp, groups) .
     let (wf_tcp, wf_udp, groups) = classify_args(args);
 

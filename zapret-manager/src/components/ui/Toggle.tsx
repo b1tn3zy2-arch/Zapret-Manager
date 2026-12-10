@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля ./types.
@@ -253,7 +254,7 @@ export default function Toggle({
           // Обрабатываем конструкцию: animate.
           animate={{ x: checked ? travel : 0 }}
           // Обрабатываем конструкцию: transition.
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          transition={{ duration: speedS(0.2), ease: "easeOut" }}
           // Обрабатываем конструкцию: className.
           className={cn(
             // Обрабатываем конструкцию: ring-glass-border block rounded-full bg-white shadow-sm….
@@ -265,6 +266,10 @@ export default function Toggle({
           // Продолжаем выражение.
         />
       ) : (
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
         // Продолжаем предыдущую конструкцию.
         // Закрываем выражение или список аргументов.
         // Рендерим самозакрывающийся элемент span.

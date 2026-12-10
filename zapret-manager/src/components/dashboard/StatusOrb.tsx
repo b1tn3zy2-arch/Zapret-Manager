@@ -16,6 +16,7 @@ import { CONNECTION_LABELS } from "@/lib/constants";
 import type { ConnectionStatus } from "@/lib/constants";
 // Импортируем зависимости из модуля @/lib/constants.
 import { ANIMATION } from "@/lib/constants";
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: const PALETTE = { connected: { ring: rgba(0, 255, 136, ….
@@ -100,12 +101,33 @@ export interface StatusOrbProps {
   status: ConnectionStatus;
   // Обрабатываем конструкцию: size.
   size?: number;
+  // Клик по орбу включает/выключает соединение: на главной орб —
+  // единственная кнопка подключения, отдельной кнопки больше нет.
+  // Обрабатываем конструкцию: onToggle.
+  onToggle?: () => void;
+  // Подпись действия для aria-label и подсказки («Подключить обход»).
+  // Обрабатываем конструкцию: actionLabel.
+  actionLabel?: string;
+  // Обрабатываем конструкцию: disabled.
+  disabled?: boolean;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
 
 // Объявляем функцию StatusOrb.
-function StatusOrb({ status, size }: StatusOrbProps) {
+function StatusOrb({
+  // Обрабатываем конструкцию: status.
+  status,
+  // Обрабатываем конструкцию: size.
+  size,
+  // Обрабатываем конструкцию: onToggle.
+  onToggle,
+  // Обрабатываем конструкцию: actionLabel.
+  actionLabel,
+  // Обрабатываем конструкцию: disabled.
+  disabled,
+  // Закрываем выражение или список аргументов.
+}: StatusOrbProps) {
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
   // Обрабатываем конструкцию: const { reduced } = useMotionPreference().
@@ -150,119 +172,89 @@ function StatusOrb({ status, size }: StatusOrbProps) {
   }, [status]);
   // — разделитель логических блоков —
 
-  // Возвращаем результат: ( <div className=status-orb relative flex shrink-0 item….
-  return (
-    // Обрабатываем конструкцию: <div className=status-orb relative flex shrink-0 items-….
-    <div
-      // Обрабатываем конструкцию: className.
-      className="status-orb relative flex shrink-0 items-center justify-center rounded-full"
-      // Обрабатываем конструкцию: style.
-      style={{
-        // Обрабатываем конструкцию: width.
-        width: diameter ?? "clamp(84px, 12vw, 148px)",
-        // Обрабатываем конструкцию: height.
-        height: diameter ?? "clamp(84px, 12vw, 148px)",
-        // Обрабатываем конструкцию: boxShadow.
-        boxShadow: isActive ? `0 0 26px 2px ${palette.ring}` : undefined,
-        // Закрываем текущий блок.
-      }}
-      // Обрабатываем конструкцию: role.
-      role="img"
-      // Обрабатываем конструкцию: aria-label.
-      aria-label={t("dashboard.orb.aria", {
-        // Обрабатываем конструкцию: status.
-        status: t(CONNECTION_LABELS[status]),
-        // Закрываем текущий блок.
-      })}
-      // Продолжаем выражение.
-    >
+  // Клик по орбу: кольцо-всплеск вспыхивает сразу по нажатию,
+  // не дожидаясь смены статуса, а действие выполняется следом.
+  // Обрабатываем конструкцию: const handleOrbClick = (): void => {.
+  const handleOrbClick = (): void => {
+    // Проверяем бизнес-условие: disabled || onToggle === undefined.
+    if (disabled || onToggle === undefined) {
+      // Завершаем функцию без возвращаемого значения.
+      return;
+      // Закрываем блок.
+    }
+
+    // Обрабатываем конструкцию: setBurstKey.
+    setBurstKey((key) => key + 1);
+    // Обрабатываем конструкцию: onToggle().
+    onToggle();
+    // Закрываем блок.
+  };
+  // — разделитель логических блоков —
+
+  // Содержимое орба общее для кнопки и div: кольца свечения и иконка
+  // статуса не зависят от того, кликабелен ли орб.
+  // Объявляем переменную orbContent .
+  const orbContent = (
+    // Обрабатываем конструкцию: <>.
+    <>
       {/* Выводим текстовое содержимое в JSX. */}
       {isActive && !reduced ? (
         // Обрабатываем конструкцию: <>.
         <>
           {/* Выводим текстовое содержимое в JSX. */}
-          <motion.span
+          <span
             // Обрабатываем конструкцию: aria-hidden.
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
-            className="absolute inset-0 rounded-full"
+            className="status-ring absolute inset-0 rounded-full"
             // Обрабатываем конструкцию: style.
             style={{
               // Обрабатываем конструкцию: border.
               border: `1px solid ${palette.ring}`,
-              // Обрабатываем конструкцию: willChange.
-              willChange: "transform, opacity",
-              // Закрываем текущий блок.
-            }}
-            // Обрабатываем конструкцию: animate.
-            animate={{ scale: [1, 1.22, 1], opacity: [0.85, 0, 0.85] }}
-            // Обрабатываем конструкцию: transition.
-            transition={{
-              // Обрабатываем конструкцию: duration.
-              duration: 2.2,
-              // Обрабатываем конструкцию: repeat.
-              repeat: Infinity,
-              // Обрабатываем конструкцию: ease.
-              ease: ANIMATION.easeInOutExpo,
               // Закрываем текущий блок.
             }}
             // Продолжаем выражение.
           />
           {/* Выводим текстовое содержимое в JSX. */}
-          <motion.span
+          <span
             // Обрабатываем конструкцию: aria-hidden.
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
-            className="absolute inset-3 rounded-full"
+            className="status-ring status-ring-inner absolute inset-3 rounded-full"
             // Обрабатываем конструкцию: style.
             style={{
               // Обрабатываем конструкцию: border.
               border: `1px solid ${palette.ring}`,
-              // Обрабатываем конструкцию: willChange.
-              willChange: "transform, opacity",
-              // Закрываем текущий блок.
-            }}
-            // Обрабатываем конструкцию: animate.
-            animate={{ scale: [1, 1.34, 1], opacity: [0.6, 0, 0.6] }}
-            // Обрабатываем конструкцию: transition.
-            transition={{
-              // Обрабатываем конструкцию: duration.
-              duration: 2.2,
-              // Обрабатываем конструкцию: repeat.
-              repeat: Infinity,
-              // Обрабатываем конструкцию: delay.
-              delay: 0.55,
-              // Обрабатываем конструкцию: ease.
-              ease: ANIMATION.easeInOutExpo,
               // Закрываем текущий блок.
             }}
             // Продолжаем выражение.
           />
-          {/* Выводим текстовое содержимое в JSX. */}
-          {burstKey > 0 && !reduced ? (
-            // Рендерим самозакрывающийся элемент motion.span.
-            <motion.span
-              // Обрабатываем конструкцию: key.
-              key={burstKey}
-              // Обрабатываем конструкцию: aria-hidden.
-              aria-hidden="true"
-              // Обрабатываем конструкцию: className.
-              className="absolute inset-0 rounded-full"
-              // Обрабатываем конструкцию: style.
-              style={{ border: `2px solid ${palette.ring}` }}
-              // Обрабатываем конструкцию: initial.
-              initial={{ scale: 0.85, opacity: 0.9 }}
-              // Обрабатываем конструкцию: animate.
-              animate={{ scale: 1.55, opacity: 0 }}
-              // Обрабатываем конструкцию: transition.
-              transition={{ duration: 0.9, ease: "easeOut" }}
-              // Продолжаем выражение.
-            />
-          ) : // Закрываем выражение или список аргументов.
-          // Продолжаем предыдущую конструкцию.
-          null}
           {/* Выводим текстовое содержимое в JSX. */}
         </>
+      ) : // Закрываем выражение или список аргументов.
+      // Продолжаем предыдущую конструкцию.
+      null}
+      {/* Кольцо-всплеск нажатия: видно и до смены статуса. */}
+      {/* Выводим текстовое содержимое в JSX. */}
+      {burstKey > 0 && !reduced ? (
+        // Рендерим самозакрывающийся элемент motion.span.
+        <motion.span
+          // Обрабатываем конструкцию: key.
+          key={burstKey}
+          // Обрабатываем конструкцию: aria-hidden.
+          aria-hidden="true"
+          // Обрабатываем конструкцию: className.
+          className="absolute inset-0 rounded-full"
+          // Обрабатываем конструкцию: style.
+          style={{ border: `2px solid ${palette.ring}` }}
+          // Обрабатываем конструкцию: initial.
+          initial={{ scale: 0.85, opacity: 0.9 }}
+          // Обрабатываем конструкцию: animate.
+          animate={{ scale: 1.55, opacity: 0 }}
+          // Обрабатываем конструкцию: transition.
+          transition={{ duration: speedS(0.7), ease: "easeOut" }}
+          // Продолжаем выражение.
+        />
       ) : // Закрываем выражение или список аргументов.
       // Продолжаем предыдущую конструкцию.
       null}
@@ -322,6 +314,91 @@ function StatusOrb({ status, size }: StatusOrbProps) {
         </motion.span>
         {/* Выводим текстовое содержимое в JSX. */}
       </motion.div>
+      {/* Выводим текстовое содержимое в JSX. */}
+    </>
+    // Закрываем выражение или список аргументов.
+  );
+  // — разделитель логических блоков —
+
+  // Проверяем условие: onToggle !== undefined {.
+  if (onToggle !== undefined) {
+    // Возвращаем результат: ( <motion.button ...>.
+    return (
+      // Обрабатываем конструкцию: <motion.button ...>.
+      <motion.button
+        // Обрабатываем конструкцию: type.
+        type="button"
+        // Обрабатываем конструкцию: className.
+        className="status-orb focus-visible:outline-accent-primary relative flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-60"
+        // Обрабатываем конструкцию: style.
+        style={{
+          // Обрабатываем конструкцию: width.
+          width: diameter ?? "clamp(84px, 12vw, 148px)",
+          // Обрабатываем конструкцию: height.
+          height: diameter ?? "clamp(84px, 12vw, 148px)",
+          // Обрабатываем конструкцию: boxShadow.
+          boxShadow: isActive ? `0 0 26px 2px ${palette.ring}` : undefined,
+          // Закрываем текущий блок.
+        }}
+        // Обрабатываем конструкцию: onClick.
+        onClick={handleOrbClick}
+        // Обрабатываем конструкцию: disabled.
+        disabled={disabled}
+        // Обрабатываем конструкцию: whileTap.
+        whileTap={disabled ? {} : { scale: 0.96 }}
+        // Обрабатываем конструкцию: aria-label.
+        aria-label={
+          // Выполняем операцию: actionLabel ??.
+          actionLabel ??
+          // Обрабатываем конструкцию: tkey.
+          t("dashboard.orb.aria", {
+            // Обрабатываем конструкцию: status.
+            status: t(CONNECTION_LABELS[status]),
+            // Закрываем текущий блок.
+          })
+          // Закрываем текущий блок.
+        }
+        // Обрабатываем конструкцию: title.
+        title={actionLabel}
+        // Продолжаем выражение.
+      >
+        {/* Выводим текстовое содержимое в JSX. */}
+        {orbContent}
+        {/* Выводим текстовое содержимое в JSX. */}
+      </motion.button>
+      // Закрываем выражение или список аргументов.
+    );
+    // Закрываем блок.
+  }
+
+  // Возвращаем результат: ( <div className=status-orb relative flex shrink-0 item….
+  return (
+    // Обрабатываем конструкцию: <div className=status-orb relative flex shrink-0 items-….
+    <div
+      // Обрабатываем конструкцию: className.
+      className="status-orb relative flex shrink-0 items-center justify-center rounded-full"
+      // Обрабатываем конструкцию: style.
+      style={{
+        // Обрабатываем конструкцию: width.
+        width: diameter ?? "clamp(84px, 12vw, 148px)",
+        // Обрабатываем конструкцию: height.
+        height: diameter ?? "clamp(84px, 12vw, 148px)",
+        // Обрабатываем конструкцию: boxShadow.
+        boxShadow: isActive ? `0 0 26px 2px ${palette.ring}` : undefined,
+        // Закрываем текущий блок.
+      }}
+      // Обрабатываем конструкцию: role.
+      role="img"
+      // Обрабатываем конструкцию: aria-label.
+      aria-label={t("dashboard.orb.aria", {
+        // Обрабатываем конструкцию: status.
+        status: t(CONNECTION_LABELS[status]),
+        // Закрываем текущий блок.
+      })}
+      // Продолжаем выражение.
+    >
+      {/* Выводим текстовое содержимое в JSX. */}
+      {orbContent}
       {/* Выводим текстовое содержимое в JSX. */}
     </div>
     // Закрываем выражение или список аргументов.

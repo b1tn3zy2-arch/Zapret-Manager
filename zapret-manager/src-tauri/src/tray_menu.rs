@@ -9,12 +9,19 @@ use std::time::{Duration, Instant};
 use tauri::{
     // Выполняем операцию: AppHandle, Emitter, LogicalSize, Manager, PhysicalPosit.
     AppHandle,
+    // Выполняем операцию: Emitter.
     Emitter,
+    // Выполняем операцию: LogicalSize.
     LogicalSize,
+    // Выполняем операцию: Manager.
     Manager,
+    // Выполняем операцию: PhysicalPosition.
     PhysicalPosition,
+    // Выполняем операцию: Runtime.
     Runtime,
+    // Выполняем операцию: Window.
     Window,
+    // Выполняем операцию: WindowEvent.
     WindowEvent,
     // Закрываем блок.
 };
@@ -24,12 +31,17 @@ use winapi::shared::windef::{HWND, POINT};
 use winapi::um::winuser::{
     // Выполняем операцию: BringWindowToTop, GetAsyncKeyState, GetCursorPos, GetFo.
     BringWindowToTop,
+    // Выполняем операцию: GetAsyncKeyState.
     GetAsyncKeyState,
+    // Выполняем операцию: GetCursorPos.
     GetCursorPos,
+    // Выполняем операцию: GetForegroundWindow.
     GetForegroundWindow,
+    // Выполняем операцию: SetForegroundWindow.
     SetForegroundWindow,
     // Выполняем операцию: VK_LBUTTON, VK_RBUTTON,.
     VK_LBUTTON,
+    // Выполняем операцию: VK_RBUTTON.
     VK_RBUTTON,
     // Закрываем блок.
 };
@@ -40,6 +52,27 @@ pub const MENU_WINDOW_LABEL: &str = "tray-menu";
 pub const EVENT_MENU_OPEN: &str = "tray-menu-open";
 // Объявляем константу EVENT_MENU_CORNER.
 pub const EVENT_MENU_CORNER: &str = "tray-menu-corner";
+/// Событие «окно уже показано»: фронт запускает анимацию раскрытия только
+/// отсюда, иначе переход проходит в скрытом окне и меню появляется рывком.
+// Объявляем константу EVENT_MENU_SHOWN.
+pub const EVENT_MENU_SHOWN: &str = "tray-menu-shown";
+
+/// Точка клика в CSS-координатах окна меню: центр круговой маски раскрытия
+/// (clip-path: circle) на фронте считается от неё относительно панели.
+/// Координаты оконные, а не панельные: смещение панели фронт учитывает сам.
+/// Значения могут оказаться за пределами окна у краёв экрана, где окно
+/// вынуждены были сдвинуть от курсора, — круг при этом честно расширяется
+/// из реальной точки клика.
+// Объявляем структуру ShownPayload.
+#[derive(Debug, Clone, serde::Serialize)]
+// Объявляем структуру ShownPayload.
+pub struct ShownPayload {
+    // Объявляем поле x.
+    pub x: f64,
+    // Объявляем поле y.
+    pub y: f64,
+    // Закрываем блок.
+}
 
 // Объявляем константу MENU_WIDTH.
 const MENU_WIDTH: f64 = 236.0;
@@ -384,6 +417,16 @@ pub fn show<R: Runtime>(app: &AppHandle<R>, cursor: PhysicalPosition<f64>) {
     // Объявляем переменную _ .
     let _ = window.set_focus();
 
+    // Окно уже видимо и в фокусе: только теперь фронт запускает
+    // анимацию раскрытия, иначе переход целиком уходит в скрытое окно.
+    // Точка клика в оконных CSS-координатах — центр круговой маски:
+    // у краёв экрана окно сдвинуто от курсора, и круг всё равно
+    // расширяется ровно из точки нажатия.
+    // Объявляем переменную origin .
+    let origin = origin_for(cursor.x, cursor.y, x, y, scale);
+    // Объявляем переменную _ .
+    let _ = app.emit_to(MENU_WINDOW_LABEL, EVENT_MENU_SHOWN, origin);
+
     // Проверяем условие: let Ok(handle) = window.hwnd() {.
     if let Ok(handle) = window.hwnd() {
         // Объявляем переменную hwnd .
@@ -413,6 +456,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>, cursor: PhysicalPosition<f64>) {
         shown.as_millis(),
         // Выполняем операцию: total.as_millis().
         total.as_millis() // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     );
 
     // Проверяем условие: total.as_millis() > SLOW_SHOW_MS {.
@@ -431,6 +475,44 @@ fn snapshot_payload<R: Runtime>(app: &AppHandle<R>) -> crate::commands::tray::Tr
 
     // Выполняем операцию: crate::commands::tray::TrayMenuSnapshot::from_parts(sta.
     crate::commands::tray::TrayMenuSnapshot::from_parts(state, active_strategy, vpn_name)
+    // Закрываем блок.
+}
+
+/// Точка клика мыши относительно левого верхнего угла окна меню,
+/// в CSS-пикселях (физические координаты делятся на масштаб монитора).
+/// Окно у краёв экрана клампится к рабочей области и может оказаться
+/// сдвинутым от курсора — тогда точка честно лежит вне окна.
+// Объявляем функцию origin_for.
+pub fn origin_for(
+    // Выполняем операцию: cursor_x: f64,.
+    cursor_x: f64,
+    // Выполняем операцию: cursor_y: f64,.
+    cursor_y: f64,
+    // Выполняем операцию: window_x: f64,.
+    window_x: f64,
+    // Выполняем операцию: window_y: f64,.
+    window_y: f64,
+    // Выполняем операцию: scale: f64,.
+    scale: f64,
+    // Закрываем выражение или коллекцию.
+) -> ShownPayload {
+    // Объявляем переменную safe_scale .
+    let safe_scale = if scale.is_finite() && scale > 0.0 {
+        // Выполняем операцию: scale.
+        scale
+    // Закрываем блок.
+    } else {
+        // Выполняем операцию: 1.0.
+        1.0
+    };
+    // Выполняем операцию: ShownPayload {.
+    ShownPayload {
+        // Выполняем операцию: x: (cursor_x - window_x) / safe_scale,.
+        x: (cursor_x - window_x) / safe_scale,
+        // Выполняем операцию: y: (cursor_y - window_y) / safe_scale,.
+        y: (cursor_y - window_y) / safe_scale,
+        // Закрываем блок.
+    }
     // Закрываем блок.
 }
 
@@ -743,6 +825,7 @@ pub fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) 
         }
         // Выполняем операцию: _ => {}.
         _ => {} // Закрываем блок.
+                // Закрываем блок.
     }
     // Закрываем блок.
 }
@@ -835,6 +918,7 @@ mod tests {
             corner_for(1920.0 - size.0 - 10.0, 10.0, size.0, size.1, area),
             // Выполняем операцию: "top-right".
             "top-right" // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -842,6 +926,7 @@ mod tests {
             corner_for(10.0, 1080.0 - size.1 - 10.0, size.0, size.1, area),
             // Выполняем операцию: "bottom-left".
             "bottom-left" // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -857,10 +942,61 @@ mod tests {
                 size.1,
                 // Выполняем операцию: area.
                 area // Закрываем выражение или коллекцию.
+                     // Закрываем выражение или список аргументов.
             ),
             // Выполняем операцию: "bottom-right".
             "bottom-right" // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
         );
+        // Закрываем блок.
+    }
+
+    // Применяем атрибут к следующему объявлению.
+    #[test]
+    // Объявляем функцию test_shown_event_name.
+    fn test_shown_event_name() {
+        // Событие показа отделено от события открытия: анимация стартует
+        // только после show(), иначе переход уходит в скрытое окно.
+        // Выполняем операцию: assert_eq!(EVENT_MENU_OPEN, "tray-menu-open");.
+        assert_eq!(EVENT_MENU_OPEN, "tray-menu-open");
+        // Выполняем операцию: assert_eq!(EVENT_MENU_SHOWN, "tray-menu-shown");.
+        assert_eq!(EVENT_MENU_SHOWN, "tray-menu-shown");
+        // Выполняем операцию: assert_ne!(EVENT_MENU_OPEN, EVENT_MENU_SHOWN);.
+        assert_ne!(EVENT_MENU_OPEN, EVENT_MENU_SHOWN);
+        // Закрываем блок.
+    }
+
+    // Применяем атрибут к следующему объявлению.
+    #[test]
+    // Объявляем функцию test_origin_for_cursor_relative_to_window.
+    fn test_origin_for_cursor_relative_to_window() {
+        // Обычный случай: курсор у нижнего края окна над иконкой трея,
+        // точка — заметно ниже верха панели, и в CSS-пикселях.
+        // Выполняем операцию: let origin = origin_for(2400.0, 1416.0, 2170.0, 1080.0, 1.0);.
+        let origin = origin_for(2400.0, 1416.0, 2170.0, 1080.0, 1.0);
+        // Выполняем операцию: assert!((origin.x - 230.0).abs() < 0.5);.
+        assert!((origin.x - 230.0).abs() < 0.5);
+        // Выполняем операцию: assert!((origin.y - 336.0).abs() < 0.5);.
+        assert!((origin.y - 336.0).abs() < 0.5);
+
+        // Масштаб 150%: физические смещения делятся на масштаб.
+        // Выполняем операцию: let scaled = origin_for(2400.0, 1416.0, 2170.0, 1080.0, 1.5);.
+        let scaled = origin_for(2400.0, 1416.0, 2170.0, 1080.0, 1.5);
+        // Выполняем операцию: assert!((scaled.x - 230.0 / 1.5).abs() < 0.5);.
+        assert!((scaled.x - 230.0 / 1.5).abs() < 0.5);
+
+        // Край экрана: окно прижато клампом, курсор правее окна —
+        // точка честно лежит за его пределами, круг расширяется оттуда.
+        // Выполняем операцию: let clamped = origin_for(2550.0, 1416.0, 2170.0, 1080.0, 1.0);.
+        let clamped = origin_for(2550.0, 1416.0, 2170.0, 1080.0, 1.0);
+        // Выполняем операцию: assert!(clamped.x > MENU_WIDTH);.
+        assert!(clamped.x > MENU_WIDTH);
+
+        // Нулевой масштаб не должен давать бесконечность в CSS-переменные.
+        // Выполняем операцию: let bad = origin_for(100.0, 100.0, 0.0, 0.0, 0.0);.
+        let bad = origin_for(100.0, 100.0, 0.0, 0.0, 0.0);
+        // Выполняем операцию: assert!(bad.x.is_finite() && bad.y.is_finite());.
+        assert!(bad.x.is_finite() && bad.y.is_finite());
         // Закрываем блок.
     }
 
@@ -941,6 +1077,7 @@ mod tests {
             within_grace,
             // Выполняем операцию: "только что показанное меню не защищено паузой".
             "только что показанное меню не защищено паузой" // Закрываем выражение или коллекцию.
+                                                            // Закрываем выражение или список аргументов.
         );
 
         // Проверяем условие: let Ok(mut shown_at) = SHOWN_AT.lock() {.
@@ -996,6 +1133,7 @@ mod tests {
             changed || applied > 0.0,
             // Выполняем операцию: "первое открытие обязательно применить размер окна".
             "первое открытие обязательно применить размер окна" // Закрываем выражение или коллекцию.
+                                                                // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

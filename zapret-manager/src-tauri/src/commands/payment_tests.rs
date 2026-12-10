@@ -65,6 +65,7 @@ fn test_cabinet_host_of_maxima_is_accepted() {
             validate_payment_entry_url(uri).is_ok(),
             // Выполняем операцию: "кабинет Maxima должен открываться: {uri}".
             "кабинет Maxima должен открываться: {uri}" // Закрываем выражение или коллекцию.
+                                                       // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -95,6 +96,7 @@ fn test_subscription_link_is_extracted_from_panel_html() {
         extract_subscription_link(html).as_deref(),
         // Выполняем операцию: Some("https://maximavps.cloud/sub/8f2a1b3c").
         Some("https://maximavps.cloud/sub/8f2a1b3c") // Закрываем выражение или коллекцию.
+                                                     // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -112,6 +114,7 @@ fn test_subscription_link_with_token_is_extracted() {
         extract_subscription_link(html).as_deref(),
         // Выполняем операцию: Some("https://panel.maximacloud.online/api/v1/client/su.
         Some("https://panel.maximacloud.online/api/v1/client/subscribe?token=Ab12Cd34") // Закрываем выражение или коллекцию.
+                                                                                        // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -130,6 +133,7 @@ fn test_foreign_subscription_links_are_ignored() {
         extract_subscription_link(html).as_deref(),
         // Выполняем операцию: Some("https://www.maximavps.cloud/sub/ff1122aa").
         Some("https://www.maximavps.cloud/sub/ff1122aa") // Закрываем выражение или коллекцию.
+                                                         // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: assert_eq!(extract_subscription_link("<p>ничего похожег.
@@ -150,6 +154,7 @@ fn test_maxima_short_link_is_extracted() {
         extract_subscription_link(html).as_deref(),
         // Выполняем операцию: Some("https://maxima.run/PCDqYMIF").
         Some("https://maxima.run/PCDqYMIF") // Закрываем выражение или коллекцию.
+                                            // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -167,6 +172,7 @@ fn test_maxima_sub_path_is_extracted() {
         extract_subscription_link(html).as_deref(),
         // Выполняем операцию: Some("https://maxima.run/sub/1a2b3c4d").
         Some("https://maxima.run/sub/1a2b3c4d") // Закрываем выражение или коллекцию.
+                                                // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -265,6 +271,7 @@ fn test_window_title_sanitize() {
         sanitize_window_title(Some("Оплата\n\u{0}VPN")),
         // Выполняем операцию: "Оплата VPN".
         "Оплата VPN" // Закрываем выражение или коллекцию.
+                     // Закрываем выражение или список аргументов.
     );
 
     // Локализованный заголовок проходит как есть.
@@ -303,6 +310,7 @@ fn test_js_escape_closes_no_context() {
         escaped,
         // Выполняем операцию: "Оплата \\'\\u003C/script\\u003E \\u0026 \\\"x\\\" ".
         "Оплата \\'\\u003C/script\\u003E \\u0026 \\\"x\\\" " // Закрываем выражение или коллекцию.
+                                                             // Закрываем выражение или список аргументов.
     );
     // Управляющие символы выкинуты: литерал остаётся однострочным.
     // Выполняем операцию: assert!(!escaped.contains('\n'));.

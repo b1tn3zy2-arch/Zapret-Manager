@@ -479,6 +479,7 @@ pub async fn start_monitoring(
                     tracing::debug!("Задача сбора трафика прервана: {error}");
                     // Закрываем блок.
                 } // Закрываем блок.
+                  // Закрываем блок.
             }
 
             // Выполняем операцию: tokio::time::sleep(Duration::from_millis(interval)).awa.

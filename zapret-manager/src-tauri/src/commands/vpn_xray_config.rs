@@ -8,8 +8,11 @@ use serde_json::{json, Map, Value};
 use crate::commands::vpn_subscription::{
     // Выполняем операцию: decode_vmess_payload, parse_query_map, parse_ss_credent.
     decode_vmess_payload,
+    // Выполняем операцию: parse_query_map.
     parse_query_map,
+    // Выполняем операцию: parse_ss_credentials.
     parse_ss_credentials,
+    // Выполняем операцию: SubscriptionServer.
     SubscriptionServer,
     // Закрываем блок.
 };
@@ -44,6 +47,7 @@ pub fn build_config(
             return Err(AppError::custom(format!("Протокол {other} не поддержан")));
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Выполняем операцию: Ok(json!({.
@@ -688,6 +692,7 @@ fn stream_settings(query: &BTreeMap<String, String>) -> Value {
         }
         // Выполняем операцию: _ => {}.
         _ => {} // Закрываем блок.
+                // Закрываем блок.
     }
 
     // Выполняем операцию: Value::Object(settings).

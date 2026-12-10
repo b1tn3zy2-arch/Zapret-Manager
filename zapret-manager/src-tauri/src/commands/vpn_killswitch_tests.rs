@@ -255,6 +255,7 @@ fn test_parse_policy_detects_block() {
         parse_policy(output).as_deref(),
         // Выполняем операцию: Some("allowinbound,blockoutbound").
         Some("allowinbound,blockoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -272,6 +273,7 @@ fn test_parse_policy_detects_allow() {
         parse_policy(output).as_deref(),
         // Выполняем операцию: Some("allowinbound,allowoutbound").
         Some("allowinbound,allowoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -286,6 +288,7 @@ fn test_parse_policy_reads_powershell_output() {
         parse_policy("NotConfigured\r\nAllow\r\nAllow\r\n").as_deref(),
         // Выполняем операцию: Some("allowinbound,allowoutbound").
         Some("allowinbound,allowoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -293,6 +296,7 @@ fn test_parse_policy_reads_powershell_output() {
         parse_policy("NotConfigured\nNotConfigured\nNotConfigured\n").as_deref(),
         // Выполняем операцию: Some("allowinbound,allowoutbound").
         Some("allowinbound,allowoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -300,6 +304,7 @@ fn test_parse_policy_reads_powershell_output() {
         parse_policy("Block\nBlock\nBlock\n").as_deref(),
         // Выполняем операцию: Some("allowinbound,blockoutbound").
         Some("allowinbound,blockoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -317,6 +322,7 @@ fn test_parse_policy_reads_labelled_output() {
         parse_policy(output).as_deref(),
         // Выполняем операцию: Some("allowinbound,blockoutbound").
         Some("allowinbound,blockoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -334,6 +340,7 @@ fn test_parse_policy_takes_strictest_inbound() {
         parse_policy(output).as_deref(),
         // Выполняем операцию: Some("blockinbound,allowoutbound").
         Some("blockinbound,allowoutbound") // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -365,6 +372,7 @@ fn test_policy_is_blocked_only_for_block() {
         DEFAULT_INBOUND_ALLOW,
         // Выполняем операцию: DEFAULT_OUTBOUND_BLOCK.
         DEFAULT_OUTBOUND_BLOCK // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     )));
     // Выполняем операцию: assert!(!policy_is_blocked(&policy_pair(.
     assert!(!policy_is_blocked(&policy_pair(
@@ -372,6 +380,7 @@ fn test_policy_is_blocked_only_for_block() {
         DEFAULT_INBOUND_BLOCK,
         // Выполняем операцию: DEFAULT_OUTBOUND_ALLOW.
         DEFAULT_OUTBOUND_ALLOW // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     )));
     // Закрываем блок.
 }
@@ -437,6 +446,7 @@ fn test_policy_file_roundtrip() {
         std::fs::read_to_string(policy_file_path(&dir)).unwrap(),
         // Выполняем операцию: "allowoutbound".
         "allowoutbound" // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: clear_policy(&dir).unwrap();.
@@ -478,6 +488,7 @@ fn test_rule_names_are_prefixed() {
         rule_name(RULE_ALLOW_VPN),
         // Выполняем операцию: "ZapretManager KillSwitch AllowVPN".
         "ZapretManager KillSwitch AllowVPN" // Закрываем выражение или коллекцию.
+                                            // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

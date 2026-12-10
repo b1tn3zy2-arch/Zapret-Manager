@@ -69,6 +69,7 @@ fn parses_ansi_link_info_path() {
         parsed.as_path().to_string_lossy(),
         // Выполняем операцию: r"C:\Games\MyGame\mygame.exe".
         r"C:\Games\MyGame\mygame.exe" // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -128,6 +129,7 @@ fn parses_unicode_link_info_path() {
         parsed.as_path().to_string_lossy(),
         // Выполняем операцию: r"C:\Игры\My Game\game.exe".
         r"C:\Игры\My Game\game.exe" // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -153,6 +155,7 @@ fn skips_id_list_before_link_info() {
         parsed.as_path().to_string_lossy(),
         // Выполняем операцию: r"C:\Games\Second\second.exe".
         r"C:\Games\Second\second.exe" // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

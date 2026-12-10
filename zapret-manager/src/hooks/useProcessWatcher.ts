@@ -6,6 +6,8 @@ import { useEffect } from "react";
 
 // Импортируем зависимости из модуля @/lib/constants.
 import { PROCESS_CHECK_INTERVAL_MS } from "@/lib/constants";
+// Импортируем зависимости из модуля @/stores/useAppStore.
+import { useAppStore } from "@/stores/useAppStore";
 // Импортируем зависимости из модуля @/stores/useStrategiesStore.
 import { useStrategiesStore } from "@/stores/useStrategiesStore";
 // — разделитель логических блоков —
@@ -38,6 +40,12 @@ export function useProcessWatcher(checkStatus: CheckStrategyStatus): void {
   useEffect(() => {
     // Обрабатываем конструкцию: const handle = window.setInterval(() => { for (const st….
     const handle = window.setInterval(() => {
+      // Во время автоподбора процессы запускает сам backend.
+      if (useAppStore.getState().autoProbing) {
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
       // Перебираем элементы коллекции strategies.
       for (const strategy of strategies) {
         // Проверяем бизнес-условие: strategy.status !== running.

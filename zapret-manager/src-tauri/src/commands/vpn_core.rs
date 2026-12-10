@@ -136,6 +136,7 @@ pub async fn install_vpn_core(app: tauri::AppHandle) -> AppResult<bool> {
             tracing::warn!("Встроенное ядро Xray не подготовлено: {error}");
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
 
     // Объявляем переменную _ .
@@ -300,8 +301,20 @@ pub fn disconnect_vpn_core(runtime: &XrayRuntime) -> AppResult<XrayStatus> {
 // Применяем атрибут к следующему объявлению.
 #[tauri::command]
 // Объявляем функцию disconnect_vpn_server.
-pub fn disconnect_vpn_server(state: State<'_, XrayRuntime>) -> AppResult<XrayStatus> {
-    // Выполняем операцию: disconnect_vpn_core(state.inner()).
-    disconnect_vpn_core(state.inner())
+pub fn disconnect_vpn_server(
+    // Выполняем операцию: app: tauri::AppHandle,.
+    app: tauri::AppHandle,
+    // Выполняем операцию: state: State<'_, XrayRuntime>,.
+    state: State<'_, XrayRuntime>,
+    // Закрываем выражение или коллекцию.
+) -> AppResult<XrayStatus> {
+    // Объявляем переменную status .
+    let status = disconnect_vpn_core(state.inner())?;
+    // Сообщаем интерфейсу: строка подключения должна вернуться к
+    // прямому IP, а карточка VPN — к состоянию «отключено».
+    // Выполняем операцию: let _ = app.emit(crate::commands::vpn::EVENT_DISCONNECTED,.
+    let _ = app.emit(crate::commands::vpn::EVENT_DISCONNECTED, "disconnected");
+    // Выполняем операцию: Ok(status).
+    Ok(status)
     // Закрываем блок.
 }

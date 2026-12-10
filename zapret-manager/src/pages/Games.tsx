@@ -1,7 +1,7 @@
 // Импортируем зависимости из модуля @/lib/secureInvoke.
 import { secureInvoke } from "@/lib/secureInvoke";
 // Импортируем зависимости из модуля react.
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 // Импортируем зависимости из модуля lucide-react.
 import { FolderPlus, Gamepad2, Plus, RefreshCw } from "lucide-react";
 // — разделитель логических блоков —
@@ -192,28 +192,32 @@ export default function Games() {
   );
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const handleRemove = (game: InstalledGame): void => { /….
-  const handleRemove = (game: InstalledGame): void => {
-    // Сохраняем пояснение разработчика: // найденную игру сканер увидит снова, поэтому спрашиваем по…
-    // найденную игру сканер увидит снова, поэтому спрашиваем подтверждение;
-    // Сохраняем пояснение разработчика: // добавленную вручную просто убираем — вернуть её можно тол…
-    // добавленную вручную просто убираем — вернуть её можно только вручную
-    // Проверяем бизнес-условие: game.manual === true.
-    if (game.manual === true) {
-      // Обрабатываем конструкцию: removeGame.
-      removeGame(game.id);
+  // Стабильная ссылка обработчика: сетка и memo карточек игр на ней держатся.
+  // Обрабатываем конструкцию: const handleRemove = useCallback((game: InstalledGame): void => {.
+  const handleRemove = useCallback(
+    (game: InstalledGame): void => {
+      // Сохраняем пояснение разработчика: // найденную игру сканер увидит снова, поэтому спрашиваем по…
+      // найденную игру сканер увидит снова, поэтому спрашиваем подтверждение;
+      // Сохраняем пояснение разработчика: // добавленную вручную просто убираем — вернуть её можно тол…
+      // добавленную вручную просто убираем — вернуть её можно только вручную
+      // Проверяем бизнес-условие: game.manual === true.
+      if (game.manual === true) {
+        // Обрабатываем конструкцию: removeGame.
+        removeGame(game.id);
+        // — разделитель логических блоков —
+
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
       // — разделитель логических блоков —
 
-      // Завершаем функцию без возвращаемого значения.
-      return;
+      // Обрабатываем конструкцию: setPendingRemove.
+      setPendingRemove(game);
       // Закрываем текущий блок.
-    }
-    // — разделитель логических блоков —
-
-    // Обрабатываем конструкцию: setPendingRemove.
-    setPendingRemove(game);
-    // Закрываем текущий блок.
-  };
+    },
+    [removeGame]
+  );
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <section className=flex flex-col gap-6 pb-8> <header ….
@@ -428,30 +432,16 @@ export default function Games() {
           launchingId={launchingId}
           // Обрабатываем конструкцию: motionDisabled.
           motionDisabled={motionDisabled}
+          // Стабильные ссылки хэндлеров из хуков напрямую: memo карточек
+          // перестаёт инвалидироваться на каждый рендер страницы.
           // Обрабатываем конструкцию: onLaunch.
-          onLaunch={(game) => {
-            // Обрабатываем конструкцию: void launch(game).
-            void launch(game);
-            // Закрываем текущий блок.
-          }}
+          onLaunch={launch}
           // Обрабатываем конструкцию: onRemove.
-          onRemove={(game) => {
-            // Обрабатываем конструкцию: handleRemove.
-            handleRemove(game);
-            // Закрываем текущий блок.
-          }}
+          onRemove={handleRemove}
           // Обрабатываем конструкцию: onCloseGame.
-          onCloseGame={(game) => {
-            // Обрабатываем конструкцию: void closeGame(game).
-            void closeGame(game);
-            // Закрываем текущий блок.
-          }}
+          onCloseGame={closeGame}
           // Обрабатываем конструкцию: onDiagnose.
-          onDiagnose={(game) => {
-            // Обрабатываем конструкцию: void diagnose(game).
-            void diagnose(game);
-            // Закрываем текущий блок.
-          }}
+          onDiagnose={diagnose}
           // Обрабатываем конструкцию: onChangeLaunchMode.
           onChangeLaunchMode={rechooseLaunchMode}
           // Обрабатываем конструкцию: runningGameIds.

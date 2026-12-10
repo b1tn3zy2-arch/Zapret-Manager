@@ -160,10 +160,34 @@ async fn test_measure_reports_failure_for_unreachable() {
 
 // Применяем атрибут к следующему объявлению.
 #[tokio::test]
+// Объявляем функцию test_measure_with_proxy_reports_failure_for_unreachable_proxy.
+async fn test_measure_with_proxy_reports_failure_for_unreachable_proxy() {
+    // Объявляем переменную result .
+    let result = measure_with_proxy("discord.com", Some("127.0.0.1:1")).await;
+
+    // Выполняем операцию: assert_eq!(result.host, "discord.com");.
+    assert_eq!(result.host, "discord.com");
+    // Выполняем операцию: assert!(!result.success);.
+    assert!(!result.success);
+    // Выполняем операцию: assert!(result.latency_ms.is_none());.
+    assert!(result.latency_ms.is_none());
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[tokio::test]
 // Объявляем функцию test_ping_hosts_returns_one_per_host.
 async fn test_ping_hosts_returns_one_per_host() {
     // Объявляем переменную results .
-    let results = ping_hosts(vec!["127.0.0.1:1".to_string(), "127.0.0.1:2".to_string()]).await;
+    let results = ping_hosts_inner(
+        // Выполняем операцию: vec!["127.0.0.1:1".to_string(), "127.0.0.1:2".to_string()].
+        vec!["127.0.0.1:1".to_string(), "127.0.0.1:2".to_string()],
+        // Ветка match: None.
+        None,
+        // Закрываем выражение или список аргументов.
+    )
+    // Выполняем операцию: .await.
+    .await;
 
     // Выполняем операцию: assert_eq!(results.len(), 2);.
     assert_eq!(results.len(), 2);
@@ -182,7 +206,7 @@ async fn test_ping_hosts_returns_one_per_host() {
 // Объявляем функцию test_ping_hosts_empty_input.
 async fn test_ping_hosts_empty_input() {
     // Выполняем операцию: assert!(ping_hosts(Vec::new()).await.is_empty());.
-    assert!(ping_hosts(Vec::new()).await.is_empty());
+    assert!(ping_hosts_inner(Vec::new(), None).await.is_empty());
     // Закрываем блок.
 }
 
@@ -198,12 +222,72 @@ async fn test_ping_hosts_caps_input() {
         .collect();
 
     // Объявляем переменную results .
-    let results = ping_hosts(hosts).await;
+    let results = ping_hosts_inner(hosts, None).await;
 
     // Выполняем операцию: assert_eq!(results.len(), MAX_PING_HOSTS);.
     assert_eq!(results.len(), MAX_PING_HOSTS);
     // Выполняем операцию: assert!(results.iter().all(|result| !result.success));.
     assert!(results.iter().all(|result| !result.success));
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_select_preferred_addresses_prefers_public.
+fn test_select_preferred_addresses_prefers_public() {
+    // Объявляем переменную fake .
+    let fake: std::net::SocketAddr = "198.19.0.15:443".parse().unwrap();
+    // Объявляем переменную public .
+    let public: std::net::SocketAddr = "93.184.216.34:443".parse().unwrap();
+
+    // Выполняем операцию: let selected = select_preferred_addresses(&[fake, public]);.
+    let selected = select_preferred_addresses(&[fake, public]);
+
+    // Выполняем операцию: assert_eq!(selected, vec![public]);.
+    assert_eq!(selected, vec![public]);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_select_preferred_addresses_keeps_fake_ip_only.
+fn test_select_preferred_addresses_keeps_fake_ip_only() {
+    // Внешний TUN с fake-ip DNS отдаёт только служебные адреса:
+    // замер обязан пробовать их, а не сдаваться сразу.
+    // Объявляем переменную fake .
+    let fake: std::net::SocketAddr = "198.19.0.15:443".parse().unwrap();
+
+    // Выполняем операцию: let selected = select_preferred_addresses(&[fake]);.
+    let selected = select_preferred_addresses(&[fake]);
+
+    // Выполняем операцию: assert_eq!(selected, vec![fake]);.
+    assert_eq!(selected, vec![fake]);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_select_preferred_addresses_empty_input.
+fn test_select_preferred_addresses_empty_input() {
+    // Выполняем операцию: assert!(select_preferred_addresses(&[]).is_empty());.
+    assert!(select_preferred_addresses(&[]).is_empty());
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_select_preferred_addresses_prefers_ipv4.
+fn test_select_preferred_addresses_prefers_ipv4() {
+    // Объявляем переменную ipv6 .
+    let ipv6: std::net::SocketAddr = "[2606:2800:220:1:248:1893:25c8:1946]:443".parse().unwrap();
+    // Объявляем переменную ipv4 .
+    let ipv4: std::net::SocketAddr = "93.184.216.34:443".parse().unwrap();
+
+    // Выполняем операцию: let selected = select_preferred_addresses(&[ipv6, ipv4]);.
+    let selected = select_preferred_addresses(&[ipv6, ipv4]);
+
+    // Выполняем операцию: assert_eq!(selected, vec![ipv4, ipv6]);.
+    assert_eq!(selected, vec![ipv4, ipv6]);
     // Закрываем блок.
 }
 

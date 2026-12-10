@@ -19,10 +19,14 @@ use serde::Serialize;
 use crate::commands::panel;
 // Подключаем модули: crate::commands::payment_links;.
 use crate::commands::payment_links;
-// Подключаем модули: crate::commands::subscription::MAX_DEVICES;.
+// Подключаем модули: crate::commands::subscription::{MAX_DEVICES, MIN_DEVICES};.
 use crate::commands::subscription::MAX_DEVICES;
 // Подключаем модули: crate::commands::subscription::MIN_DEVICES;.
 use crate::commands::subscription::MIN_DEVICES;
+// Подключаем модули: crate::commands::subscription_store;.
+use crate::commands::subscription_store;
+// Подключаем модули: crate::commands::vpn_subscription;.
+use crate::commands::vpn_subscription;
 // Подключаем модули: crate::error::AppError;.
 use crate::error::AppError;
 // Подключаем модули: crate::error::AppResult;.
@@ -45,6 +49,19 @@ const FALLBACK_RATE_IDS: [(u32, u32); 4] = [(31, 2), (92, 3), (184, 4), (365, 5)
 /// Сайт сам отправляет на свой адрес приложения: повторяем его.
 // Объявляем константу RETURN_URL.
 const RETURN_URL: &str = "https://maximavps.cloud/";
+
+/// Страница сброса трафика Maxima; возвращаемся на неё после оплаты.
+// Объявляем константу TRAFFIC_RESET_RETURN_URL.
+const TRAFFIC_RESET_RETURN_URL: &str = "https://maximavps.cloud/traffic-reset";
+/// API сервиса сброса трафика.
+// Объявляем константу TRAFFIC_RESET_SERVICE.
+const TRAFFIC_RESET_SERVICE: &str = "/web-app/services/traffic-reset";
+/// API создания оплаты сервиса.
+// Объявляем константу TRAFFIC_RESET_CREATE.
+const TRAFFIC_RESET_CREATE: &str = "/web-app/payments/create-service";
+/// Авторизация по email: панель выдаёт токен существующего аккаунта.
+// Объявляем константу AUTOLOGIN_PATH.
+const AUTOLOGIN_PATH: &str = "/web-app/auth/autologin";
 
 /// Готовый заказ: свежая ссылка на оплату.
 // Применяем атрибут к следующему объявлению.
@@ -368,6 +385,7 @@ pub async fn create_payment_order(
                     "Панель недоступна: {}",
                     // Выполняем операцию: panel::describe_network_error(&error).
                     panel::describe_network_error(&error) // Закрываем выражение или коллекцию.
+                                                          // Закрываем выражение или список аргументов.
                 ))
                 // Закрываем блок.
             })?,
@@ -393,6 +411,7 @@ pub async fn create_payment_order(
                     panel::PANEL_API_BASE,
                     // Выполняем операцию: order.guid.
                     order.guid // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
                 ))
                 // Выполняем операцию: .header(reqwest::header::ACCEPT, "application/json").
                 .header(reqwest::header::ACCEPT, "application/json")
@@ -408,6 +427,7 @@ pub async fn create_payment_order(
                         "Панель недоступна: {}",
                         // Выполняем операцию: panel::describe_network_error(&error).
                         panel::describe_network_error(&error) // Закрываем выражение или коллекцию.
+                                                              // Закрываем выражение или список аргументов.
                     ))
                     // Закрываем блок.
                 })?,
@@ -429,6 +449,327 @@ pub async fn create_payment_order(
     // Закрываем блок.
 }
 
+/// Создаёт заказ на сброс трафика Maxima и отдаёт ссылку оплаты.
+///
+/// Цепочка повторяет личный кабинет: email берётся из заголовка
+/// подписки, `autologin` выдаёт токен аккаунта, затем услуга сброса
+/// (`service_id`) оплачивается через `create-service`. Кнопка сразу
+/// переводит в кассу, без промежуточной страницы MaximaVPS.
+// Выполняем операцию: pub async fn create_traffic_reset_order(.
+pub async fn create_traffic_reset_order() -> AppResult<CreatedOrder> {
+    // Объявляем переменную Some(subscription_url) .
+    let Some(subscription_url) = subscription_store::read_url()? else {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom(
+            // Выполняем операцию: "Добавьте ссылку на подписку Maxima",.
+            "Добавьте ссылку на подписку Maxima",
+            // Закрываем выражение или коллекцию.
+        ));
+        // Закрываем блок.
+    };
+
+    // Email аккаунта — это имя файла подписки; без него касса не
+    // поймёт, чей трафик сбрасывать.
+    // Объявляем переменную email .
+    let email = vpn_subscription::fetch_subscription_email(&subscription_url).await?;
+
+    // Проверяем условие: !is_valid_email(&email) {.
+    if !is_valid_email(&email) {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom("Подписка содержит некорректный email"));
+        // Закрываем блок.
+    }
+
+    // Объявляем переменную client .
+    let client = panel::build_client()?;
+    // Объявляем переменную token .
+    let token = autologin_token(&client, &email).await?;
+
+    // Объявляем переменную service_body .
+    let service_body = panel::read_body(
+        // Выполняем операцию: client.
+        client
+            // Выполняем операцию: .get(format!("{}{}", panel::PANEL_API_BASE, TRAFFIC_RESET_SERVICE)).
+            .get(format!(
+                // Выполняем операцию: "{}{}".
+                "{}{}",
+                // Выполняем операцию: panel::PANEL_API_BASE.
+                panel::PANEL_API_BASE,
+                // Выполняем операцию: TRAFFIC_RESET_SERVICE.
+                TRAFFIC_RESET_SERVICE // Закрываем выражение или список аргументов.
+                                      // Закрываем выражение или список аргументов.
+            ))
+            // Выполняем операцию: .header(reqwest::header::ACCEPT, "application/json").
+            .header(reqwest::header::ACCEPT, "application/json")
+            // Выполняем операцию: .header(reqwest::header::AUTHORIZATION, format!("Bearer {.
+            .header(reqwest::header::AUTHORIZATION, format!("Bearer {token}"))
+            // Выполняем операцию: .send().
+            .send()
+            // Выполняем операцию: .await.
+            .await
+            // Выполняем операцию: .map_err(|error| AppError::custom(format!("Панель недоступна: {}", panel::describe_network_error(&error))))?.
+            .map_err(|error| {
+                // Выполняем операцию: AppError::custom(format!(.
+                AppError::custom(format!(
+                    // Выполняем операцию: "Панель недоступна: {}".
+                    "Панель недоступна: {}",
+                    // Выполняем операцию: panel::describe_network_error(&error).
+                    panel::describe_network_error(&error) // Закрываем выражение или список аргументов.
+                                                          // Закрываем выражение или список аргументов.
+                ))
+                // Закрываем блок.
+            })?,
+        // Закрываем выражение или коллекцию.
+    )
+    // Выполняем операцию: .await?;.
+    .await?;
+
+    // Объявляем переменную service_id .
+    let service_id = parse_service_id(&service_body)?;
+
+    // Объявляем переменную payload .
+    let payload = serde_json::json!({
+        // Объявляем переменную service_id.
+        "service_id": service_id,
+        // Выполняем операцию: "return_url": TRAFFIC_RESET_RETURN_URL,.
+        "return_url": TRAFFIC_RESET_RETURN_URL,
+    // Закрываем блок.
+    });
+
+    // Объявляем переменную body .
+    let body = panel::read_body(
+        // Выполняем операцию: client.
+        client
+            // Выполняем операцию: .post(format!("{}{}", panel::PANEL_API_BASE, TRAFFIC_RESET_CREATE)).
+            .post(format!("{}{}", panel::PANEL_API_BASE, TRAFFIC_RESET_CREATE))
+            // Выполняем операцию: .header(reqwest::header::ACCEPT, "application/json").
+            .header(reqwest::header::ACCEPT, "application/json")
+            // Выполняем операцию: .header(reqwest::header::AUTHORIZATION, format!("Bearer {.
+            .header(reqwest::header::AUTHORIZATION, format!("Bearer {token}"))
+            // Выполняем операцию: .json(&payload).
+            .json(&payload)
+            // Выполняем операцию: .send().
+            .send()
+            // Выполняем операцию: .await.
+            .await
+            // Выполняем операцию: .map_err(|error| AppError::custom(format!("Панель недоступна: {}", panel::describe_network_error(&error))))?.
+            .map_err(|error| {
+                // Выполняем операцию: AppError::custom(format!(.
+                AppError::custom(format!(
+                    // Выполняем операцию: "Панель недоступна: {}".
+                    "Панель недоступна: {}",
+                    // Выполняем операцию: panel::describe_network_error(&error).
+                    panel::describe_network_error(&error) // Закрываем выражение или список аргументов.
+                                                          // Закрываем выражение или список аргументов.
+                ))
+                // Закрываем блок.
+            })?,
+        // Закрываем выражение или коллекцию.
+    )
+    // Выполняем операцию: .await?;.
+    .await?;
+
+    // Объявляем переменную order .
+    let mut order = parse_service_payment_body(&body)?;
+    // Выполняем операцию: order.url = validate_payment_order_url(&order.url)?;.
+    order.url = validate_payment_order_url(&order.url)?;
+    // Выполняем операцию: Ok(order).
+    Ok(order)
+    // Закрываем блок.
+}
+
+/// Токен существующего аккаунта Maxima по email.
+///
+/// `GET /web-app/auth/autologin?email=...` возвращает bearer-токен,
+/// которым подписываются запросы услуг и платежей.
+// Объявляем функцию autologin_token.
+async fn autologin_token(client: &reqwest::Client, email: &str) -> AppResult<String> {
+    // Объявляем переменную body .
+    let body = panel::read_body(
+        // Выполняем операцию: {.
+        {
+            // Email — параметр запроса; собираем URL через `Url`, чтобы
+            // адрес закодировался корректно без feature `query`.
+            // Объявляем переменную url .
+            let mut url = reqwest::Url::parse(&format!(
+                // Выполняем операцию: "{}{}",.
+                "{}{}",
+                // Выполняем операцию: panel::PANEL_API_BASE,.
+                panel::PANEL_API_BASE,
+                // Выполняем операцию: AUTOLOGIN_PATH.
+                AUTOLOGIN_PATH // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
+            ))
+            // Выполняем операцию: .map_err(|error| AppError::custom(format!("Не разобран адрес панели: {error}")))?;.
+            .map_err(|error| AppError::custom(format!("Не разобран адрес панели: {error}")))?;
+            // Выполняем операцию: url.query_pairs_mut().append_pair("email", email);.
+            url.query_pairs_mut().append_pair("email", email);
+
+            // Выполняем операцию: client.
+            client
+                // Выполняем операцию: .get(url).
+                .get(url)
+                // Выполняем операцию: .header(reqwest::header::ACCEPT, "application/json").
+                .header(reqwest::header::ACCEPT, "application/json")
+                // Выполняем операцию: .send().
+                .send()
+                // Выполняем операцию: .await.
+                .await
+                // Выполняем операцию: .map_err(|error| AppError::custom(format!("Панель недоступна: {}", panel::describe_network_error(&error))))?.
+                .map_err(|error| {
+                    // Выполняем операцию: AppError::custom(format!(.
+                    AppError::custom(format!(
+                        // Выполняем операцию: "Панель недоступна: {}".
+                        "Панель недоступна: {}",
+                        // Выполняем операцию: panel::describe_network_error(&error).
+                        panel::describe_network_error(&error) // Закрываем выражение или список аргументов.
+                                                              // Закрываем выражение или список аргументов.
+                    ))
+                    // Закрываем блок.
+                })?
+            // Закрываем блок.
+        },
+        // Закрываем выражение или коллекцию.
+    )
+    // Выполняем операцию: .await?;.
+    .await?;
+
+    // Выполняем операцию: parse_autologin_token(&body).
+    parse_autologin_token(&body)
+    // Закрываем блок.
+}
+
+// Объявляем функцию parse_autologin_token.
+fn parse_autologin_token(body: &str) -> AppResult<String> {
+    // Объявляем переменную value .
+    let value: serde_json::Value = serde_json::from_str(body)
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;.
+        .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;
+    // Объявляем переменную data .
+    let data = value.get("data").unwrap_or(&value);
+
+    // Панель может назвать поле `token` или `access_token`.
+    // Объявляем переменную token .
+    let token = data
+        // Выполняем операцию: .get("token").
+        .get("token")
+        // Выполняем операцию: .or_else(|| data.get("access_token")).
+        .or_else(|| data.get("access_token"))
+        // Выполняем операцию: .or_else(|| value.get("token")).
+        .or_else(|| value.get("token"))
+        // Выполняем операцию: .and_then(|v| v.as_str()).
+        .and_then(|v| v.as_str())
+        // Выполняем операцию: .filter(|v| !v.is_empty()).
+        .filter(|v| !v.is_empty())
+        // Продолжаем выражение.
+        .ok_or_else(|| AppError::custom("Панель не выдала токен аккаунта"))?;
+
+    // Выполняем операцию: Ok(token.to_string()).
+    Ok(token.to_string())
+    // Закрываем блок.
+}
+
+/// `id` сервиса сброса трафика.
+// Объявляем функцию parse_service_id.
+fn parse_service_id(body: &str) -> AppResult<String> {
+    // Объявляем переменную value .
+    let value: serde_json::Value = serde_json::from_str(body)
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;.
+        .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;
+    // Объявляем переменную service .
+    let service = value.get("data").unwrap_or(&value);
+
+    // Перебираем ключи id/service_id.
+    let id = service
+        // Выполняем операцию: .get("id").
+        .get("id")
+        // Выполняем операцию: .or_else(|| service.get("service_id")).
+        .or_else(|| service.get("service_id"))
+        // Продолжаем выражение.
+        .ok_or_else(|| AppError::custom("Панель не прислала id сервиса сброса трафика"))?;
+
+    // `id` может быть строкой или числом.
+    let id = if id.is_string() {
+        // Выполняем операцию: id.as_str().unwrap_or_default().to_string().
+        id.as_str().unwrap_or_default().to_string()
+    // Закрываем блок.
+    } else {
+        // Выполняем операцию: id.to_string().
+        id.to_string()
+        // Закрываем блок.
+    };
+
+    // Проверяем условие: id.is_empty() {.
+    if id.is_empty() {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom(
+            // Выполняем операцию: "Панель не прислала id сервиса сброса трафика".
+            "Панель не прислала id сервиса сброса трафика",
+            // Закрываем выражение или список аргументов.
+        ));
+        // Закрываем блок.
+    }
+    // Выполняем операцию: Ok(id).
+    Ok(id)
+    // Закрываем блок.
+}
+
+/// `payment_url`/`url` ответа create-service.
+// Объявляем функцию parse_service_payment_body.
+fn parse_service_payment_body(body: &str) -> AppResult<CreatedOrder> {
+    // Объявляем переменную value .
+    let value: serde_json::Value = serde_json::from_str(body)
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;.
+        .map_err(|error| AppError::custom(format!("Не разобран ответ панели: {error}")))?;
+    // Объявляем переменную data .
+    let data = value.get("data").unwrap_or(&value);
+
+    // Объявляем переменную payment_url .
+    let payment_url = data
+        // Выполняем операцию: .get("payment_url").
+        .get("payment_url")
+        // Выполняем операцию: .or_else(|| data.get("url")).
+        .or_else(|| data.get("url"))
+        // Выполняем операцию: .and_then(|v| v.as_str()).
+        .and_then(|v| v.as_str())
+        // Выполняем операцию: .filter(|v| !v.is_empty()).
+        .filter(|v| !v.is_empty())
+        // Продолжаем выражение.
+        .ok_or_else(|| AppError::custom("Панель не прислала ссылку оплаты"))?;
+
+    // Объявляем переменную guid .
+    let guid = data
+        // Выполняем операцию: .get("guid").
+        .get("guid")
+        // Выполняем операцию: .and_then(|v| v.as_str()).
+        .and_then(|v| v.as_str())
+        // Выполняем операцию: .unwrap_or_default().
+        .unwrap_or_default()
+        // Выполняем операцию: .to_string();.
+        .to_string();
+
+    // Объявляем переменную amount .
+    let amount = data
+        // Выполняем операцию: .get("amount").
+        .get("amount")
+        // Выполняем операцию: .and_then(|v| v.as_u64()).
+        .and_then(|v| v.as_u64())
+        // Выполняем операцию: .and_then(|v| u32::try_from(v).ok());.
+        .and_then(|v| u32::try_from(v).ok());
+
+    // Выполняем операцию: Ok(CreatedOrder {.
+    Ok(CreatedOrder {
+        // Выполняем операцию: url: payment_url.to_string(),.
+        url: payment_url.to_string(),
+        // Передаём поле guid в объект.
+        guid,
+        // Передаём поле amount в объект.
+        amount,
+        // Закрываем блок.
+    })
+    // Закрываем блок.
+}
+
 /// Создаёт заказ и отдаёт свежую ссылку оплаты.
 // Применяем атрибут к следующему объявлению.
 #[tauri::command]
@@ -444,6 +785,16 @@ pub async fn create_payment_order_command(
 ) -> AppResult<CreatedOrder> {
     // Выполняем операцию: create_payment_order(&plan, devices, &email).await.
     create_payment_order(&plan, devices, &email).await
+    // Закрываем блок.
+}
+
+/// Кнопка «Сбросить трафик»: создаёт оплату сервиса и отдаёт ссылку.
+// Применяем атрибут к следующему объявлению.
+#[tauri::command]
+// Выполняем операцию: pub async fn create_traffic_reset_order_command(.
+pub async fn create_traffic_reset_order_command() -> AppResult<CreatedOrder> {
+    // Выполняем операцию: create_traffic_reset_order().await.
+    create_traffic_reset_order().await
     // Закрываем блок.
 }
 

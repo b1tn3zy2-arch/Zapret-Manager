@@ -9,7 +9,9 @@ use winapi::shared::winerror::ERROR_SUCCESS;
 use winapi::um::wininet::{
     // Выполняем операцию: InternetSetOptionW, INTERNET_OPTION_REFRESH, INTERNET_O.
     InternetSetOptionW,
+    // Выполняем операцию: INTERNET_OPTION_REFRESH.
     INTERNET_OPTION_REFRESH,
+    // Выполняем операцию: INTERNET_OPTION_SETTINGS_CHANGED.
     INTERNET_OPTION_SETTINGS_CHANGED,
     // Закрываем блок.
 };
@@ -19,9 +21,13 @@ use winapi::um::winnt::{KEY_READ, KEY_WRITE, REG_DWORD, REG_SZ};
 use winapi::um::winreg::{
     // Выполняем операцию: RegCloseKey, RegOpenKeyExW, RegQueryValueExW, RegSetVal.
     RegCloseKey,
+    // Выполняем операцию: RegOpenKeyExW.
     RegOpenKeyExW,
+    // Выполняем операцию: RegQueryValueExW.
     RegQueryValueExW,
+    // Выполняем операцию: RegSetValueExW.
     RegSetValueExW,
+    // Выполняем операцию: HKEY_CURRENT_USER.
     HKEY_CURRENT_USER,
     // Закрываем блок.
 };
@@ -112,6 +118,17 @@ pub fn clear_system_proxy(backup: &ProxyBackup) -> AppResult<()> {
     // Объявляем переменную previous .
     let previous = backup.enabled.lock().ok().and_then(|value| *value);
 
+    // Исправление: если приложение не меняло системный прокси (нет бэкапа),
+    // ничего не трогаем. Раньше `previous=None` приводило к `ProxyEnable=0`
+    // и отключало чужой прокси пользователя. `XrayRuntime::shutdown`
+    // защищён `has_backup`, но `disconnect_vpn_core` звал без проверки.
+    // Проверяем условие: previous.is_none() {.
+    if previous.is_none() {
+        // Возвращаем результат из функции.
+        return Ok(());
+        // Закрываем блок.
+    }
+
     // Выбираем вариант по значению.
     match previous {
         // Выполняем операцию: Some(0) | None => {.
@@ -142,6 +159,7 @@ pub fn clear_system_proxy(backup: &ProxyBackup) -> AppResult<()> {
             write_dword(PROXY_ENABLE, 1)?;
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
 
     // Выполняем операцию: notify_change();.
@@ -410,8 +428,16 @@ fn read_string(name: &str) -> AppResult<Option<String>> {
         // Закрываем блок.
     }
 
+    // Исправление: если NUL-терминатор не найден, берём весь буфер,
+    // а не пустую строку (раньше `unwrap_or(0)`).
     // Объявляем переменную end .
-    let end = buffer.iter().position(|item| *item == 0).unwrap_or(0);
+    let end = buffer
+        // Выполняем операцию: .iter().
+        .iter()
+        // Выполняем операцию: .position(|item| *item == 0).
+        .position(|item| *item == 0)
+        // Выполняем операцию: .unwrap_or(buffer.len()).
+        .unwrap_or(buffer.len());
     // Объявляем переменную text .
     let text = String::from_utf16_lossy(&buffer[..end]);
 
@@ -502,6 +528,7 @@ fn write_string(name: &str, value: &str) -> AppResult<()> {
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Настройка прокси не записана, код {result}".
             "Настройка прокси не записана, код {result}" // Закрываем выражение или коллекцию.
+                                                         // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

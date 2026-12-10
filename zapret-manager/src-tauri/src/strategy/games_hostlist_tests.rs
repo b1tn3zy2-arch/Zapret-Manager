@@ -7,10 +7,15 @@ use std::path::PathBuf;
 use super::games_hostlist::{
     // Выполняем операцию: cleanup, generate, normalize_domain, normalize_ip, GAME.
     cleanup,
+    // Выполняем операцию: generate.
     generate,
+    // Выполняем операцию: normalize_domain.
     normalize_domain,
+    // Выполняем операцию: normalize_ip.
     normalize_ip,
+    // Выполняем операцию: GAMES_HOSTLIST_NAME.
     GAMES_HOSTLIST_NAME,
+    // Выполняем операцию: GAMES_IPSET_NAME.
     GAMES_IPSET_NAME,
     // Закрываем блок.
 };
@@ -42,6 +47,7 @@ fn test_normalize_domain() {
         normalize_domain("  Example.COM.  ").as_deref(),
         // Выполняем операцию: Some("example.com").
         Some("example.com") // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(normalize_domain("   "), None);.
     assert_eq!(normalize_domain("   "), None);
@@ -364,6 +370,7 @@ fn test_udp_fake_is_found_in_strategy_bin() {
         payload.udp_fake.as_deref(),
         // Выполняем операцию: Some(bin.join("stun.bin").as_path()).
         Some(bin.join("stun.bin").as_path()) // Закрываем выражение или коллекцию.
+                                             // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: cleanup(&games);.

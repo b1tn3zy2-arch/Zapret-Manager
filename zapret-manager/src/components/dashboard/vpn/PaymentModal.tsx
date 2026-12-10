@@ -850,8 +850,10 @@ function PaymentModalContent({
         >
           {/* Выводим текстовое содержимое в JSX. */}
           {t("dashboard.vpn.payment.pay", {
+            // Цена кнопки совпадает с карточкой тарифа: нет цены матрицы —
+            // берём базовую цену плана, а не показываем ноль.
             // Обрабатываем конструкцию: price.
-            price: currentPrice?.total ?? 0,
+            price: currentPrice?.total ?? selectedPlan?.basePrice ?? 0,
             // Закрываем текущий блок.
           })}
           {/* Выводим текстовое содержимое в JSX. */}

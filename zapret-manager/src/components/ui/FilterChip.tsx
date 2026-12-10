@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -79,7 +80,7 @@ function FilterChip({
       // Обрабатываем конструкцию: whileTap.
       whileTap={disabled ? { scale: 1 } : { scale: 0.97 }}
       // Обрабатываем конструкцию: transition.
-      transition={{ duration: 0.12 }}
+      transition={{ duration: speedS(0.12) }}
       // Обрабатываем конструкцию: className.
       className={cn(
         // Обрабатываем конструкцию: flex h-7 items-center gap-1.5 rounded-full border px-2.….

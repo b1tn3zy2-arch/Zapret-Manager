@@ -16,6 +16,8 @@ import { useI18n } from "@/i18n";
 import * as commands from "@/lib/resourceCommands";
 // Импортируем зависимости из модуля @/lib/utils.
 import { toErrorMessage } from "@/lib/utils";
+// Импортируем зависимости из модуля @/lib/userCommands.
+import { openExternalUrl } from "@/lib/userCommands";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -247,17 +249,21 @@ function LicensesModal({ open, onClose }: LicensesModalProps) {
             {/* — разделитель логических блоков — */}
 
             {/* Выводим текстовое содержимое в JSX. */}
-            <a
-              // Обрабатываем конструкцию: href.
-              href={entry.url}
-              // Обрабатываем конструкцию: target.
-              target="_blank"
-              // Обрабатываем конструкцию: rel.
-              rel="noreferrer noopener"
+            <button
+              // Обрабатываем конструкцию: type.
+              type="button"
+              // Веб-контейнер не открывает ссылки сам: URL уходит
+              // в системный браузер командой с проверкой https.
+              // Обрабатываем конструкцию: onClick.
+              onClick={() => {
+                // Обрабатываем конструкцию: void openExternalUrl(entry.url).catch(...
+                void openExternalUrl(entry.url).catch(() => undefined);
+                // Закрываем текущий блок.
+              }}
               // Обрабатываем конструкцию: aria-label.
               aria-label={t("licenses.openSource")}
               // Обрабатываем конструкцию: className.
-              className="text-text-tertiary hover:text-text-primary ml-auto"
+              className="text-text-tertiary hover:text-text-primary ml-auto shrink-0"
               // Продолжаем выражение.
             >
               {/* Выводим текстовое содержимое в JSX. */}
@@ -271,7 +277,7 @@ function LicensesModal({ open, onClose }: LicensesModalProps) {
                 // Продолжаем выражение.
               />
               {/* Выводим текстовое содержимое в JSX. */}
-            </a>
+            </button>
             {/* Выводим текстовое содержимое в JSX. */}
           </div>
           // Закрываем выражение или список аргументов.

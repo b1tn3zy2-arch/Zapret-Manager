@@ -24,9 +24,13 @@ use crate::security::rate_limit::check_game_launch;
 use crate::winapi_helpers::{
     // Выполняем операцию: is_image_name_running, is_pid_alive, process_tree, proc.
     is_image_name_running,
+    // Выполняем операцию: is_pid_alive.
     is_pid_alive,
+    // Выполняем операцию: process_tree.
     process_tree,
+    // Выполняем операцию: processes_by_image_path.
     processes_by_image_path,
+    // Выполняем операцию: shell_execute_game.
     shell_execute_game,
     // Выполняем операцию: terminate_pid,.
     terminate_pid,
@@ -142,6 +146,7 @@ pub fn validate_executable(path: &Path) -> AppResult<()> {
             "Игра не найдена: {}",
             // Выполняем операцию: path.display().
             path.display() // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -165,6 +170,7 @@ pub fn validate_executable(path: &Path) -> AppResult<()> {
             "Это не исполняемый файл игры: {}",
             // Выполняем операцию: path.display().
             path.display() // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

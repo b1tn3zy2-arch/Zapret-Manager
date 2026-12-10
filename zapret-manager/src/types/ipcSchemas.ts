@@ -61,6 +61,40 @@ export const UpdateInfoSchema = z
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
+export const AppUpdateInfoSchema = z
+  // Продолжаем цепочку вызовов.
+  .object({
+    // Обрабатываем конструкцию: available.
+    available: z.boolean(),
+    // Обрабатываем конструкцию: currentVersion.
+    currentVersion: z.string().max(32),
+    // Обрабатываем конструкцию: latestVersion.
+    latestVersion: z.string().max(32),
+    // Обрабатываем конструкцию: releaseName.
+    releaseName: z.string().max(200),
+    // Обрабатываем конструкцию: releaseNotes.
+    releaseNotes: z.string().max(20_000),
+    // Обрабатываем конструкцию: publishedAt.
+    publishedAt: z.string().max(64),
+    // Обрабатываем конструкцию: downloadUrl.
+    downloadUrl: z.string().max(512),
+    // Обрабатываем конструкцию: assetName.
+    assetName: z.string().max(255),
+    // Обрабатываем конструкцию: digest.
+    digest: z.string().max(128),
+    // Обрабатываем конструкцию: size.
+    size: z.number().int().nonnegative(),
+    // Обрабатываем конструкцию: isNewer.
+    isNewer: z.boolean(),
+    // Обрабатываем конструкцию: releaseUrl.
+    releaseUrl: z.string().max(512),
+    // Закрываем текущий блок.
+  })
+  // Продолжаем цепочку вызовов.
+  .strict();
+// — разделитель логических блоков —
+
+// Обрабатываем конструкцию: export.
 export const InitReportSchema = z
   // Продолжаем цепочку вызовов.
   .object({

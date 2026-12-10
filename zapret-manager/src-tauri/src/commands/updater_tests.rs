@@ -47,6 +47,7 @@ fn test_validate_repo_accepts_owner_and_name() {
         validate_repo(" Flowseal/zapret-discord-youtube ").unwrap(),
         // Выполняем операцию: "Flowseal/zapret-discord-youtube".
         "Flowseal/zapret-discord-youtube" // Закрываем выражение или коллекцию.
+                                          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -530,9 +531,11 @@ fn test_build_info_against_real_upstream_release() {
     assert_eq!(
         // Выполняем операцию: info.asset_name, "zapret-discord-youtube-1.10.3.zip",.
         info.asset_name,
+        // Выполняем операцию: "zapret-discord-youtube-1.10.3.zip".
         "zapret-discord-youtube-1.10.3.zip",
         // Выполняем операцию: "выбирается zip, а не rar или tar.gz".
         "выбирается zip, а не rar или tar.gz" // Закрываем выражение или коллекцию.
+                                              // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(info.size, 1_510_219);.
     assert_eq!(info.size, 1_510_219);

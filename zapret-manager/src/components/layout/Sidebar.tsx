@@ -10,8 +10,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import UpdateBadge from "@/components/updates/UpdateBadge";
 // Импортируем зависимости из модуля @/hooks/useAdaptiveSidebar.
 import { useAdaptiveSidebar } from "@/hooks/useAdaptiveSidebar";
-// Импортируем зависимости из модуля @/hooks/useMotionPreference.
-import { useMotionPreference } from "@/hooks/useMotionPreference";
+
 // Импортируем зависимости из модуля @/hooks/useSystemInfo.
 import { useSystemInfo } from "@/hooks/useSystemInfo";
 // Импортируем зависимости из модуля @/i18n.
@@ -183,8 +182,6 @@ const NavButton = memo(NavButtonImpl);
 
 // Объявляем функцию Sidebar.
 function Sidebar() {
-  // Обрабатываем конструкцию: const { reduced: prefersReducedMotion } = useMotionPref….
-  const { reduced: prefersReducedMotion } = useMotionPreference();
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
   // Обрабатываем конструкцию: const activePage = useAppStore((state) => state.activeP….
@@ -317,26 +314,14 @@ function Sidebar() {
       "var(--sidebar-width-expanded)";
   // — разделитель логических блоков —
 
-  // Возвращаем результат: ( <motion.aside animate={{ width }} initial={false} tra….
+  // Возвращаем результат: ( <aside style={{ width }} className="flex shrink-0 ….
   return (
-    // Обрабатываем конструкцию: <motion.aside animate={{ width }} initial={false} trans….
-    <motion.aside
-      // Обрабатываем конструкцию: animate.
-      animate={{ width }}
-      // Обрабатываем конструкцию: initial.
-      initial={false}
-      // Обрабатываем конструкцию: transition.
-      transition={
-        // Обрабатываем конструкцию: prefersReducedMotion.
-        prefersReducedMotion
-          ? // Обрабатываем конструкцию: ?.
-            // Продолжаем предыдущую конструкцию.
-            { duration: 0 }
-          : // Обрабатываем конструкцию: :.
-            // Продолжаем предыдущую конструкцию.
-            { type: "tween", duration: 0.26, ease: [0.16, 1, 0.3, 1] }
-        // Закрываем текущий блок.
-      }
+    // Ширина меняется мгновенно: анимация width пересчитывает layout
+    // всего смонтированного контента каждый кадр и заметно подлагивает.
+    // Обрабатываем конструкцию: <aside style={{ width }} className="flex shrink-0 ….
+    <aside
+      // Обрабатываем конструкцию: style.
+      style={{ width }}
       // Обрабатываем конструкцию: className.
       className="flex shrink-0 flex-col overflow-visible"
       // Продолжаем выражение.
@@ -493,7 +478,7 @@ function Sidebar() {
         // Закрываем выражение или список аргументов.
       )}
       {/* Выводим текстовое содержимое в JSX. */}
-    </motion.aside>
+    </aside>
     // Закрываем выражение или список аргументов.
   );
   // Закрываем текущий блок.

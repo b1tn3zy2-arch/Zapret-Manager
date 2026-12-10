@@ -79,6 +79,7 @@ fn test_cover_url_template_uses_appid() {
         COVER_URL_TEMPLATE.replace("{appid}", "620"),
         // Выполняем операцию: "https://cdn.cloudflare.steamstatic.com/steam/apps/620/.
         "https://cdn.cloudflare.steamstatic.com/steam/apps/620/library_600x900.jpg" // Закрываем выражение или коллекцию.
+                                                                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -92,6 +93,7 @@ fn test_steam_search_term_strips_executable_suffix() {
         steam_search_term("EscapeTheBackrooms — Backrooms-Win64-Shipping"),
         // Выполняем операцию: "EscapeTheBackrooms".
         "EscapeTheBackrooms" // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(steam_search_term("Zapret Test Game"), "Zapr.
     assert_eq!(steam_search_term("Zapret Test Game"), "Zapret Test Game");
@@ -111,6 +113,7 @@ fn test_pick_steam_appid_matches_normalized_name() {
         pick_steam_appid(json, "EscapeTheBackrooms"),
         // Выполняем операцию: Some("1942120".to_string()).
         Some("1942120".to_string()) // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -137,6 +140,7 @@ fn test_encode_term_escapes_spaces() {
         encode_term("escape the backrooms"),
         // Выполняем операцию: "escape%20the%20backrooms".
         "escape%20the%20backrooms" // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -179,6 +183,7 @@ fn test_pick_folder_cover_prefers_library_cover() {
         picked.file_name().and_then(|name| name.to_str()),
         // Выполняем операцию: Some("library_600x900.jpg").
         Some("library_600x900.jpg") // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -207,6 +212,7 @@ fn test_pick_folder_cover_is_case_insensitive() {
         picked.file_name().and_then(|name| name.to_str()),
         // Выполняем операцию: Some("Cover.JPG").
         Some("Cover.JPG") // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -245,6 +251,7 @@ fn test_pick_folder_cover_falls_back_to_largest_image() {
         picked.file_name().and_then(|name| name.to_str()),
         // Выполняем операцию: Some("big.png").
         Some("big.png") // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .

@@ -109,6 +109,7 @@ fn scan_pairs(content: &str) -> Vec<(String, String)> {
                 continue;
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
 
         // Проверяем условие: depth > 2 {.
@@ -213,6 +214,7 @@ fn read_quoted(symbols: &[char], start: usize) -> Option<(String, usize)> {
                 index += 1;
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }

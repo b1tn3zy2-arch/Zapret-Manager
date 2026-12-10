@@ -7,6 +7,8 @@
 
 // Подключаем модули: serde::Serialize;.
 use serde::Serialize;
+// Подключаем модули: tauri::{AppHandle, State};.
+use tauri::{AppHandle, State};
 
 // Подключаем модули: crate::commands::panel;.
 use crate::commands::panel;
@@ -18,8 +20,14 @@ use crate::commands::panel_snapshot::RATES_SNAPSHOT;
 use crate::commands::payment_links;
 // Подключаем модули: crate::commands::subscription_store::{self, StoredSubsc.
 use crate::commands::subscription_store::{self, StoredSubscription};
+// Подключаем модули: crate::commands::vpn::VpnState;.
+use crate::commands::vpn::VpnState;
+// Подключаем модули: crate::commands::vpn_core::{disconnect_vpn_core, XrayRunt.
+use crate::commands::vpn_core::{disconnect_vpn_core, XrayRuntime};
 // Подключаем модули: crate::commands::vpn_subscription::{self, SubscriptionP.
 use crate::commands::vpn_subscription::{self, SubscriptionPayload};
+// Подключаем модули: crate::commands::vpn_switch;.
+use crate::commands::vpn_switch;
 // Подключаем модули: crate::commands::vpn_wireguard::now_secs;.
 use crate::commands::vpn_wireguard::now_secs;
 // Подключаем модули: crate::error::{AppError, AppResult};.
@@ -528,10 +536,35 @@ pub async fn prepare_subscription_servers() -> AppResult<u32> {
 }
 
 /// Полностью удаляет подписку.
+///
+/// Перед очисткой хранилища гасится активный туннель: иначе VPN
+/// продолжал бы работать по уже удалённой ссылке, а системный прокси
+/// оставался бы включённым. Ошибка гашения не отменяет удаление —
+/// пользователь должен иметь возможность убрать подписку всегда.
 // Применяем атрибут к следующему объявлению.
 #[tauri::command]
-// Выполняем операцию: pub async fn remove_subscription() -> AppResult<()> {.
-pub async fn remove_subscription() -> AppResult<()> {
+// Выполняем операцию: pub async fn remove_subscription(app: AppHandle, xray: S.
+pub async fn remove_subscription(
+    // Выполняем операцию: app: AppHandle,.
+    app: AppHandle,
+    // Выполняем операцию: xray: State<'_, XrayRuntime>,.
+    xray: State<'_, XrayRuntime>,
+    // Выполняем операцию: vpn: State<'_, VpnState>,.
+    vpn: State<'_, VpnState>,
+    // Закрываем выражение или коллекцию.
+) -> AppResult<()> {
+    // Гасим Xray и возвращаем системный прокси.
+    // Выполняем операцию: let _ = disconnect_vpn_core(xray.inner());.
+    let _ = disconnect_vpn_core(xray.inner());
+
+    // Снимаем WireGuard-туннель и политику kill-switch, если они активны.
+    // Проверяем условие: let Err(error) = vpn_switch::disconnect(&app, vpn.inner()).
+    if let Err(error) = vpn_switch::disconnect(&app, vpn.inner()).await {
+        // Выполняем операцию: tracing::warn!("Подписка удаляется, но VPN не отключился.
+        tracing::warn!("Подписка удаляется, но VPN не отключился: {error}");
+        // Закрываем блок.
+    }
+
     // Выполняем операцию: subscription_store::remove()?;.
     subscription_store::remove()?;
 

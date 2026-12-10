@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 // Подключаем модули: sysinfo::System;.
 use sysinfo::System;
 
-// Подключаем модули: crate::constants::WINWS_PROCESS_NAME;.
-use crate::constants::WINWS_PROCESS_NAME;
+// Подключаем модули: crate::constants::{WINWS2_PROCESS_NAME, WINWS_PROCESS_NAME};.
+use crate::constants::{WINWS2_PROCESS_NAME, WINWS_PROCESS_NAME};
 
 // Применяем атрибут к следующему объявлению.
 #[cfg(windows)]
@@ -16,6 +16,10 @@ use std::os::windows::process::CommandExt;
 
 // Подключаем модули: crate::winapi_helpers::CREATE_NO_WINDOW;.
 use crate::winapi_helpers::CREATE_NO_WINDOW;
+// Подключаем модули: crate::winapi_helpers::shell_execute_runas;.
+#[cfg(windows)]
+// Подключаем модули: crate::winapi_helpers::shell_execute_runas.
+use crate::winapi_helpers::shell_execute_runas;
 
 // Применяем атрибут к следующему объявлению.
 #[cfg(test)]
@@ -58,8 +62,16 @@ pub fn find_winws_pids() -> Vec<u32> {
                 .name()
                 // Выполняем операцию: .to_string_lossy().
                 .to_string_lossy()
-                // Выполняем операцию: .eq_ignore_ascii_case(WINWS_PROCESS_NAME).
+                // Останавливаем и winws.exe, и winws2.exe (zapret2-стратегии).
                 .eq_ignore_ascii_case(WINWS_PROCESS_NAME)
+                // Продолжаем выражение.
+                    || process
+                        // Выполняем операцию: .name().
+                        .name()
+                        // Выполняем операцию: .to_string_lossy().
+                        .to_string_lossy()
+                        // Выполняем операцию: .eq_ignore_ascii_case(WINWS2_PROCESS_NAME).
+                        .eq_ignore_ascii_case(WINWS2_PROCESS_NAME)
             // Закрываем блок.
         })
         // Выполняем операцию: .map(|process| process.pid().as_u32()).
@@ -97,20 +109,58 @@ pub fn kill_winws_by_name() -> usize {
 
         // Выбираем вариант по значению.
         match output {
-            // Выполняем операцию: Ok(_) => killed += 1,.
-            Ok(_) => killed += 1,
+            // taskkill возвращает Ok даже при отказе; считаем успех по коду выхода.
+            Ok(output) if output.status.success() => killed += 1,
+            // Выполняем операцию: Ok(_) => {.
+            Ok(_) => {
+                // Выполняем операцию: tracing::warn!("winws.exe {pid} не остановлен taskkill (недостаточно прав?)").
+                tracing::warn!("winws.exe {pid} не остановлен taskkill (недостаточно прав?)");
+                // Закрываем блок.
+            }
             // Выполняем операцию: Err(error) => {.
             Err(error) => {
                 // Выполняем операцию: tracing::warn!("Не удалось остановить winws.exe {pid}: .
                 tracing::warn!("Не удалось остановить winws.exe {pid}: {error}");
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }
 
     // Выполняем операцию: killed.
     killed
+    // Закрываем блок.
+}
+
+/// Перед обновлением стратегий добиваем winws.exe с повышением прав.
+/// Приложение часто не запущено от администратора, а winws.exe запускается
+/// с `runas`; обычный taskkill не может убить elevated-процесс и `WinDivert64.sys`
+/// остаётся занятым. `taskkill` под `ShellExecuteExW runas` снимает это.
+// Объявляем функцию kill_winws_elevated_for_update.
+#[cfg(windows)]
+// Объявляем функцию kill_winws_elevated_for_update.
+pub fn kill_winws_elevated_for_update() {
+    // Передаём аргументы безопасно: имя процесса фиксированное.
+    // `/IM` убивает все winws.exe, `/T` — дерево, `/F` — принудительно.
+    match shell_execute_runas("taskkill", "/IM winws.exe /IM winws2.exe /F /T", None) {
+        // Выполняем операцию: Ok(_) => tracing::info!("Повышенным taskkill запрошена остановка winws.exe"),.
+        Ok(_) => tracing::info!("Повышенным taskkill запрошена остановка winws.exe"),
+        // Выполняем операцию: Err(error) => tracing::warn!("Повышенный taskkill для winws.exe недоступен: {error}"),.
+        Err(error) => tracing::warn!("Повышенный taskkill для winws.exe недоступен: {error}"),
+        // Закрываем блок.
+    }
+
+    // WinDivert запускается как KERNEL_DRIVER `windivert`, имя образа —
+    // этот самый `WinDivert64.sys`. Убийство winws.exe не выгружает
+    // драйвер, поэтому файл остаётся занятым. Останавливаем сервис.
+    match shell_execute_runas("sc.exe", "stop windivert", None) {
+        // Выполняем операцию: Ok(_) => tracing::info!("Остановлен сервис windivert"),.
+        Ok(_) => tracing::info!("Остановлен сервис windivert"),
+        // Выполняем операцию: Err(error) => tracing::warn!("Не удалось остановить сервис windivert: {error}"),.
+        Err(error) => tracing::warn!("Не удалось остановить сервис windivert: {error}"),
+        // Закрываем блок.
+    }
     // Закрываем блок.
 }
 
@@ -135,8 +185,10 @@ pub fn kill_process_tree(pid: u32) -> bool {
         .creation_flags(CREATE_NO_WINDOW)
         // Выполняем операцию: .output().
         .output()
-        // Выполняем операцию: .is_ok().
-        .is_ok()
+        // taskkill возвращает Ok даже при отказе; проверяем код выхода.
+        .map(|output| output.status.success())
+        // Выполняем операцию: .unwrap_or(false).
+        .unwrap_or(false)
     // Закрываем блок.
 }
 

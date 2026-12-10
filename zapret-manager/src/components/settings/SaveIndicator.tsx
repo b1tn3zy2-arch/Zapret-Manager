@@ -8,6 +8,7 @@ import { AlertTriangle, Check, Loader2 } from "lucide-react";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 // Импортируем зависимости из модуля @/i18n.
 import { createTranslate } from "@/i18n";
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Объявляем функцию SaveIndicator.
@@ -61,7 +62,7 @@ function SaveIndicator() {
           // Обрабатываем конструкцию: exit.
           exit={{ opacity: 0, y: 12 }}
           // Обрабатываем конструкцию: transition.
-          transition={{ duration: 0.2 }}
+          transition={{ duration: speedS(0.2) }}
           // Обрабатываем конструкцию: className.
           className="bg-bg-secondary/90 border-glass-border pointer-events-none fixed right-6 bottom-6 z-40 flex items-center gap-2 rounded-full border px-4 py-2 text-xs backdrop-blur-xl"
           // Продолжаем выражение.
@@ -77,6 +78,10 @@ function SaveIndicator() {
               // Продолжаем выражение.
             />
           ) : (
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
             // Продолжаем предыдущую конструкцию.
             // Закрываем выражение или список аргументов.
             // Рендерим самозакрывающийся элемент Check.
@@ -133,7 +138,7 @@ export function SaveErrorIndicator() {
           // Обрабатываем конструкцию: exit.
           exit={{ opacity: 0, y: 12 }}
           // Обрабатываем конструкцию: transition.
-          transition={{ duration: 0.2 }}
+          transition={{ duration: speedS(0.2) }}
           // Обрабатываем конструкцию: className.
           className="text-accent-danger bg-bg-secondary/90 border-accent-danger/30 pointer-events-none fixed right-6 bottom-6 z-40 flex items-center gap-2 rounded-full border px-4 py-2 text-xs backdrop-blur-xl"
           // Продолжаем выражение.

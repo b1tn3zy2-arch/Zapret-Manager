@@ -158,6 +158,7 @@ async fn test_scan_sorts_by_filename() {
         names,
         // Выполняем операцию: vec!["general (ALT).bat", "general (ALT2).bat", "genera.
         vec!["general (ALT).bat", "general (ALT2).bat", "general.bat"] // Закрываем выражение или коллекцию.
+                                                                       // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .

@@ -192,12 +192,49 @@ async fn read_new_lines(
     // Закрываем блок.
 }
 
+// Объявляем функцию is_noise.
+fn is_noise(line: &str) -> bool {
+    // Объявляем переменную lowered .
+    let lowered = line.trim().to_ascii_lowercase();
+    // Служебный вывод winws при старте: сотни строк на каждую стратегию,
+    // полезной информации для пользователя в них нет.
+    // Объявляем константу NOISE_PREFIXES.
+    const NOISE_PREFIXES: &[&str] = &[
+        // Выполняем операцию: "loading ".
+        "loading ",
+        // Выполняем операцию: "loaded ".
+        "loaded ",
+        // Выполняем операцию: "we have ".
+        "we have ",
+        // Выполняем операцию: "windivert initialized".
+        "windivert initialized",
+        // Выполняем операцию: "lua v".
+        "lua v",
+        // Выполняем операцию: "jit:".
+        "jit:",
+        // Выполняем операцию: "set ".
+        "set ",
+        // Закрываем массив или коллекцию.
+    ];
+
+    // Выполняем операцию: NOISE_PREFIXES.iter().any(|prefix| lowered.starts_with(prefix)).
+    NOISE_PREFIXES
+        // Выполняем операцию: .iter().
+        .iter()
+        // Выполняем операцию: .any(|prefix| lowered.starts_with(prefix)).
+        .any(|prefix| lowered.starts_with(prefix))
+    // Закрываем блок.
+}
+
 // Объявляем функцию to_log_lines.
 fn to_log_lines(strategy_id: &str, messages: Vec<String>) -> Vec<LogLine> {
     // Выполняем операцию: messages.
     messages
         // Выполняем операцию: .into_iter().
         .into_iter()
+        // Оставляем только значимые строки.
+        // Выполняем операцию: .filter(|message| !is_noise(message)).
+        .filter(|message| !is_noise(message))
         // Выполняем операцию: .map(|message| LogLine {.
         .map(|message| LogLine {
             // Выполняем операцию: timestamp: now_millis(),.
@@ -283,6 +320,7 @@ pub fn spawn_log_reader(
                     idle_ticks += 1;
                     // Закрываем блок.
                 } // Закрываем блок.
+                  // Закрываем блок.
             }
 
             // Объявляем переменную tracked .
@@ -563,6 +601,27 @@ mod tests {
 
         // Объявляем переменную _ .
         let _ = std::fs::remove_file(&path);
+        // Закрываем блок.
+    }
+
+    // Применяем атрибут к следующему объявлению.
+    #[test]
+    // Объявляем функцию test_is_noise_filters_zapret_startup.
+    fn test_is_noise_filters_zapret_startup() {
+        // Стартовый шум winws не попадает в интерфейс.
+        // Выполняем операцию: assert!(is_noise("Loading hostlist /lists/list-general.txt"));.
+        assert!(is_noise("Loading hostlist /lists/list-general.txt"));
+        // Выполняем операцию: assert!(is_noise("Loaded 60 hosts from /lists/list-general.txt"));.
+        assert!(is_noise("Loaded 60 hosts from /lists/list-general.txt"));
+        // Выполняем операцию: assert!(is_noise("windivert initialized. capture is started."));.
+        assert!(is_noise("windivert initialized. capture is started."));
+        // Выполняем операцию: assert!(is_noise("JIT: ON SSE3"));.
+        assert!(is_noise("JIT: ON SSE3"));
+        // Ошибки и предупреждения остаются.
+        // Выполняем операцию: assert!(!is_noise("windivert initialization failed"));.
+        assert!(!is_noise("windivert initialization failed"));
+        // Выполняем операцию: assert!(!is_noise("ERROR: access is denied"));.
+        assert!(!is_noise("ERROR: access is denied"));
         // Закрываем блок.
     }
     // Закрываем блок.

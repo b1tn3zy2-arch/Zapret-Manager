@@ -173,8 +173,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
             className={cn(
-              // Обрабатываем конструкцию: inline-flex shrink-0.
-              "inline-flex shrink-0",
+              // Центрируем иконку в слоте.
+              "inline-flex shrink-0 items-center justify-center",
               // Обрабатываем конструкцию: fieldSize.
               fieldSize.icon,
               // Обрабатываем конструкцию: error.
@@ -242,8 +242,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
             className={cn(
-              // Обрабатываем конструкцию: inline-flex shrink-0.
-              "inline-flex shrink-0",
+              // Центрируем иконку в слоте.
+              "inline-flex shrink-0 items-center justify-center",
               // Обрабатываем конструкцию: fieldSize.
               fieldSize.icon,
               // Обрабатываем конструкцию: error.

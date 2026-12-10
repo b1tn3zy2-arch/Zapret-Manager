@@ -1,7 +1,7 @@
 // Импортируем зависимости из модуля react.
 import type { ComponentType } from "react";
 // Импортируем зависимости из модуля framer-motion.
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 // Импортируем зависимости из модуля react.
 import { lazy, Suspense, useEffect, useState } from "react";
 // — разделитель логических блоков —
@@ -40,6 +40,8 @@ import { useSettingsSync } from "@/hooks/useSettingsSync";
 import { useInstalledGamesStartup } from "@/hooks/useInstalledGames";
 // Импортируем зависимости из модуля @/hooks/useLogRetention.
 import { useLogRetention } from "@/hooks/useLogRetention";
+// Импортируем зависимости из модуля @/hooks/useAutoProbe.
+import { useAutoProbe } from "@/hooks/useAutoProbe";
 // Импортируем зависимости из модуля @/hooks/useStrategies.
 import { useStrategies } from "@/hooks/useStrategies";
 // Импортируем зависимости из модуля @/hooks/useSuppressContextMenu.
@@ -54,6 +56,8 @@ import { useTrayNotifications } from "@/hooks/useTrayNotifications";
 import { useUpdater } from "@/hooks/useUpdater";
 // Импортируем зависимости из модуля @/hooks/useVpnSync.
 import { useVpnSync } from "@/hooks/useVpnSync";
+// Импортируем зависимости из модуля @/hooks/useSubscriptionInfo.
+import { preloadSubscriptionInfo } from "@/hooks/useSubscriptionInfo";
 // Импортируем зависимости из модуля @/hooks/useVpnStats.
 import { useVpnStats } from "@/hooks/useVpnStats";
 // Импортируем зависимости из модуля @/lib/constants.
@@ -102,85 +106,10 @@ const PAGE_COMPONENTS = {
 } as const satisfies Record<AppPage, ComponentType>;
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const PAGE_TRANSITION = { duration: 0.18, ease: [0.22, ….
-const PAGE_TRANSITION = {
-  // Обрабатываем конструкцию: duration.
-  duration: 0.18,
-  // Обрабатываем конструкцию: ease.
-  ease: [0.22, 1, 0.36, 1],
-  // Закрываем текущий блок.
-} as const;
-// — разделитель логических блоков —
-
-// Сохраняем пояснение разработчика:
-/**
- // Сохраняем пояснение разработчика: * Страницы, которые грузятся отдельно.
- * Страницы, которые грузятся отдельно.
- // Сохраняем пояснение разработчика: *
- *
- // Сохраняем пояснение разработчика: * Их код скачивается заранее, пока приложение ещё не торопит…
- * Их код скачивается заранее, пока приложение ещё не торопится:
- // Сохраняем пояснение разработчика: * иначе первый переход на «Игры» или «Настройки» ждёт сеть и
- * иначе первый переход на «Игры» или «Настройки» ждёт сеть и
- // Сохраняем пояснение разработчика: * выглядит как зависание.
- * выглядит как зависание.
- // Сохраняем пояснение разработчика: 
- */
-// Объявляем функцию prefetchPages.
-function prefetchPages(): void {
-  // Обрабатываем конструкцию: const prefetch = (): void => { void import(@/pages/Game….
-  const prefetch = (): void => {
-    // Обрабатываем конструкцию: void import(@/pages/Games).
-    void import("@/pages/Games");
-    // Обрабатываем конструкцию: void import(@/pages/Monitor).
-    void import("@/pages/Monitor");
-    // Обрабатываем конструкцию: void import(@/pages/Logs).
-    void import("@/pages/Logs");
-    // Обрабатываем конструкцию: void import(@/pages/Settings).
-    void import("@/pages/Settings");
-    // Обрабатываем конструкцию: void import(@/pages/About).
-    void import("@/pages/About");
-    // Закрываем текущий блок.
-  };
-  // — разделитель логических блоков —
-
-  // Обрабатываем конструкцию: const idle = ( window as Window & { requestIdleCallback….
-  const idle =
-    // Закрываем выражение или список аргументов.
-    // Обрабатываем конструкцию: window.
-    // Продолжаем предыдущую конструкцию.
-    // Продолжаем предыдущую конструкцию.
-    (
-      window as Window & {
-        // Обрабатываем конструкцию: requestIdleCallback.
-        requestIdleCallback?: (
-          // Обрабатываем конструкцию: callback.
-          callback: () => void,
-          // Обрабатываем конструкцию: options.
-          options?: { timeout: number }
-          // Закрываем выражение или список аргументов.
-        ) => void;
-        // Закрываем текущий блок.
-      }
-    ).requestIdleCallback;
-  // — разделитель логических блоков —
-
-  // Проверяем бизнес-условие: typeof idle === function.
-  if (typeof idle === "function") {
-    // Обрабатываем конструкцию: idle.
-    idle(prefetch, { timeout: 2000 });
-    // — разделитель логических блоков —
-
-    // Завершаем функцию без возвращаемого значения.
-    return;
-    // Закрываем текущий блок.
-  }
-  // — разделитель логических блоков —
-
-  // Обрабатываем конструкцию: window.
-  window.setTimeout(prefetch, 1200);
-  // Закрываем текущий блок.
-}
+// Полный список страниц. После первого кадра приложение монтирует их
+// все: код и данные прогреваются заранее, поэтому первый переход на
+// любую вкладку не показывает скелетон и не «замирает».
+const ALL_PAGES = Object.values(ROUTES) as AppPage[];
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -191,6 +120,9 @@ export default function App() {
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   // Обрабатываем конструкцию: const [booted, setBooted] = useState(false).
   const [booted, setBooted] = useState(false);
+  // Пока идёт первый кадр, видна только активная страница. Через 400 мс
+  // монтируются все — их код и данные успевают прогреться до перехода.
+  const [pagesPreloaded, setPagesPreloaded] = useState(false);
   // Обрабатываем конструкцию: const resources = useResourceInit().
   const resources = useResourceInit();
   // Обрабатываем конструкцию: useSettingsSync.
@@ -237,10 +169,10 @@ export default function App() {
   useGameRuntimeSync();
   // Обрабатываем конструкцию: useLogRetention.
   useLogRetention();
+  // Обрабатываем конструкцию: useAutoProbe.
+  useAutoProbe();
   // Обрабатываем конструкцию: useSuppressContextMenu.
   useSuppressContextMenu();
-  // Обрабатываем конструкцию: const CurrentPage = PAGE_COMPONENTS[activePage].
-  const CurrentPage = PAGE_COMPONENTS[activePage];
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const { isInitializing, progress, report, error: resour….
@@ -281,8 +213,31 @@ export default function App() {
 
   // Обрабатываем конструкцию: useEffect.
   useEffect(() => {
-    // Обрабатываем конструкцию: prefetchPages.
-    prefetchPages();
+    // Подписку и тарифы грузим при старте: переход в VPN-режим
+    // главной встречает уже полученные данные, без скелетона.
+    // Выполняем операцию: preloadSubscriptionInfo();.
+    preloadSubscriptionInfo();
+    // Закрываем текущий блок.
+  }, []);
+  // — разделитель логических блоков —
+
+  // Обрабатываем конструкцию: useEffect.
+  useEffect(() => {
+    // После первого кадра монтируем все страницы: их код и данные
+    // успевают загрузиться, пока пользователь ещё не переключил вкладку.
+    // Объявляем переменную timer .
+    const timer = window.setTimeout(() => {
+      // Выполняем операцию: setPagesPreloaded(true);.
+      setPagesPreloaded(true);
+      // Закрываем текущий блок.
+    }, 400);
+
+    // Возвращаем результат: () => { window.clearTimeout(timer); }.
+    return () => {
+      // Выполняем операцию: window.
+      window.clearTimeout(timer);
+      // Закрываем текущий блок.
+    };
     // Закрываем текущий блок.
   }, []);
   // — разделитель логических блоков —
@@ -310,33 +265,45 @@ export default function App() {
       {/* Выводим текстовое содержимое в JSX. */}
       <Layout>
         {/* Выводим текстовое содержимое в JSX. */}
-        <AnimatePresence mode="popLayout" initial={false}>
-          {/* Выводим текстовое содержимое в JSX. */}
-          <motion.div
-            // Обрабатываем конструкцию: key.
-            key={activePage}
-            // Обрабатываем конструкцию: initial.
-            initial={{ opacity: 0, y: 10, scale: 0.99 }}
-            // Обрабатываем конструкцию: animate.
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            // Обрабатываем конструкцию: exit.
-            exit={{ opacity: 0, y: -6, scale: 0.995 }}
-            // Обрабатываем конструкцию: transition.
-            transition={PAGE_TRANSITION}
-            // Обрабатываем конструкцию: className.
-            className="flex min-h-full flex-none flex-col gap-6"
-            // Продолжаем выражение.
-          >
-            {/* Выводим текстовое содержимое в JSX. */}
-            <Suspense fallback={<PageSkeleton />}>
+        {(pagesPreloaded ? ALL_PAGES : [activePage]).map((page) => {
+          // Компонент страницы из таблицы маршрутов.
+          const Page = PAGE_COMPONENTS[page];
+          // Неактивные страницы скрыты, но не размонтированы.
+          return (
+            // Обрабатываем конструкцию: <div.
+            <div
+              // Обрабатываем конструкцию: key.
+              key={page}
+              // Обрабатываем конструкцию: className.
+              className={
+                // Обрабатываем конструкцию: page === activePage.
+                page === activePage
+                  ? // Продолжаем предыдущую конструкцию.
+                    // Выполняем операцию: "flex min-h-full flex-none flex-col gap-6".
+                    "flex min-h-full flex-none flex-col gap-6"
+                  : // Продолжаем предыдущую конструкцию.
+                    // Выполняем операцию: "hidden".
+                    "hidden"
+                // Закрываем текущий блок.
+              }
+              // Обрабатываем конструкцию: aria-hidden.
+              aria-hidden={page !== activePage}
+              // Скрытая страница не должна ловить фокус и клики.
+              inert={page !== activePage}
+              // Продолжаем выражение.
+            >
               {/* Выводим текстовое содержимое в JSX. */}
-              <CurrentPage />
+              <Suspense fallback={<PageSkeleton />}>
+                {/* Выводим текстовое содержимое в JSX. */}
+                <Page />
+                {/* Выводим текстовое содержимое в JSX. */}
+              </Suspense>
               {/* Выводим текстовое содержимое в JSX. */}
-            </Suspense>
-            {/* Выводим текстовое содержимое в JSX. */}
-          </motion.div>
-          {/* Выводим текстовое содержимое в JSX. */}
-        </AnimatePresence>
+            </div>
+            // Закрываем выражение или список аргументов.
+          );
+          // Закрываем текущий блок.
+        })}
         {/* — разделитель логических блоков — */}
 
         {/* Выводим текстовое содержимое в JSX. */}

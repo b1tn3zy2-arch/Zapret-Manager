@@ -126,6 +126,13 @@ describe("isValidIpv6", () => {
     expect(isValidIpv6("2606:4700:::1")).toBe(false);
     // Обрабатываем конструкцию: expect.
     expect(isValidIpv6("1.1.1.1")).toBe(false);
+    // Встроенный IPv4 занимает две группы и проверяется как IPv4.
+    // Обрабатываем конструкцию: expect.
+    expect(isValidIpv6("::ffff:1.2.3.4")).toBe(true);
+    // Обрабатываем конструкцию: expect.
+    expect(isValidIpv6("1:2:3:4:5:6:1.2.3.4")).toBe(true);
+    // Обрабатываем конструкцию: expect.
+    expect(isValidIpv6("::ffff:999.1.1.1")).toBe(false);
     // Закрываем текущий блок.
   });
   // Закрываем текущий блок.

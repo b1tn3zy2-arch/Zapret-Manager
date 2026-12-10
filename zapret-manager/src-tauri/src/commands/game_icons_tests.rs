@@ -16,6 +16,7 @@ fn test_encode_png_writes_signature_and_chunks() {
         &png[0..8],
         // Выполняем операцию: &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a].
         &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a] // Закрываем выражение или коллекцию.
+                                                          // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(png.windows(4).any(|window| window == b"IHDR")).
     assert!(png.windows(4).any(|window| window == b"IHDR"));

@@ -193,6 +193,7 @@ pub fn prepare_run(
             ports.len(),
             // Выполняем операцию: ports.
             ports // Закрываем выражение или коллекцию.
+                  // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -238,6 +239,7 @@ pub fn prepare_run(
                 .collect::<Vec<&str>>()
                 // Выполняем операцию: .join(", ").
                 .join(", ") // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -297,6 +299,14 @@ pub fn resolve_winws_path(config: &StrategyConfig, working_dir: &Path) -> PathBu
         // Закрываем блок.
     }
 
+    // zapret2-стратегии используют winws2.exe; fallback к winws.exe.
+    let winws2 = working_dir.join("bin").join("winws2.exe");
+    // Проверяем условие: winws2.is_file() {.
+    if winws2.is_file() {
+        // Выполняем операцию: return winws2;.
+        return winws2;
+        // Закрываем блок.
+    }
     // Выполняем операцию: working_dir.join("bin").join("winws.exe").
     working_dir.join("bin").join("winws.exe")
     // Закрываем блок.

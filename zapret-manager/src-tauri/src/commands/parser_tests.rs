@@ -29,6 +29,7 @@ fn test_extract_name_acronyms() {
         extract_name("general (FAKE TLS AUTO ALT2).bat"),
         // Выполняем операцию: "Fake TLS Auto ALT 2".
         "Fake TLS Auto ALT 2" // Закрываем выражение или коллекцию.
+                              // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -88,6 +89,7 @@ fn test_extract_name_keeps_glued_numbers() {
             "Fake TLS Auto ALT 3",
             // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную unique.
@@ -100,6 +102,7 @@ fn test_extract_name_keeps_glued_numbers() {
         names.len(),
         // Выполняем операцию: "имена стратегий должны быть уникальными".
         "имена стратегий должны быть уникальными" // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -114,6 +117,7 @@ fn test_faketls_token_splits_into_words() {
         extract_name("general-18-faketls-auto-alt3.bat"),
         // Выполняем операцию: "Fake TLS Auto ALT 3".
         "Fake TLS Auto ALT 3" // Закрываем выражение или коллекцию.
+                              // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -137,6 +141,7 @@ fn test_detect_services_by_name() {
         detect_services("discord_youtube", ""),
         // Выполняем операцию: vec!["discord".to_string(), "youtube".to_string()].
         vec!["discord".to_string(), "youtube".to_string()] // Закрываем выражение или коллекцию.
+                                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -154,6 +159,7 @@ fn test_detect_services_priority_name() {
         detect_services("general-05-alt", content),
         // Выполняем операцию: vec!["general".to_string()].
         vec!["general".to_string()] // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -168,6 +174,7 @@ fn test_detect_services_fallback_content() {
         detect_services("custom-1", "--hostlist=\"%LISTS%list-outlast.txt\""),
         // Выполняем операцию: vec!["outlast-trials".to_string()].
         vec!["outlast-trials".to_string()] // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -182,6 +189,7 @@ fn test_detect_services_fallback_general() {
         detect_services("custom-2", "ничего подходящего"),
         // Выполняем операцию: vec!["general".to_string()].
         vec!["general".to_string()] // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -198,6 +206,7 @@ fn test_extract_techniques_real_bat() {
         "--ipset=\"%LISTS%ipset-all.txt\" --new ",
         // Выполняем операцию: "--filter-l7=discord,stun --dpi-desync=fake --new ".
         "--filter-l7=discord,stun --dpi-desync=fake --new " // Закрываем выражение или коллекцию.
+                                                            // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную techniques .
@@ -222,6 +231,7 @@ fn test_extract_techniques_unique_and_ordered() {
         "start \"zapret\" /min \"%BIN%winws.exe\" --dpi-desync=fake ",
         // Выполняем операцию: "--filter-l7=x --ipset=\"y\"".
         "--filter-l7=x --ipset=\"y\"" // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: assert_eq!(.
@@ -237,6 +247,7 @@ fn test_extract_techniques_unique_and_ordered() {
             // Выполняем операцию: "fake".to_string().
             "fake".to_string() // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -253,6 +264,7 @@ fn test_extract_techniques_ignores_service_bat_calls() {
         "call service.bat load_user_lists\n",
         // Выполняем операцию: "start \"zapret\" /min \"%BIN%winws.exe\" --dpi-desync=.
         "start \"zapret\" /min \"%BIN%winws.exe\" --dpi-desync=fake" // Закрываем выражение или коллекцию.
+                                                                     // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: assert_eq!(extract_techniques(content), vec!["fake".to_.
@@ -274,6 +286,7 @@ fn test_extract_techniques_follows_multiline_continuation() {
         "--dpi-desync=multisplit --new ^\n",
         // Выполняем операцию: "--dpi-desync-fake-tls=\"%BIN%tls_clienthello_ru.bin\"".
         "--dpi-desync-fake-tls=\"%BIN%tls_clienthello_ru.bin\"" // Закрываем выражение или коллекцию.
+                                                                // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную techniques .
@@ -283,6 +296,89 @@ fn test_extract_techniques_follows_multiline_continuation() {
     assert!(techniques.contains(&"multisplit".to_string()));
     // Выполняем операцию: assert!(techniques.contains(&"faketls".to_string()));.
     assert!(techniques.contains(&"faketls".to_string()));
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_parse_bat_drops_unexpanded_service_vars.
+fn test_parse_bat_drops_unexpanded_service_vars() {
+    // %YoutubeWSOptions% выставляет service.bat, в самом .bat его нет:
+    // winws2 упал бы на буквальном аргументе.
+    // Объявляем переменную dir .
+    let dir = std::env::temp_dir().join("zapret-parser-unexpanded");
+    // Объявляем переменную content .
+    let content = concat!(
+        // Выполняем операцию: "@echo off\n",.
+        "@echo off\n",
+        // Выполняем операцию: "set \"BIN=%~dp0bin\\\\\"\n",.
+        "set \"BIN=%~dp0bin\\\\\"\n",
+        // Выполняем операцию: "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp-out=443 %YoutubeWSOptions% ^\n",.
+        "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp-out=443 %YoutubeWSOptions% ^\n",
+        // Выполняем операцию: "--lua-init=@\"%BIN%blobs.lua\" --new --filter-tcp=443 --lua-desync=fake\n",
+        "--lua-init=@\"%BIN%blobs.lua\" --new --filter-tcp=443 --lua-desync=fake\n" // Закрываем выражение или коллекцию.
+                                                                                    // Закрываем выражение или список аргументов.
+    );
+
+    // Объявляем переменную config .
+    let config = crate::strategy::parser::parse_bat(content, "general.bat", &dir)
+        // Выполняем операцию: .expect("стратегия разбирается");.
+        .expect("стратегия разбирается");
+
+    // Выполняем операцию: assert_eq!(config.wf_tcp.as_deref(), Some("443"));.
+    assert_eq!(config.wf_tcp.as_deref(), Some("443"));
+    // Выполняем операцию: assert!(config.winws_path.ends_with("winws2.exe"));.
+    assert!(config.winws_path.ends_with("winws2.exe"));
+    // Объявляем переменную joined .
+    let joined = config
+        // Выполняем операцию: .groups.
+        .groups
+        // Выполняем операцию: .iter().
+        .iter()
+        // Выполняем операцию: .flat_map(|group| group.args.iter()).
+        .flat_map(|group| group.args.iter())
+        // Выполняем операцию: .cloned().
+        .cloned()
+        // Выполняем операцию: .collect::<Vec<String>>().
+        .collect::<Vec<String>>()
+        // Выполняем операцию: .join(" ");.
+        .join(" ");
+
+    // Выполняем операцию: assert!(!joined.contains("%YoutubeWSOptions%"));.
+    assert!(!joined.contains("%YoutubeWSOptions%"));
+    // Выполняем операцию: assert!(joined.contains("--lua-init=@"));
+    assert!(joined.contains("--lua-init=@"));
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_extract_techniques_reads_winws2_after_blank_line.
+fn test_extract_techniques_reads_winws2_after_blank_line() {
+    // Пакет 2.0.0 запускает winws2.exe и разделяет группы аргументов
+    // пустыми строками после `^`; парсер обязан пройти дальше первой строки.
+    // Объявляем переменную content .
+    let content = concat!(
+        // Выполняем операцию: "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp=443 ^\n",.
+        "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp=443 ^\n",
+        // Выполняем операцию: "\n",.
+        "\n",
+        // Выполняем операцию: "--lua-init=@\"%LUA%zapret-lib.lua\" ^\n",.
+        "--lua-init=@\"%LUA%zapret-lib.lua\" ^\n",
+        // Выполняем операцию: "--filter-tcp=443 --ipset=\"%LISTS%ipset-all.txt\" ",.
+        "--filter-tcp=443 --ipset=\"%LISTS%ipset-all.txt\" ",
+        // Выполняем операцию: "--lua-desync=multisplit",
+        "--lua-desync=multisplit" // Закрываем выражение или коллекцию.
+                                  // Закрываем выражение или список аргументов.
+    );
+
+    // Объявляем переменную techniques .
+    let techniques = extract_techniques(content);
+
+    // Выполняем операцию: assert!(techniques.contains(&"ipset".to_string()));.
+    assert!(techniques.contains(&"ipset".to_string()));
+    // Выполняем операцию: assert!(techniques.contains(&"multisplit".to_string()));.
+    assert!(techniques.contains(&"multisplit".to_string()));
     // Закрываем блок.
 }
 
@@ -326,6 +422,7 @@ fn test_extract_description() {
         extract_description(content),
         // Выполняем операцию: "Разблокировка Discord и YouTube".
         "Разблокировка Discord и YouTube" // Закрываем выражение или коллекцию.
+                                          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -352,6 +449,7 @@ fn test_extract_version() {
         extract_version("zapret v1.10.3 release"),
         // Выполняем операцию: Some("1.10.3".to_string()).
         Some("1.10.3".to_string()) // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(extract_version("версия 1.2"), Some("1.2".to.
     assert_eq!(extract_version("версия 1.2"), Some("1.2".to_string()));

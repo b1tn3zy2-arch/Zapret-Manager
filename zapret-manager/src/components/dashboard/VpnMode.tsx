@@ -68,14 +68,10 @@ export default function VpnMode() {
     error: infoError,
     // Обрабатываем конструкцию: isSaving.
     isSaving,
-    // Обрабатываем конструкцию: isRefreshing.
-    isRefreshing,
     // Обрабатываем конструкцию: add.
     add,
     // Обрабатываем конструкцию: remove.
     remove,
-    // Обрабатываем конструкцию: refresh.
-    refresh,
     // Обрабатываем конструкцию: reload.
     reload,
     // Закрываем текущий блок.
@@ -100,8 +96,14 @@ export default function VpnMode() {
   const hasSubscription = info?.isLinked === true;
   // Обрабатываем конструкцию: const subscriptionActive = hasSubscription && (info?.is….
   const subscriptionActive = hasSubscription && (info?.isActive ?? false);
+  // Пока первый ответ о подписке не пришёл, её наличие неизвестно: не
+  // показываем подсказку «добавьте подписку», иначе она мелькает у тех,
+  // у кого подписка уже есть.
+  const subscriptionUnknown = isInfoLoading && info === null;
   // Обрабатываем конструкцию: const needSubscription = vpnEnabled && !subscriptionAct….
-  const needSubscription = vpnEnabled && !subscriptionActive;
+  const needSubscription =
+    // Выполняем операцию: vpnEnabled && !subscriptionActive && !subscriptionUnknown.
+    vpnEnabled && !subscriptionActive && !subscriptionUnknown;
   // Сохраняем пояснение разработчика: // Тумблер VPN в настройках выключен — кнопка лишь подсказыв…
   // Тумблер VPN в настройках выключен — кнопка лишь подсказывает, где
   // Сохраняем пояснение разработчика: // включить, а не обещает подключение.
@@ -190,8 +192,6 @@ export default function VpnMode() {
         isLoading={isInfoLoading}
         // Обрабатываем конструкцию: isSaving.
         isSaving={isSaving}
-        // Обрабатываем конструкцию: isRefreshing.
-        isRefreshing={isRefreshing}
         // Обрабатываем конструкцию: error.
         error={infoError}
         // Обрабатываем конструкцию: onAdd.
@@ -202,14 +202,19 @@ export default function VpnMode() {
         }}
         // Обрабатываем конструкцию: onRemove.
         onRemove={() => {
+          // Backend перед удалением гасит туннель. Обновляем состояние
+          // ядра, иначе панель ещё показывает подключение к удалённой
+          // подписке до следующего открытия страницы.
           // Обрабатываем конструкцию: void remove().
-          void remove();
-          // Закрываем текущий блок.
-        }}
-        // Обрабатываем конструкцию: onRefresh.
-        onRefresh={() => {
-          // Обрабатываем конструкцию: void refresh().
-          void refresh();
+          void remove()
+            .then(() => {
+              // Обрабатываем конструкцию: useVpnCoreStore.
+              useVpnCoreStore.getState().setActiveServer(null);
+              // Обрабатываем конструкцию: void refreshStatus().catch(() => undefined).
+              void refreshStatus().catch(() => undefined);
+              // Закрываем текущий блок.
+            })
+            .catch(() => undefined);
           // Закрываем текущий блок.
         }}
         // Обрабатываем конструкцию: onPay.

@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/i18n/types.
 import type { TranslationKey } from "@/i18n/types";
 // Импортируем зависимости из модуля react.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 // Импортируем зависимости из модуля lucide-react.
 import { Download, Search, Trash2, X } from "lucide-react";
 // — разделитель логических блоков —
@@ -204,6 +204,23 @@ function LogFilters({
   const debouncedSearch = useDebounce(searchDraft, SEARCH_DEBOUNCE_MS);
   // Обрабатываем конструкцию: const committedSearch = filter.search ??.
   const committedSearch = filter.search ?? "";
+  // Внешний сброс фильтра обязан очищать и поле ввода: черновик
+  // синхронизируется только при внешнем изменении committedSearch,
+  // собственная печать при этом не затирается.
+  // Обрабатываем конструкцию: const prevCommitted = useRef(committedSearch).
+  const prevCommitted = useRef(committedSearch);
+  // Обрабатываем конструкцию: useEffect.
+  useEffect(() => {
+    // Проверяем бизнес-условие: committedSearch !== prevCommitted.current.
+    if (committedSearch !== prevCommitted.current) {
+      // Обрабатываем конструкцию: prevCommitted.
+      prevCommitted.current = committedSearch;
+      // Обрабатываем конструкцию: setSearchDraft.
+      setSearchDraft(committedSearch);
+      // Закрываем блок.
+    }
+    // Закрываем текущий блок.
+  }, [committedSearch]);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: useEffect.
@@ -298,12 +315,6 @@ function LogFilters({
         <div className="ml-auto flex flex-wrap items-center gap-3">
           {/* Выводим текстовое содержимое в JSX. */}
           <span className="flex items-center gap-2">
-            {/* Выводим текстовое содержимое в JSX. */}
-            <span className="text-text-secondary text-xs">
-              {/* Выводим текстовое содержимое в JSX. */}
-              {t("logs.autoScroll")}
-              {/* Выводим текстовое содержимое в JSX. */}
-            </span>
             {/* Выводим текстовое содержимое в JSX. */}
             <Toggle
               // Обрабатываем конструкцию: size.

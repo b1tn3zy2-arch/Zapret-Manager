@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { formatBytes } from "@/lib/trafficUtils";
 // Импортируем зависимости из модуля @/lib/updateUtils.
 import { formatEta } from "@/lib/updateUtils";
+import { speedS } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/types.
 import type { DownloadProgress } from "@/types";
 // — разделитель логических блоков —
@@ -55,7 +56,7 @@ function UpdateProgressBar({ progress }: UpdateProgressBarProps) {
           // Обрабатываем конструкцию: animate.
           animate={{ width: `${percent}%` }}
           // Обрабатываем конструкцию: transition.
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          transition={{ duration: speedS(0.2), ease: "easeOut" }}
           // Продолжаем выражение.
         />
         {/* Выводим текстовое содержимое в JSX. */}

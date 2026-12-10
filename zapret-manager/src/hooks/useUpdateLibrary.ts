@@ -6,6 +6,8 @@ import { useCallback } from "react";
 
 // Импортируем зависимости из модуля @/hooks/useUpdateActions.
 import { rescanStrategies } from "@/hooks/useUpdateActions";
+// Импортируем зависимости из модуля @/hooks/useResourceInit.
+import { refreshResourcesVersion } from "@/hooks/useResourceInit";
 // Импортируем зависимости из модуля @/lib/utils.
 import { toErrorMessage } from "@/lib/utils";
 // Импортируем зависимости из модуля @/lib/updateCommands.
@@ -58,16 +60,10 @@ export function useUpdateLibrary(
     }
     // — разделитель логических блоков —
 
-    // Пробуем выполнить блок с обработкой ошибок.
-    try {
-      // Возвращаем результат: await commands.fetchBackups(folder).
-      return await commands.fetchBackups(folder);
-      // Закрываем текущий блок.
-    } catch {
-      // Возвращаем результат: [].
-      return [];
-      // Закрываем текущий блок.
-    }
+    // Ошибку загрузки пробрасываем наверх: вызывающий обязан отличить
+    // «бэкапов нет» от «загрузка упала», а не показывать пустой список.
+    // Возвращаем результат: await commands.fetchBackups(folder).
+    return await commands.fetchBackups(folder);
     // Закрываем текущий блок.
   }, []);
   // — разделитель логических блоков —
@@ -90,6 +86,9 @@ export function useUpdateLibrary(
         await commands.restoreBackup(backupPath, folder);
         // Ожидаем завершение асинхронной операции await rescanStrategies(folder).
         await rescanStrategies(folder);
+        // Версия в «О приложении» читается из восстановленных ресурсов.
+        // Ожидаем завершение асинхронной операции await refreshResourcesVersion().
+        await refreshResourcesVersion();
         // Обрабатываем конструкцию: state.
         state.setStatus("ready");
         // — разделитель логических блоков —

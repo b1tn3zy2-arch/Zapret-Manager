@@ -67,13 +67,32 @@ impl RateLimiter {
             // Выполняем операцию: .map_err(|_| AppError::custom("Лимитер занят"))?;.
             .map_err(|_| AppError::custom("Лимитер занят"))?;
 
-        // Объявляем переменную entry .
-        let entry = state.entry(key.to_string()).or_default();
-        // Выполняем операцию: entry.retain(|stamp| now.duration_since(*stamp) < self..
-        entry.retain(|stamp| now.duration_since(*stamp) < self.window);
+        // Исправление: не оставляем в карте пустые ключи и не вставляем
+        // ключ при отказе. Раньше `or_default()` вставлял пустой вектор,
+        // и ключи никогда не удалялись -> медленный рост памяти.
+        // Объявляем переменную key_owned .
+        let key_owned = key.to_string();
 
-        // Проверяем условие: entry.len() >= self.max_requests {.
-        if entry.len() >= self.max_requests {
+        // Объявляем переменную current_len .
+        let current_len = {
+            // Объявляем переменную entry .
+            let entry = state.entry(key_owned.clone()).or_default();
+            // Выполняем операцию: entry.retain(|stamp| now.duration_since(*stamp) < self..
+            entry.retain(|stamp| now.duration_since(*stamp) < self.window);
+            // Выполняем операцию: entry.len().
+            entry.len()
+            // Закрываем блок.
+        };
+
+        // Проверяем условие: current_len >= self.max_requests {.
+        if current_len >= self.max_requests {
+            // Исправление: если после очистки окна ключ пуст — удаляем его.
+            // Проверяем условие: state.get(&key_owned).is_some_and(|v| v.is_empty()) {.
+            if state.get(&key_owned).is_some_and(|value| value.is_empty()) {
+                // Выполняем операцию: state.remove(&key_owned);.
+                state.remove(&key_owned);
+                // Закрываем блок.
+            }
             // Возвращаем результат из функции.
             return Err(security_denied(
                 // Выполняем операцию: "rate-limit",.
@@ -85,11 +104,37 @@ impl RateLimiter {
             // Закрываем блок.
         }
 
-        // Выполняем операцию: entry.push(now);.
-        entry.push(now);
+        // Выполняем операцию: state.entry(key_owned.clone()).or_default().push(now);.
+        state.entry(key_owned.clone()).or_default().push(now);
 
         // Выполняем операцию: Ok(()).
         Ok(())
+        // Закрываем блок.
+    }
+
+    /// Снимает последний засчитанный запрос. Нужен для операций,
+    /// которые проверяют лимит заранее, но могут сорваться: неудачная
+    /// установка обновления не должна блокировать повторную попытку
+    /// на пять минут.
+    // Объявляем функцию release.
+    pub fn release(&self, key: &str) {
+        // Проверяем условие: let Ok(mut state) = self.state.lock() {.
+        if let Ok(mut state) = self.state.lock() {
+            // Проверяем условие: let Some(entries) = state.get_mut(key) {.
+            if let Some(entries) = state.get_mut(key) {
+                // Выполняем операцию: entries.pop();.
+                entries.pop();
+
+                // Проверяем условие: entries.is_empty() {.
+                if entries.is_empty() {
+                    // Выполняем операцию: state.remove(key);.
+                    state.remove(key);
+                    // Закрываем блок.
+                }
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }
         // Закрываем блок.
     }
     // Закрываем блок.
@@ -131,6 +176,15 @@ pub fn check_run_strategy(strategy_id: &str) -> AppResult<()> {
 pub fn check_install_update() -> AppResult<()> {
     // Выполняем операцию: INSTALL_UPDATE.check("install_update").
     INSTALL_UPDATE.check("install_update")
+    // Закрываем блок.
+}
+
+/// Откатывает зачёт попытки `check_install_update`, если установка
+/// не удалась: сбой не должен «съедать» единственный слот.
+// Объявляем функцию release_install_update.
+pub fn release_install_update() {
+    // Выполняем операцию: INSTALL_UPDATE.release("install_update").
+    INSTALL_UPDATE.release("install_update");
     // Закрываем блок.
 }
 
@@ -219,6 +273,24 @@ mod tests {
         assert!(limiter.check("k").is_err());
         // Выполняем операцию: std::thread::sleep(Duration::from_millis(70));.
         std::thread::sleep(Duration::from_millis(70));
+        // Выполняем операцию: assert!(limiter.check("k").is_ok());.
+        assert!(limiter.check("k").is_ok());
+        // Закрываем блок.
+    }
+
+    // Применяем атрибут к следующему объявлению.
+    #[test]
+    // Объявляем функцию release_frees_slot.
+    fn release_frees_slot() {
+        // Объявляем переменную limiter .
+        let limiter = RateLimiter::new(Duration::from_secs(60), 1);
+
+        // Выполняем операцию: assert!(limiter.check("k").is_ok());.
+        assert!(limiter.check("k").is_ok());
+        // Выполняем операцию: assert!(limiter.check("k").is_err());.
+        assert!(limiter.check("k").is_err());
+        // Выполняем операцию: limiter.release("k");.
+        limiter.release("k");
         // Выполняем операцию: assert!(limiter.check("k").is_ok());.
         assert!(limiter.check("k").is_ok());
         // Закрываем блок.

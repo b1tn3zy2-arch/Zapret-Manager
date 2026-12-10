@@ -58,6 +58,64 @@ export function getPingColor(latencyMs: number | null): string {
 }
 // — разделитель логических блоков —
 
+// Сводка по замерам одного сервиса: среднее, минимум и максимум.
+export interface PingStats {
+  // Обрабатываем конструкцию: average.
+  average: number | null;
+  // Обрабатываем конструкцию: min.
+  min: number | null;
+  // Обрабатываем конструкцию: max.
+  max: number | null;
+  // Обрабатываем конструкцию: samples.
+  samples: number;
+  // Закрываем текущий блок.
+}
+// — разделитель логических блоков —
+
+// Считаем статистику только по успешным замерам.
+export function pingStats(points: PingPoint[]): PingStats {
+  // Объявляем переменную sum .
+  let sum = 0;
+  // Объявляем переменную min .
+  let min = Number.POSITIVE_INFINITY;
+  // Объявляем переменную max .
+  let max = Number.NEGATIVE_INFINITY;
+  // Объявляем переменную samples .
+  let samples = 0;
+
+  // Перебираем элементы коллекции points.
+  for (const point of points) {
+    // Пропускаем неудачные и пустые замеры.
+    if (!point.success || point.latencyMs === null) {
+      // Переходим к следующей итерации цикла.
+      continue;
+      // Закрываем блок.
+    }
+
+    // Обрабатываем конструкцию: sum.
+    sum += point.latencyMs;
+    // Обрабатываем конструкцию: min.
+    min = Math.min(min, point.latencyMs);
+    // Обрабатываем конструкцию: max.
+    max = Math.max(max, point.latencyMs);
+    // Обрабатываем конструкцию: samples.
+    samples += 1;
+    // Закрываем текущий блок.
+  }
+
+  // Нечего усреднять.
+  if (samples === 0) {
+    // Возвращаем результат: { average: null, min: null, max: null, samples: 0 }.
+    return { average: null, min: null, max: null, samples: 0 };
+    // Закрываем блок.
+  }
+
+  // Возвращаем результат: { average: Math.round(sum / samples), min, max, samples }.
+  return { average: Math.round(sum / samples), min, max, samples };
+  // Закрываем текущий блок.
+}
+// — разделитель логических блоков —
+
 // Обрабатываем конструкцию: export.
 export function formatPing(latencyMs: number | null): string {
   // Обрабатываем конструкцию: const suffix = currentLanguage() === ru ? мс : ms.

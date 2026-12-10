@@ -248,6 +248,14 @@ async function adoptStrategiesFolder(report: InitReport): Promise<void> {
 
 // Обрабатываем конструкцию: async.
 async function runVersion(): Promise<void> {
+  // Ожидаем завершение асинхронной операции await refreshResourcesVersion().
+  await refreshResourcesVersion();
+  // Закрываем текущий блок.
+}
+
+/// Перечитывает версию ресурсов (стратегий) после обновления.
+// Объявляем функцию refreshResourcesVersion.
+export async function refreshResourcesVersion(): Promise<void> {
   // Пробуем выполнить блок с обработкой ошибок.
   try {
     // Обрабатываем конструкцию: setState.

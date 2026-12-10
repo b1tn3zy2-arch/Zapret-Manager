@@ -26,14 +26,21 @@ use crate::commands::vpn_store::find_config;
 use crate::commands::vpn_wireguard::{
     // Выполняем операцию: detect_wg_tool, detect_wireguard, install_tunnel_argume.
     detect_wg_tool,
+    // Выполняем операцию: detect_wireguard.
     detect_wireguard,
+    // Выполняем операцию: install_tunnel_arguments.
     install_tunnel_arguments,
+    // Выполняем операцию: installed_tunnels.
     installed_tunnels,
+    // Выполняем операцию: now_secs.
     now_secs,
     // Выполняем операцию: query_handshake, uninstall_tunnel_arguments, HandshakeI.
     query_handshake,
+    // Выполняем операцию: uninstall_tunnel_arguments.
     uninstall_tunnel_arguments,
+    // Выполняем операцию: HandshakeInfo.
     HandshakeInfo,
+    // Выполняем операцию: HANDSHAKE_POLL_INTERVAL_MS.
     HANDSHAKE_POLL_INTERVAL_MS,
     // Выполняем операцию: SWITCH_WAIT_MS,.
     SWITCH_WAIT_MS,
@@ -94,6 +101,7 @@ async fn install_tunnel(config: &Path) -> AppResult<()> {
             "WireGuard вернул ошибку: {}",
             // Выполняем операцию: String::from_utf8_lossy(&output.stderr).trim().
             String::from_utf8_lossy(&output.stderr).trim() // Закрываем выражение или коллекцию.
+                                                           // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -287,6 +295,7 @@ pub async fn connect_vpn(
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Handshake не прошёл за {timeout} секунд".
             "Handshake не прошёл за {timeout} секунд" // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

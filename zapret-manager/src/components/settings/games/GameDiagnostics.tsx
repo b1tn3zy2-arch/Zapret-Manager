@@ -1,11 +1,25 @@
 // Импортируем зависимости из модуля lucide-react.
-import { Check, CircleHelp, RotateCw, TriangleAlert, X } from "lucide-react";
+import {
+  // Подключаем именованный импорт Check.
+  Check,
+  // Подключаем именованный импорт ChevronDown.
+  ChevronDown,
+  // Подключаем именованный импорт CircleHelp.
+  CircleHelp,
+  // Подключаем именованный импорт RotateCw.
+  RotateCw,
+  // Подключаем именованный импорт TriangleAlert.
+  TriangleAlert,
+  // Подключаем именованный импорт X.
+  X,
+  // Закрываем текущий блок.
+} from "lucide-react";
 // Импортируем зависимости из модуля react.
 import { useMemo, useState } from "react";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля @/components/ui.
-import { Badge, Button, Modal, Text } from "@/components/ui";
+import { Badge, Button, Collapsible, Modal, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/i18n/types.
@@ -360,16 +374,31 @@ export default function GameDiagnostics({
   const failed = steps.filter((step) => step.state === "fail");
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const recommendationKey: TranslationKey = failed.length….
-  const recommendationKey: TranslationKey =
+  // Рекомендация одним значением управляет и текстом, и главной кнопкой:
+  // при провале обхода/серверов главная кнопка перезапускает обход,
+  // а не предлагает VPN вопреки собственному совету.
+  // Обрабатываем конструкцию: const recommendation: "ok" | "restart" | "vpn" =.
+  const recommendation: "ok" | "restart" | "vpn" =
     // Обрабатываем конструкцию: failed.
     failed.length === 0
       ? // Обрабатываем конструкцию: ?.
         // Продолжаем предыдущую конструкцию.
-        "settings.games.installed.diagnose.recommendationOk"
-      : // Обрабатываем конструкцию: :.
+        "ok"
+      : failed.some((step) => step.key === "bypass" || step.key === "servers")
+        ? // Обрабатываем конструкцию: ?.
+          // Продолжаем предыдущую конструкцию.
+          "restart"
+        : // Обрабатываем конструкцию: :.
+          // Продолжаем предыдущую конструкцию.
+          "vpn";
+  // Обрабатываем конструкцию: const recommendationKey: TranslationKey =.
+  const recommendationKey: TranslationKey =
+    // Обрабатываем конструкцию: recommendation.
+    recommendation === "ok"
+      ? // Обрабатываем конструкцию: ?.
         // Продолжаем предыдущую конструкцию.
-        failed.some((step) => step.key === "bypass" || step.key === "servers")
+        "settings.games.installed.diagnose.recommendationOk"
+      : recommendation === "restart"
         ? // Обрабатываем конструкцию: ?.
           // Продолжаем предыдущую конструкцию.
           "settings.games.installed.diagnose.recommendationRestart"
@@ -592,7 +621,15 @@ export default function GameDiagnostics({
         {/* — разделитель логических блоков — */}
 
         {/* Выводим текстовое содержимое в JSX. */}
-        {failed.length > 0 ? (
+        {recommendation === "restart" ? (
+          // Главная кнопка повторяет рекомендацию: перезапуск обхода.
+          // Обрабатываем конструкцию: <Button variant=primary fullWidth onClick={onRestartBypass}….
+          <Button variant="primary" fullWidth onClick={onRestartBypass}>
+            {/* Выводим текстовое содержимое в JSX. */}
+            {t("settings.games.installed.diagnose.actionRestart")}
+            {/* Выводим текстовое содержимое в JSX. */}
+          </Button>
+        ) : recommendation === "vpn" ? (
           // Обрабатываем конструкцию: <Button variant=primary fullWidth onClick={onEnableVpn}….
           <Button variant="primary" fullWidth onClick={onEnableVpn}>
             {/* Выводим текстовое содержимое в JSX. */}
@@ -605,117 +642,132 @@ export default function GameDiagnostics({
         {/* — разделитель логических блоков — */}
 
         {/* Выводим текстовое содержимое в JSX. */}
-        <details
-          // Обрабатываем конструкцию: className.
-          className="border-glass-border rounded-lg border p-3"
-          // Обрабатываем конструкцию: open.
-          open={detailsOpen}
-          // Обрабатываем конструкцию: onToggle.
-          onToggle={(event) => {
-            // Обрабатываем конструкцию: setDetailsOpen.
-            setDetailsOpen(event.currentTarget.open);
-            // Закрываем текущий блок.
-          }}
-          // Продолжаем выражение.
-        >
-          {/* Выводим текстовое содержимое в JSX. */}
-          <summary className="text-text-secondary cursor-pointer text-xs select-none">
+        <div className="border-glass-border rounded-lg border p-3">
+          {/* Заголовок раскрывает технические подробности плавно. */}
+          <button
+            // Обрабатываем конструкцию: type="button".
+            type="button"
+            // Выполняем операцию: aria-expanded={detailsOpen}.
+            aria-expanded={detailsOpen}
+            // Обрабатываем конструкцию: onClick={() => setDetailsOpen((value) => !value)}.
+            onClick={() => setDetailsOpen((value) => !value)}
+            // Обрабатываем конструкцию: className="text-text-secondary flex w-full items-center justif.
+            className="text-text-secondary flex w-full items-center justify-between gap-2 text-left text-xs select-none"
+            // Продолжаем выражение.
+          >
             {/* Выводим текстовое содержимое в JSX. */}
             {t("settings.games.installed.diagnose.details")}
-            {/* Выводим текстовое содержимое в JSX. */}
-          </summary>
+            {/* Обрабатываем конструкцию: <ChevronDown. */}
+            <ChevronDown
+              // Выполняем операцию: aria-hidden="true".
+              aria-hidden="true"
+              // Обрабатываем конструкцию: className={cn(.
+              className={cn(
+                // Выполняем операцию: "size-3.5 shrink-0 transition-transform duration-200".
+                "size-3.5 shrink-0 transition-transform duration-200",
+                // Выполняем операцию: detailsOpen && "rotate-180".
+                detailsOpen && "rotate-180"
+                // Закрываем выражение или список аргументов.
+              )}
+              // Продолжаем выражение.
+            />
+            {/* Обрабатываем конструкцию: </button>. */}
+          </button>
           {/* — разделитель логических блоков — */}
 
-          {/* Выводим текстовое содержимое в JSX. */}
-          <div className="mt-2 flex flex-col gap-1 text-xs">
+          <Collapsible open={detailsOpen}>
             {/* Выводим текстовое содержимое в JSX. */}
-            {diagnosis.applied.length > 0 ? (
-              // Обрабатываем конструкцию: <>.
-              <>
-                {/* Выводим текстовое содержимое в JSX. */}
-                <span className="text-text-tertiary">
+            <div className="mt-2 flex flex-col gap-1 text-xs">
+              {/* Выводим текстовое содержимое в JSX. */}
+              {diagnosis.applied.length > 0 ? (
+                // Обрабатываем конструкцию: <>.
+                <>
                   {/* Выводим текстовое содержимое в JSX. */}
-                  {t("settings.games.installed.diagnose.applied")}
-                  {/* Выводим текстовое содержимое в JSX. */}
-                </span>
-                {/* Выводим текстовое содержимое в JSX. */}
-                {diagnosis.applied.map((note) => (
-                  // Обрабатываем конструкцию: <span key={note} className=text-text-secondary>.
-                  <span key={note} className="text-text-secondary">
-                    {/* Выводим текстовое содержимое в JSX. */}• {note}
+                  <span className="text-text-tertiary">
+                    {/* Выводим текстовое содержимое в JSX. */}
+                    {t("settings.games.installed.diagnose.applied")}
                     {/* Выводим текстовое содержимое в JSX. */}
                   </span>
-                  // Закрываем выражение или список аргументов.
-                ))}
-                {/* Выводим текстовое содержимое в JSX. */}
-              </>
-            ) : // Закрываем выражение или список аргументов.
-            // Продолжаем предыдущую конструкцию.
-            null}
-            {/* — разделитель логических блоков — */}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {diagnosis.applied.map((note) => (
+                    // Обрабатываем конструкцию: <span key={note} className=text-text-secondary>.
+                    <span key={note} className="text-text-secondary">
+                      {/* Выводим текстовое содержимое в JSX. */}• {note}
+                      {/* Выводим текстовое содержимое в JSX. */}
+                    </span>
+                    // Закрываем выражение или список аргументов.
+                  ))}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                </>
+              ) : // Закрываем выражение или список аргументов.
+              // Продолжаем предыдущую конструкцию.
+              null}
+              {/* — разделитель логических блоков — */}
 
-            {/* Выводим текстовое содержимое в JSX. */}
-            {diagnosis.endpoints.map((endpoint) => (
-              // Обрабатываем конструкцию: <span key={endpoint.host} className=text-text-tertiary>.
-              <span key={endpoint.host} className="text-text-tertiary">
-                {/* Выводим текстовое содержимое в JSX. */}
-                {endpoint.host} · {endpoint.ok ? "ok" : "fail"}
-                {/* Выводим текстовое содержимое в JSX. */}
-                {endpoint.latencyMs === null
-                  ? // Обрабатываем конструкцию: ?.
-                    // Продолжаем предыдущую конструкцию.
-                    ""
-                  : // Обрабатываем конструкцию: :.
-                    // Продолжаем предыдущую конструкцию.
-                    ` · ${endpoint.latencyMs} ms`}
-                {/* Выводим текстовое содержимое в JSX. */}
-              </span>
-              // Закрываем выражение или список аргументов.
-            ))}
-            {/* — разделитель логических блоков — */}
+              {/* Выводим текстовое содержимое в JSX. */}
+              {diagnosis.endpoints.map((endpoint) => (
+                // Обрабатываем конструкцию: <span key={endpoint.host} className=text-text-tertiary>.
+                <span key={endpoint.host} className="text-text-tertiary">
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {endpoint.host} · {endpoint.ok ? "ok" : "fail"}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {endpoint.latencyMs === null
+                    ? // Обрабатываем конструкцию: ?.
+                      // Продолжаем предыдущую конструкцию.
+                      ""
+                    : // Обрабатываем конструкцию: :.
+                      // Продолжаем предыдущую конструкцию.
+                      ` · ${endpoint.latencyMs} ms`}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                </span>
+                // Закрываем выражение или список аргументов.
+              ))}
+              {/* — разделитель логических блоков — */}
 
-            {/* Выводим текстовое содержимое в JSX. */}
-            {diagnosis.connectivity?.tcp.map((probe) => (
-              // Обрабатываем конструкцию: <span key={${probe.target}:${probe.port}} className=tex….
-              <span
-                // Обрабатываем конструкцию: key.
-                key={`${probe.target}:${probe.port}`}
-                // Обрабатываем конструкцию: className.
-                className="text-text-tertiary"
-                // Продолжаем выражение.
-              >
-                {/* Выводим текстовое содержимое в JSX. */}
-                {probe.target} · {probe.port} · {probe.status}
-                {/* Выводим текстовое содержимое в JSX. */}
-                {probe.latencyMs === null ? "" : ` · ${probe.latencyMs} ms`}
-                {/* Выводим текстовое содержимое в JSX. */}
-              </span>
-              // Закрываем выражение или список аргументов.
-            ))}
-            {/* — разделитель логических блоков — */}
+              {/* Выводим текстовое содержимое в JSX. */}
+              {diagnosis.connectivity?.tcp.map((probe) => (
+                // Обрабатываем конструкцию: <span key={${probe.target}:${probe.port}} className=tex….
+                <span
+                  // Обрабатываем конструкцию: key.
+                  key={`${probe.target}:${probe.port}`}
+                  // Обрабатываем конструкцию: className.
+                  className="text-text-tertiary"
+                  // Продолжаем выражение.
+                >
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {probe.target} · {probe.port} · {probe.status}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {probe.latencyMs === null ? "" : ` · ${probe.latencyMs} ms`}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                </span>
+                // Закрываем выражение или список аргументов.
+              ))}
+              {/* — разделитель логических блоков — */}
 
-            {/* Выводим текстовое содержимое в JSX. */}
-            {diagnosis.servers.slice(0, 3).map((server) => (
-              // Обрабатываем конструкцию: <span key={${server.ip}:${server.port}} className=text-….
-              <span
-                // Обрабатываем конструкцию: key.
-                key={`${server.ip}:${server.port}`}
-                // Обрабатываем конструкцию: className.
-                className="text-text-tertiary"
-                // Продолжаем выражение.
-              >
-                {/* Выводим текстовое содержимое в JSX. */}
-                {server.ip}:{server.port}
-                {/* Выводим текстовое содержимое в JSX. */}
-                {server.region === null ? "" : ` · ${server.region}`}
-                {/* Выводим текстовое содержимое в JSX. */}
-              </span>
-              // Закрываем выражение или список аргументов.
-            ))}
-            {/* Выводим текстовое содержимое в JSX. */}
-          </div>
-          {/* Выводим текстовое содержимое в JSX. */}
-        </details>
+              {/* Выводим текстовое содержимое в JSX. */}
+              {diagnosis.servers.slice(0, 3).map((server) => (
+                // Обрабатываем конструкцию: <span key={${server.ip}:${server.port}} className=text-….
+                <span
+                  // Обрабатываем конструкцию: key.
+                  key={`${server.ip}:${server.port}`}
+                  // Обрабатываем конструкцию: className.
+                  className="text-text-tertiary"
+                  // Продолжаем выражение.
+                >
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {server.ip}:{server.port}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                  {server.region === null ? "" : ` · ${server.region}`}
+                  {/* Выводим текстовое содержимое в JSX. */}
+                </span>
+                // Закрываем выражение или список аргументов.
+              ))}
+              {/* Выводим текстовое содержимое в JSX. */}
+            </div>
+            {/* Обрабатываем конструкцию: </Collapsible>. */}
+          </Collapsible>
+          {/* Обрабатываем конструкцию: </div>. */}
+        </div>
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
       {/* Выводим текстовое содержимое в JSX. */}

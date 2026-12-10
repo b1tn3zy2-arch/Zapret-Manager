@@ -166,12 +166,10 @@ export default function InstalledGamesGrid({
             busy={launchingId === game.id}
             // Обрабатываем конструкцию: motionDisabled.
             motionDisabled={motionDisabled}
+            // Общие обработчики без замыканий на игру: memo карточки
+            // сравнивает ссылки пропсов и пропускает неизменённые карточки.
             // Обрабатываем конструкцию: onLaunch.
-            onLaunch={() => {
-              // Обрабатываем конструкцию: onLaunch.
-              onLaunch(game);
-              // Закрываем текущий блок.
-            }}
+            onLaunch={onLaunch}
             // Обрабатываем конструкцию: running.
             running={
               // Обрабатываем конструкцию: (runningGameIds[game.id]?.length ?? 0).
@@ -181,47 +179,19 @@ export default function InstalledGamesGrid({
               // Закрываем текущий блок.
             }
             // Обрабатываем конструкцию: onClose.
-            onClose={
-              // Обрабатываем конструкцию: (runningGameIds[game.id]?.length ?? 0).
-              (runningGameIds[game.id]?.length ?? 0) === 0 &&
-              // Обрабатываем конструкцию: runningByPath.
-              runningByPath[game.id] !== true
-                ? // Обрабатываем конструкцию: ?.
-                  // Продолжаем предыдущую конструкцию.
-                  undefined
-                : // Обрабатываем конструкцию: :.
-                  // Продолжаем предыдущую конструкцию.
-                  () => {
-                    // Обрабатываем конструкцию: onCloseGame.
-                    onCloseGame(game);
-                    // Закрываем текущий блок.
-                  }
-              // Закрываем текущий блок.
-            }
+            onClose={onCloseGame}
             // Обрабатываем конструкцию: removeLabel.
             removeLabel={t("settings.games.installed.removeGame")}
             // Обрабатываем конструкцию: onRemove.
-            onRemove={() => {
-              // Обрабатываем конструкцию: onRemove.
-              onRemove(game);
-              // Закрываем текущий блок.
-            }}
+            onRemove={onRemove}
             // Обрабатываем конструкцию: diagnoseLabel.
             diagnoseLabel={t("settings.games.installed.diagnose.action")}
             // Обрабатываем конструкцию: onDiagnose.
-            onDiagnose={() => {
-              // Обрабатываем конструкцию: onDiagnose.
-              onDiagnose(game);
-              // Закрываем текущий блок.
-            }}
+            onDiagnose={onDiagnose}
             // Обрабатываем конструкцию: changeLaunchLabel.
             changeLaunchLabel={t("settings.games.installed.changeLaunchMode")}
             // Обрабатываем конструкцию: onChangeLaunchMode.
-            onChangeLaunchMode={() => {
-              // Обрабатываем конструкцию: onChangeLaunchMode.
-              onChangeLaunchMode(game);
-              // Закрываем текущий блок.
-            }}
+            onChangeLaunchMode={onChangeLaunchMode}
             // Продолжаем выражение.
           />
           {/* Выводим текстовое содержимое в JSX. */}

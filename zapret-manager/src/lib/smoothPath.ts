@@ -72,14 +72,24 @@ export function buildSmoothPath(
     }
     // — разделитель логических блоков —
 
+    // Контрольные точки не должны выходить за пределы соседних значений:
+    // сглаженный график не рисует пиков и провалов, которых не было
+    // в реальных замерах.
+    const low = Math.min(p1.y, p2.y);
+    // Объявляем переменную high .
+    const high = Math.max(p1.y, p2.y);
+    // Объявляем переменную left .
+    const left = Math.min(p1.x, p2.x);
+    // Объявляем переменную right .
+    const right = Math.max(p1.x, p2.x);
     // Обрабатываем конструкцию: const cp1x = p1.x + (p2.x - p0.x) * factor.
-    const cp1x = p1.x + (p2.x - p0.x) * factor;
+    const cp1x = Math.min(Math.max(p1.x + (p2.x - p0.x) * factor, left), right);
     // Обрабатываем конструкцию: const cp1y = p1.y + (p2.y - p0.y) * factor.
-    const cp1y = p1.y + (p2.y - p0.y) * factor;
+    const cp1y = Math.min(Math.max(p1.y + (p2.y - p0.y) * factor, low), high);
     // Обрабатываем конструкцию: const cp2x = p2.x - (p3.x - p1.x) * factor.
-    const cp2x = p2.x - (p3.x - p1.x) * factor;
+    const cp2x = Math.min(Math.max(p2.x - (p3.x - p1.x) * factor, left), right);
     // Обрабатываем конструкцию: const cp2y = p2.y - (p3.y - p1.y) * factor.
-    const cp2y = p2.y - (p3.y - p1.y) * factor;
+    const cp2y = Math.min(Math.max(p2.y - (p3.y - p1.y) * factor, low), high);
     // — разделитель логических блоков —
 
     // Обрабатываем конструкцию: path.

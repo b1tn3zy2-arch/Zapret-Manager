@@ -22,6 +22,8 @@ import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n/types";
 // Импортируем зависимости из модуля @/lib/constants.
 import { ROUTES } from "@/lib/constants";
+// Импортируем зависимости из модуля @/lib/defaults.
+import { DEFAULT_GENERAL } from "@/lib/defaults";
 // Импортируем зависимости из модуля @/lib/utils.
 import { toErrorMessage } from "@/lib/utils";
 // Импортируем зависимости из модуля @/lib/secureInvoke.
@@ -74,8 +76,10 @@ function GeneralSection() {
   const addLog = useLogsStore((state) => state.addLog);
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const [systemToasts, setSystemToasts] = useState(true).
-  const [systemToasts, setSystemToasts] = useState(true);
+  // До ответа бэкенда состояние неизвестно: null вместо ложного true,
+  // иначе подсказка о системных тостах вспыхивает до загрузки.
+  // Обрабатываем конструкцию: const [systemToasts, setSystemToasts] = useState<boolean | null>(null).
+  const [systemToasts, setSystemToasts] = useState<boolean | null>(null);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: useEffect.
@@ -254,22 +258,19 @@ function GeneralSection() {
       description={t("settings.general.description")}
       // Обрабатываем конструкцию: onReset.
       onReset={() => {
+        // Автозапуск выключаем и в ОС: одного сброса флага в сторе мало,
+        // эффект синхронизации вернул бы старое значение из системы.
+        // Проверяем бизнес-условие: autoStart.
+        if (autoStart) {
+          // Обрабатываем конструкцию: void changeAutoStart(false).
+          void changeAutoStart(false);
+          // Закрываем блок.
+        }
+
+        // Сброс секции — ровно дефолты из одного источника, включая
+        // enableLogs и под-тогглы уведомлений.
         // Обрабатываем конструкцию: updateGeneral.
-        updateGeneral({
-          // Обрабатываем конструкцию: language.
-          language: "ru",
-          // Обрабатываем конструкцию: autoStart.
-          autoStart: false,
-          // Обрабатываем конструкцию: minimizeToTray.
-          minimizeToTray: true,
-          // Обрабатываем конструкцию: startMinimized.
-          startMinimized: false,
-          // Обрабатываем конструкцию: showNotifications.
-          showNotifications: true,
-          // Обрабатываем конструкцию: notificationChannel.
-          notificationChannel: "app",
-          // Закрываем текущий блок.
-        });
+        updateGeneral({ ...DEFAULT_GENERAL });
         // Закрываем текущий блок.
       }}
       // Обрабатываем конструкцию: resetLabel.
@@ -457,7 +458,7 @@ function GeneralSection() {
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}
-      {systemToasts && general.showNotifications ? (
+      {systemToasts === true && general.showNotifications ? (
         // Обрабатываем конструкцию: <Text variant=caption size=sm className=text-accent-war….
         <Text variant="caption" size="sm" className="text-accent-warning">
           {/* Выводим текстовое содержимое в JSX. */}

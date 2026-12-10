@@ -71,6 +71,7 @@ fn parse_backup_timestamp(path: &Path, original: &Path) -> Option<u64> {
             .unwrap_or_default(),
         // Выполняем операцию: BACKUP_SUFFIX.
         BACKUP_SUFFIX // Закрываем выражение или коллекцию.
+                      // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную name .
@@ -193,6 +194,7 @@ pub fn create_backup(original: &Path, timestamp: u64) -> AppResult<BackupInfo> {
             "Файл для бэкапа не найден: {}",
             // Выполняем операцию: original.display().
             original.display() // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -208,6 +210,7 @@ pub fn create_backup(original: &Path, timestamp: u64) -> AppResult<BackupInfo> {
             "Не удалось создать бэкап {}: {error}",
             // Выполняем операцию: target.display().
             target.display() // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
         ))
         // Закрываем блок.
     })?;
@@ -265,6 +268,7 @@ pub fn restore_from_backup(original: &Path, timestamp: Option<u64>) -> AppResult
             "Бэкап для {} не найден",
             // Выполняем операцию: original.display().
             original.display() // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     };
@@ -277,6 +281,7 @@ pub fn restore_from_backup(original: &Path, timestamp: Option<u64>) -> AppResult
             "Бэкап пустой, восстановление отменено: {}",
             // Выполняем операцию: backup.backup_path.
             backup.backup_path // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -289,6 +294,7 @@ pub fn restore_from_backup(original: &Path, timestamp: Option<u64>) -> AppResult
             "Не удалось восстановить {}: {error}",
             // Выполняем операцию: original.display().
             original.display() // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         ))
         // Закрываем блок.
     })?;

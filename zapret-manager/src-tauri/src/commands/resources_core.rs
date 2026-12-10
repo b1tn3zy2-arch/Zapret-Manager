@@ -151,13 +151,34 @@ pub fn is_binary(name: &str) -> bool {
         name,
         // Выполняем операцию: "zapret/bin/winws.exe".
         "zapret/bin/winws.exe"
+            // zapret2 запускает winws2.exe; без записи здесь он не
+            // восстанавливался бы и не перезаписывался при обновлении.
+            // Выполняем операцию: | "zapret/bin/winws2.exe".
+            | "zapret/bin/winws2.exe"
             // Выполняем операцию: | "zapret/bin/WinDivert.dll".
             | "zapret/bin/WinDivert.dll"
             // Выполняем операцию: | "zapret/bin/WinDivert64.sys".
             | "zapret/bin/WinDivert64.sys"
             // Выполняем операцию: | "zapret/bin/cygwin1.dll".
             | "zapret/bin/cygwin1.dll" // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
     )
+    // Закрываем блок.
+}
+
+/// Служебные файлы движка zapret: их нельзя оставлять от прошлой версии.
+///
+/// `service.bat`, `lua` и `bin` должны строго соответствовать встроенному
+/// пакету: старый `service.bat` 1.10.3 запускает `winws.exe`, а новые
+/// стратегии ждут `winws2.exe`, поэтому смесь версий ломает обход.
+// Объявляем функцию is_engine.
+pub fn is_engine(key: &str) -> bool {
+    // Выполняем операцию: key == "zapret/service.bat".
+    key == "zapret/service.bat"
+        // Выполняем операцию: || key.starts_with("zapret/lua/").
+        || key.starts_with("zapret/lua/")
+        // Выполняем операцию: || key.starts_with("zapret/bin/").
+        || key.starts_with("zapret/bin/")
     // Закрываем блок.
 }
 
@@ -302,6 +323,7 @@ pub fn target_path(app_dir: &Path, key: &str) -> AppResult<PathBuf> {
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Недопустимый путь в манифесте: {key}".
             "Недопустимый путь в манифесте: {key}" // Закрываем выражение или коллекцию.
+                                                   // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

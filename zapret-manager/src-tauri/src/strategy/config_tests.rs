@@ -88,6 +88,7 @@ fn test_build_args_basic() {
             "--dpi-desync=fake,split2",
             // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -104,6 +105,7 @@ fn test_build_args_log_path() {
         log_path: Some(log),
         // Выполняем операцию: ..BuildOptions::default().
         ..BuildOptions::default() // Закрываем блок.
+                                  // Закрываем блок.
     };
 
     // Объявляем переменную args .
@@ -130,6 +132,7 @@ fn test_build_args_games_injection() {
         games_ipset: Some(ipset),
         // Выполняем операцию: ..BuildOptions::default().
         ..BuildOptions::default() // Закрываем блок.
+                                  // Закрываем блок.
     };
 
     // Объявляем переменную args .
@@ -174,6 +177,7 @@ fn test_build_args_games_not_added_without_flag() {
         games_hostlist: Some(hostlist),
         // Выполняем операцию: ..BuildOptions::default().
         ..BuildOptions::default() // Закрываем блок.
+                                  // Закрываем блок.
     };
 
     // Объявляем переменную args .
@@ -196,6 +200,7 @@ fn test_build_args_extra_args_appended() {
         extra_args: &extra,
         // Выполняем операцию: ..BuildOptions::default().
         ..BuildOptions::default() // Закрываем блок.
+                                  // Закрываем блок.
     };
 
     // Объявляем переменную args .
@@ -207,7 +212,28 @@ fn test_build_args_extra_args_appended() {
         args.last().map(String::as_str),
         // Выполняем операцию: Some("--dpi-desync-repeats=8").
         Some("--dpi-desync-repeats=8") // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
     );
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_build_args_uses_out_filters_for_winws2.
+fn test_build_args_uses_out_filters_for_winws2() {
+    // winws2 не понимает --wf-tcp/--wf-udp, только -out-варианты.
+    // Объявляем переменную target .
+    let mut target = config();
+    // Выполняем операцию: target.winws_path = r"C:\zapret\bin\winws2.exe".to_string();.
+    target.winws_path = r"C:\zapret\bin\winws2.exe".to_string();
+
+    // Объявляем переменную args .
+    let args = target.build_args(&BuildOptions::default());
+
+    // Выполняем операцию: assert_eq!(args[0], "--wf-tcp-out=80,443,12");.
+    assert_eq!(args[0], "--wf-tcp-out=80,443,12");
+    // Выполняем операцию: assert_eq!(args[1], "--wf-udp-out=443,12");.
+    assert_eq!(args[1], "--wf-udp-out=443,12");
     // Закрываем блок.
 }
 
@@ -313,6 +339,7 @@ fn test_game_ports_extend_wf_udp_filter() {
         games_udp_fake: Some(fake),
         // Выполняем операцию: ..BuildOptions::default().
         ..BuildOptions::default() // Закрываем блок.
+                                  // Закрываем блок.
     };
     // Объявляем переменную args .
     let args = config().build_args(&options);

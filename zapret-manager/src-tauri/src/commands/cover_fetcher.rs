@@ -251,6 +251,7 @@ async fn resolve_appid(app: &AppHandle, appid: Option<&str>, name: &str) -> Opti
             search.appid
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }
@@ -503,6 +504,10 @@ async fn raw_download(url: &str) -> Option<Vec<u8>> {
         .timeout(COVER_TIMEOUT)
         // Выполняем операцию: .user_agent(USER_AGENT).
         .user_agent(USER_AGENT)
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить фоновые запросы в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .ok()?;.

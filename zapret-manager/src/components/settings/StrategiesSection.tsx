@@ -137,6 +137,24 @@ function StrategiesSection() {
         // Закрываем текущий блок.
       });
       // Закрываем текущий блок.
+    } catch (caught) {
+      // Ошибка скана пишется в журнал: раньше reject уходил в void-вызов
+      // вызывающего кода как unhandled rejection без всякого следа.
+      // Обрабатываем конструкцию: addLog.
+      addLog({
+        // Обрабатываем конструкцию: level.
+        level: "error",
+        // Обрабатываем конструкцию: source.
+        source: "system",
+        // Обрабатываем конструкцию: message.
+        message: t("settings.strategies.rescanFailed", {
+          // Обрабатываем конструкцию: error.
+          error: toErrorMessage(caught),
+          // Закрываем текущий блок.
+        }),
+        // Закрываем текущий блок.
+      });
+      // Закрываем текущий блок.
     } finally {
       // Обрабатываем конструкцию: setBusy.
       setBusy(false);

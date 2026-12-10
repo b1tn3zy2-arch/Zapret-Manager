@@ -147,7 +147,9 @@ export default function ConnectButton({
         // Обрабатываем конструкцию: aria-busy.
         aria-busy={isBusy}
         // Обрабатываем конструкцию: disabled.
-        disabled={isBusy || disabled}
+        // Отключить уже работающий VPN можно всегда; блокировки
+        // касаются только подключения нового туннеля.
+        disabled={isBusy || (disabled && !connected)}
         // Обрабатываем конструкцию: onClick.
         onClick={onClick}
         // Обрабатываем конструкцию: {...(reduced ? {} : { whileHover: { scale: 1.03 }, whil….

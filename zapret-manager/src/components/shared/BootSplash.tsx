@@ -6,6 +6,7 @@ import { Shield } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/constants.
 import { APP_NAME } from "@/lib/constants";
+import { scaledSpring, speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -23,7 +24,7 @@ export default function BootSplash() {
       // Обрабатываем конструкцию: exit.
       exit={{ opacity: 0 }}
       // Обрабатываем конструкцию: transition.
-      transition={{ duration: 0.45, ease: "easeOut" }}
+      transition={{ duration: speedS(0.45), ease: "easeOut" }}
       // Продолжаем выражение.
     >
       {/* Выводим текстовое содержимое в JSX. */}
@@ -35,17 +36,7 @@ export default function BootSplash() {
         // Обрабатываем конструкцию: animate.
         animate={{ scale: 1, opacity: 1 }}
         // Обрабатываем конструкцию: transition.
-        transition={{
-          // Обрабатываем конструкцию: type.
-          type: "spring",
-          // Обрабатываем конструкцию: stiffness.
-          stiffness: 260,
-          // Обрабатываем конструкцию: damping.
-          damping: 22,
-          // Обрабатываем конструкцию: delay.
-          delay: 0.05,
-          // Закрываем текущий блок.
-        }}
+        transition={{ ...scaledSpring(260, 22), delay: speedS(0.05) }}
         // Продолжаем выражение.
       >
         {/* Выводим текстовое содержимое в JSX. */}
@@ -63,7 +54,11 @@ export default function BootSplash() {
         // Обрабатываем конструкцию: animate.
         animate={{ opacity: 1, y: 0 }}
         // Обрабатываем конструкцию: transition.
-        transition={{ duration: 0.35, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+        transition={{
+          duration: speedS(0.35),
+          delay: speedS(0.15),
+          ease: [0.16, 1, 0.3, 1],
+        }}
         // Продолжаем выражение.
       >
         {/* Выводим текстовое содержимое в JSX. */}
@@ -81,7 +76,7 @@ export default function BootSplash() {
         // Обрабатываем конструкцию: animate.
         animate={{ width: "100%" }}
         // Обрабатываем конструкцию: transition.
-        transition={{ duration: 0.55, ease: "easeOut" }}
+        transition={{ duration: speedS(0.55), ease: "easeOut" }}
         // Продолжаем выражение.
       />
       {/* Выводим текстовое содержимое в JSX. */}

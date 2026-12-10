@@ -304,6 +304,7 @@ fn test_list_bundled_bats_is_sorted_and_only_bat() {
             "service.bat".to_string(),
             // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -429,6 +430,7 @@ fn test_resource_roots_release_has_no_manifest_dir() {
         !roots.contains(&manifest),
         // Выполняем операцию: "release build must not look into the build machine dir.
         "release build must not look into the build machine directory" // Закрываем выражение или коллекцию.
+                                                                       // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

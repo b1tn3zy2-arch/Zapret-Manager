@@ -108,6 +108,7 @@ fn test_verify_file_hash_rejects_wrong_and_missing() {
         &dir.join("missing.txt"),
         // Выполняем операцию: &hash_bytes(b"x").
         &hash_bytes(b"x") // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     ));
 
     // Объявляем переменную _ .
@@ -495,6 +496,9 @@ fn test_backup_returns_zero_without_strategies_dir() {
 fn test_is_binary_covers_binaries() {
     // Выполняем операцию: assert!(is_binary("zapret/bin/winws.exe"));.
     assert!(is_binary("zapret/bin/winws.exe"));
+    // winws2.exe из пакета 2.0.0 тоже бинарник.
+    // Выполняем операцию: assert!(is_binary("zapret/bin/winws2.exe"));.
+    assert!(is_binary("zapret/bin/winws2.exe"));
     // Выполняем операцию: assert!(is_binary("zapret/bin/WinDivert.dll"));.
     assert!(is_binary("zapret/bin/WinDivert.dll"));
     // Выполняем операцию: assert!(is_binary("zapret/bin/cygwin1.dll"));.

@@ -12,12 +12,17 @@ use crate::commands::scanner::StrategyInfo;
 use crate::constants::{
     // Выполняем операцию: DESCRIPTION_LINE_PREFIXES, EXCLUDED_FILENAMES, MAX_DESC.
     DESCRIPTION_LINE_PREFIXES,
+    // Выполняем операцию: EXCLUDED_FILENAMES.
     EXCLUDED_FILENAMES,
+    // Выполняем операцию: MAX_DESCRIPTION_LENGTH.
     MAX_DESCRIPTION_LENGTH,
+    // Выполняем операцию: SERVICE_KEYWORDS.
     SERVICE_KEYWORDS,
     // Выполняем операцию: SKIP_DESCRIPTION_PREFIXES, STRATEGY_TYPE_KEYWORDS, TECH.
     SKIP_DESCRIPTION_PREFIXES,
+    // Выполняем операцию: STRATEGY_TYPE_KEYWORDS.
     STRATEGY_TYPE_KEYWORDS,
+    // Выполняем операцию: TECHNIQUE_KEYWORDS.
     TECHNIQUE_KEYWORDS,
     // Закрываем блок.
 };
@@ -175,6 +180,8 @@ pub(crate) fn extract_winws_arguments(content: &str) -> String {
     let mut collected = String::new();
     // Объявляем переменную inside .
     let mut inside = false;
+    // Объявляем переменную continued .
+    let mut continued = false;
 
     // Перебираем элементы коллекции.
     for raw_line in content.lines() {
@@ -183,8 +190,10 @@ pub(crate) fn extract_winws_arguments(content: &str) -> String {
 
         // Проверяем условие: !inside {.
         if !inside {
-            // Проверяем условие: !line.contains("winws.exe") {.
-            if !line.contains("winws.exe") {
+            // Стратегии zapret2 запускают winws2.exe; подстрока `winws.exe`
+            // в этом имени не встречается, поэтому проверяем оба варианта.
+            // Проверяем условие: !line.contains("winws.exe") && !line.contains("winws2.exe") {.
+            if !line.contains("winws.exe") && !line.contains("winws2.exe") {
                 // Выполняем операцию: continue;.
                 continue;
                 // Закрываем блок.
@@ -195,13 +204,27 @@ pub(crate) fn extract_winws_arguments(content: &str) -> String {
             // Закрываем блок.
         }
 
+        // В пакете 2.0.0 группы аргументов разделены пустыми строками
+        // после `^`. Команда продолжается, поэтому пустую строку
+        // пропускаем, а не обрываем сбор аргументов.
+        if line.is_empty() && continued {
+            // Выполняем операцию: continue.
+            continue;
+            // Закрываем блок.
+        }
+
         // Выполняем операцию: collected.push(' ');.
         collected.push(' ');
         // Выполняем операцию: collected.push_str(line);.
         collected.push_str(line);
 
-        // Проверяем условие: !line.ends_with('^') {.
-        if !line.ends_with('^') {
+        // Объявляем переменную ends_with_caret .
+        let ends_with_caret = line.ends_with('^');
+        // Выполняем операцию: continued = ends_with_caret;.
+        continued = ends_with_caret;
+
+        // Проверяем условие: !ends_with_caret {.
+        if !ends_with_caret {
             // Выполняем операцию: break;.
             break;
             // Закрываем блок.
@@ -352,6 +375,7 @@ pub(crate) fn analyze(
             None
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Выполняем операцию: StrategyInfo {.

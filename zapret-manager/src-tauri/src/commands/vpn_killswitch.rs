@@ -453,26 +453,12 @@ pub fn policy_is_blocked(policy: &str) -> bool {
 
 // Объявляем функцию command_line.
 pub fn command_line(args: &[String]) -> String {
-    // Выполняем операцию: args.iter().
-    args.iter()
-        // Выполняем операцию: .map(|arg| {.
-        .map(|arg| {
-            // Проверяем условие: arg.contains(' ') {.
-            if arg.contains(' ') {
-                // Выполняем операцию: format!("\"{arg}\"").
-                format!("\"{arg}\"")
-            // Закрываем блок.
-            } else {
-                // Выполняем операцию: arg.clone().
-                arg.clone()
-                // Закрываем блок.
-            }
-            // Закрываем блок.
-        })
-        // Выполняем операцию: .collect::<Vec<String>>().
-        .collect::<Vec<String>>()
-        // Выполняем операцию: .join(" ").
-        .join(" ")
+    // Исправление: используем корректное Windows-quoting `args_to_command_line`
+    // (экранирование `\"`, backslash перед кавычкой, конца строки),
+    // а не упрощённое «обернуть пробел в кавычки». Это снимает риск
+    // разбора аргументов `netsh.exe`, запускаемого одной строкой через `runas`.
+    // Выполняем операцию: crate::winapi_helpers::args_to_command_line(args).
+    crate::winapi_helpers::args_to_command_line(args)
     // Закрываем блок.
 }
 
@@ -507,6 +493,7 @@ async fn run_elevated(args: &[String]) -> AppResult<()> {
             "netsh завершился с кодом {code}: {}",
             // Выполняем операцию: args.join(" ").
             args.join(" ") // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -563,6 +550,7 @@ async fn query_default_outbound() -> AppResult<String> {
             Ok(policy_pair(DEFAULT_INBOUND_ALLOW, DEFAULT_OUTBOUND_ALLOW))
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }

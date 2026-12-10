@@ -36,6 +36,7 @@ fn test_from_json_indexes_appid_and_aliases() {
         known.by_appid("1203220").map(|entry| entry.name.as_str()),
         // Выполняем операцию: Some("Outlast Trials").
         Some("Outlast Trials") // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -47,6 +48,7 @@ fn test_from_json_indexes_appid_and_aliases() {
             .map(|entry| entry.appid.as_str()),
         // Выполняем операцию: Some("1203220").
         Some("1203220") // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -87,6 +89,7 @@ fn test_cover_relative_path_builds_expected_layout() {
         cover_relative_path("620.jpg"),
         // Выполняем операцию: PathBuf::from("games").join("covers").join("620.jpg").
         PathBuf::from("games").join("covers").join("620.jpg") // Закрываем выражение или коллекцию.
+                                                              // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -158,6 +161,7 @@ fn test_anticheat_of_defaults_to_none() {
         }),
         // Выполняем операцию: Anticheat::None.
         Anticheat::None // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -179,6 +183,7 @@ fn test_anticheat_of_defaults_to_none() {
         })),
         // Выполняем операцию: Anticheat::BattlEye.
         Anticheat::BattlEye // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -217,6 +222,7 @@ fn test_bundled_known_games_and_covers_exist() {
             "missing cover file for {} ({cover})",
             // Выполняем операцию: entry.name.
             entry.name // Закрываем выражение или коллекцию.
+                       // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

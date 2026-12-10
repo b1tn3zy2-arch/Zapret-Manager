@@ -13,6 +13,7 @@ fn test_parse_accepts_all_five_states() {
             TrayState::parse(raw).unwrap_or(TrayState::Idle).icon_stem(),
             // Выполняем операцию: raw.
             raw // Закрываем выражение или коллекцию.
+                // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -29,6 +30,7 @@ fn test_parse_is_case_insensitive() {
         TrayState::parse(" VPN ").unwrap_or(TrayState::Idle),
         // Выполняем операцию: TrayState::Vpn.
         TrayState::Vpn // Закрываем выражение или коллекцию.
+                       // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -54,6 +56,7 @@ fn test_status_label_idle_has_no_strategy() {
         TrayState::Idle.status_label(Some("Discord"), None),
         // Выполняем операцию: "Отключено".
         "Отключено" // Закрываем выражение или коллекцию.
+                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -68,6 +71,7 @@ fn test_status_label_connected_includes_strategy() {
         TrayState::Connected.status_label(Some("Discord + YouTube"), None),
         // Выполняем операцию: "Активно: Discord + YouTube".
         "Активно: Discord + YouTube" // Закрываем выражение или коллекцию.
+                                     // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -91,6 +95,7 @@ fn test_status_label_vpn_includes_config_name() {
         TrayState::Vpn.status_label(None, Some("Mullvad NL")),
         // Выполняем операцию: "VPN: Mullvad NL".
         "VPN: Mullvad NL" // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -116,6 +121,7 @@ fn test_status_label_error_and_connecting() {
         TrayState::Connecting.status_label(None, None),
         // Выполняем операцию: "Подключение…".
         "Подключение…" // Закрываем выражение или коллекцию.
+                       // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

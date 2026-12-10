@@ -92,25 +92,32 @@ export default function AddGameDialog({
 
   // Обрабатываем конструкцию: const browse = async (): Promise<void> => { const selec….
   const browse = async (): Promise<void> => {
-    // Обрабатываем конструкцию: const selected = await openDialog({ multiple: false, di….
-    const selected = await openDialog({
-      // Обрабатываем конструкцию: multiple.
-      multiple: false,
-      // Обрабатываем конструкцию: directory.
-      directory: false,
-      // Обрабатываем конструкцию: filters.
-      filters: [{ name: "exe", extensions: ["exe"] }],
-      // Закрываем текущий блок.
-    });
-    // — разделитель логических блоков —
+    // Отказ диалога не должен ронять обработчик клика.
+    // Пробуем выполнить блок с обработкой ошибок.
+    try {
+      // Обрабатываем конструкцию: const selected = await openDialog({ multiple: false, di….
+      const selected = await openDialog({
+        // Обрабатываем конструкцию: multiple.
+        multiple: false,
+        // Обрабатываем конструкцию: directory.
+        directory: false,
+        // Обрабатываем конструкцию: filters.
+        filters: [{ name: "exe", extensions: ["exe"] }],
+        // Закрываем текущий блок.
+      });
+      // — разделитель логических блоков —
 
-    // Проверяем бизнес-условие: typeof selected === string.
-    if (typeof selected === "string") {
-      // Обрабатываем конструкцию: setPath.
-      setPath(selected);
+      // Проверяем бизнес-условие: typeof selected === string.
+      if (typeof selected === "string") {
+        // Обрабатываем конструкцию: setPath.
+        setPath(selected);
+        // Закрываем текущий блок.
+      }
+      // Закрываем текущий блок.
+    } catch {
+      // Диалог отменён или недоступен: путь остаётся прежним.
       // Закрываем текущий блок.
     }
-    // Закрываем текущий блок.
   };
   // — разделитель логических блоков —
 
@@ -139,43 +146,50 @@ export default function AddGameDialog({
     // — разделитель логических блоков —
 
     // Обрабатываем конструкцию: void matchManualGame(created.name).then((match) => { if….
-    void matchManualGame(created.name).then((match) => {
-      // Проверяем бизнес-условие: match === null.
-      if (match === null) {
-        // Обрабатываем конструкцию: onAdd.
-        onAdd(created);
+    void matchManualGame(created.name)
+      .then((match) => {
+        // Проверяем бизнес-условие: match === null.
+        if (match === null) {
+          // Обрабатываем конструкцию: onAdd.
+          onAdd(created);
+          // — разделитель логических блоков —
+
+          // Завершаем функцию без возвращаемого значения.
+          return;
+          // Закрываем текущий блок.
+        }
         // — разделитель логических блоков —
 
-        // Завершаем функцию без возвращаемого значения.
-        return;
-        // Закрываем текущий блок.
-      }
-      // — разделитель логических блоков —
-
-      // Обрабатываем конструкцию: onAdd.
-      onAdd({
-        // Разворачиваем ...created в коллекцию.
-        ...created,
-        // Обрабатываем конструкцию: appid.
-        appid: match.appid,
-        // Обрабатываем конструкцию: name.
-        name: match.name,
-        // Разворачиваем ...(match.cover === null ? {} : { coverUrl: m… в коллекцию.
-        ...(match.cover === null ? {} : { coverUrl: match.cover }),
-        // Разворачиваем ...(match.domainSettingsId === null ? {} : { … в коллекцию.
-        ...(match.domainSettingsId === null
-          ? // Обрабатываем конструкцию: ?.
-            // Продолжаем предыдущую конструкцию.
-            {}
-          : // Обрабатываем конструкцию: :.
-            // Продолжаем предыдущую конструкцию.
-            { gameSettingsId: match.domainSettingsId }),
-        // Обрабатываем конструкцию: anticheat.
-        anticheat: match.anticheat as NonNullable<InstalledGame["anticheat"]>,
+        // Обрабатываем конструкцию: onAdd.
+        onAdd({
+          // Разворачиваем ...created в коллекцию.
+          ...created,
+          // Обрабатываем конструкцию: appid.
+          appid: match.appid,
+          // Обрабатываем конструкцию: name.
+          name: match.name,
+          // Разворачиваем ...(match.cover === null ? {} : { coverUrl: m… в коллекцию.
+          ...(match.cover === null ? {} : { coverUrl: match.cover }),
+          // Разворачиваем ...(match.domainSettingsId === null ? {} : { … в коллекцию.
+          ...(match.domainSettingsId === null
+            ? // Обрабатываем конструкцию: ?.
+              // Продолжаем предыдущую конструкцию.
+              {}
+            : // Обрабатываем конструкцию: :.
+              // Продолжаем предыдущую конструкцию.
+              { gameSettingsId: match.domainSettingsId }),
+          // Обрабатываем конструкцию: anticheat.
+          anticheat: match.anticheat as NonNullable<InstalledGame["anticheat"]>,
+          // Закрываем текущий блок.
+        });
+      })
+      .catch(() => {
+        // Обогащение из каталога недоступно: игра всё равно добавляется
+        // как введена вручную, а не теряется вместе с закрытым диалогом.
+        // Обрабатываем конструкцию: onAdd.
+        onAdd(created);
         // Закрываем текущий блок.
       });
-      // Закрываем текущий блок.
-    });
     // — разделитель логических блоков —
 
     // Обрабатываем конструкцию: reset.

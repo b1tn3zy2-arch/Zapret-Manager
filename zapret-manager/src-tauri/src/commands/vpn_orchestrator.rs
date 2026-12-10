@@ -3,8 +3,8 @@ use std::time::Duration;
 
 // Подключаем модули: serde::Serialize;.
 use serde::Serialize;
-// Подключаем модули: tauri::State;.
-use tauri::State;
+// Подключаем модули: tauri::{Emitter, State};.
+use tauri::{Emitter, State};
 // Подключаем модули: tokio::net::TcpStream;.
 use tokio::net::TcpStream;
 
@@ -12,6 +12,8 @@ use tokio::net::TcpStream;
 use crate::commands::runtime_guard;
 // Подключаем модули: crate::commands::subscription_store;.
 use crate::commands::subscription_store;
+// Подключаем модули: crate::commands::vpn::EVENT_CONNECTED;.
+use crate::commands::vpn::EVENT_CONNECTED;
 // Подключаем модули: crate::commands::vpn_core::{install_vpn_core, launch_xr.
 use crate::commands::vpn_core::{install_vpn_core, launch_xray, XrayRuntime, XrayStatus};
 // Подключаем модули: crate::commands::vpn_subscription;.
@@ -123,8 +125,40 @@ pub struct AutoConnectReport {
 pub async fn measure_latency(host: &str, port: u16) -> Option<u64> {
     // Объявляем переменную started .
     let started = tokio::time::Instant::now();
+
+    // Исправление: не подключаемся к локальным/служебным адресам и
+    // перерезолвливаем DNS, требуя, чтобы ВСЕ адреса были публичными
+    // (защита от SSRF и DNS-rebinding; как в `network::measure`).
+    // Проверяем условие: !crate::security::url_validator::is_public_host(host).
+    if !crate::security::url_validator::is_public_host(host) {
+        // Возвращаем результат из функции.
+        return None;
+        // Закрываем блок.
+    }
+    // Объявляем переменную addresses .
+    let addresses: Vec<std::net::SocketAddr> = match tokio::net::lookup_host((host, port)).await {
+        // Выполняем операцию: Ok(addresses) => addresses.collect(),.
+        Ok(addresses) => addresses.collect(),
+        // Выполняем операцию: Err(_) => return None,.
+        Err(_) => return None,
+        // Закрываем блок.
+    };
+    // Проверяем условие: addresses.is_empty() || addresses.iter().any(|addr.
+    if addresses.is_empty()
+        // Выполняем операцию: || addresses.
+        || addresses
+            // Выполняем операцию: .iter().
+            .iter()
+            // Выполняем операцию: .any(|address| !crate::security::url_validator::is_public_ip(a.
+            .any(|address| !crate::security::url_validator::is_public_ip(address.ip()))
+    // Выполняем операцию: {.
+    {
+        // Возвращаем результат из функции.
+        return None;
+        // Закрываем блок.
+    }
     // Объявляем переменную connect .
-    let connect = TcpStream::connect((host, port));
+    let connect = TcpStream::connect(addresses[0]);
 
     // Объявляем переменную stream .
     let stream = match tokio::time::timeout(PING_TIMEOUT, connect).await {
@@ -270,7 +304,7 @@ pub async fn auto_connect_vpn(
     // Проверяем условие: !crate::commands::vpn_xray::core_healthy() {.
     if !crate::commands::vpn_xray::core_healthy() {
         // Выполняем операцию: install_vpn_core(app).await?;.
-        install_vpn_core(app).await?;
+        install_vpn_core(app.clone()).await?;
         // Закрываем блок.
     }
 
@@ -280,6 +314,7 @@ pub async fn auto_connect_vpn(
         return Err(AppError::custom(format!(
             // Выполняем операцию: "{NO_SUBSCRIPTION}|Добавьте ссылку на подписку".
             "{NO_SUBSCRIPTION}|Добавьте ссылку на подписку" // Закрываем выражение или коллекцию.
+                                                            // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     };
@@ -345,6 +380,11 @@ pub async fn auto_connect_vpn(
     // Объявляем переменную status .
     let status = launch_xray(runtime, &server).await?;
 
+    // Сообщаем интерфейсу, что туннель поднят: по этому событию
+    // обновляются статус VPN и строка подключения (IP через прокси).
+    // Выполняем операцию: let _ = app.emit(EVENT_CONNECTED, &status);.
+    let _ = app.emit(EVENT_CONNECTED, &status);
+
     // Выполняем операцию: tracing::info!(.
     tracing::info!(
         // Выполняем операцию: "Умное подключение: {} ({ping_ms} мс), pid {:?}",.
@@ -353,6 +393,7 @@ pub async fn auto_connect_vpn(
         best.candidate.name,
         // Выполняем операцию: status.pid.
         status.pid // Закрываем выражение или коллекцию.
+                   // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: Ok(AutoConnectReport {.

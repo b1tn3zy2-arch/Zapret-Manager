@@ -13,10 +13,15 @@ use winapi::shared::windef::HICON;
 use winapi::um::libloaderapi::{
     // Выполняем операцию: FindResourceW, FreeLibrary, LoadLibraryExW, LoadResourc.
     FindResourceW,
+    // Выполняем операцию: FreeLibrary.
     FreeLibrary,
+    // Выполняем операцию: LoadLibraryExW.
     LoadLibraryExW,
+    // Выполняем операцию: LoadResource.
     LoadResource,
+    // Выполняем операцию: LockResource.
     LockResource,
+    // Выполняем операцию: SizeofResource.
     SizeofResource,
     // Закрываем блок.
 };
@@ -613,14 +618,21 @@ fn system_bitmap_rgba(
     use winapi::um::wingdi::{
         // Выполняем операцию: CreateCompatibleDC, DeleteDC, GetDIBits, SelectObject, .
         CreateCompatibleDC,
+        // Выполняем операцию: DeleteDC.
         DeleteDC,
+        // Выполняем операцию: GetDIBits.
         GetDIBits,
+        // Выполняем операцию: SelectObject.
         SelectObject,
+        // Выполняем операцию: BITMAP.
         BITMAP,
+        // Выполняем операцию: BITMAPINFO.
         BITMAPINFO,
         // Выполняем операцию: BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,.
         BITMAPINFOHEADER,
+        // Выполняем операцию: BI_RGB.
         BI_RGB,
+        // Выполняем операцию: DIB_RGB_COLORS.
         DIB_RGB_COLORS,
         // Закрываем блок.
     };
@@ -788,13 +800,19 @@ fn apply_system_mask(
     use winapi::um::wingdi::{
         // Выполняем операцию: CreateCompatibleDC, DeleteDC, GetDIBits, SelectObject, .
         CreateCompatibleDC,
+        // Выполняем операцию: DeleteDC.
         DeleteDC,
+        // Выполняем операцию: GetDIBits.
         GetDIBits,
+        // Выполняем операцию: SelectObject.
         SelectObject,
+        // Выполняем операцию: BITMAPINFO.
         BITMAPINFO,
+        // Выполняем операцию: BITMAPINFOHEADER.
         BITMAPINFOHEADER,
         // Выполняем операцию: BI_RGB, DIB_RGB_COLORS,.
         BI_RGB,
+        // Выполняем операцию: DIB_RGB_COLORS.
         DIB_RGB_COLORS,
         // Закрываем блок.
     };

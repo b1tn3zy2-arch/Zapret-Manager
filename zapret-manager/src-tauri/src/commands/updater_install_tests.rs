@@ -311,6 +311,7 @@ fn test_install_archive_reports_and_removes_check_updates_flag() {
         std::fs::read_to_string(dir.join("general.bat")).unwrap(),
         // Выполняем операцию: "new".
         "new" // Закрываем выражение или коллекцию.
+              // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -322,6 +323,7 @@ fn test_install_archive_reports_and_removes_check_updates_flag() {
             .trim(),
         // Выполняем операцию: "1.11.0".
         "1.11.0" // Закрываем выражение или коллекцию.
+                 // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -352,6 +354,7 @@ fn test_install_archive_merges_markers_inside_subdirectories() {
         crate::constants::MARKER_START,
         // Выполняем операцию: crate::constants::MARKER_END.
         crate::constants::MARKER_END // Закрываем выражение или коллекцию.
+                                     // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: write(&dir.join("lists/list-general.txt"), &marked);.

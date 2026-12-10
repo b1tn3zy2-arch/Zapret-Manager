@@ -277,6 +277,7 @@ fn expand_once(value: &str, vars: &HashMap<String, String>, script_dir: &Path) -
                 result.push('%');
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
 
         // Выполняем операцию: index = end;.
@@ -527,6 +528,7 @@ mod tests {
             resolved,
             // Выполняем операцию: Some(PathBuf::from(r"C:\zapret\lists\list-general.txt").
             Some(PathBuf::from(r"C:\zapret\lists\list-general.txt")) // Закрываем выражение или коллекцию.
+                                                                     // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

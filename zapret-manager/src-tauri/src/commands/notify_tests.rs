@@ -26,6 +26,7 @@ fn test_full_title_appends_prefix() {
         full_title(NotificationKind::Success, "Стратегия запущена"),
         // Выполняем операцию: "Успешно — Стратегия запущена".
         "Успешно — Стратегия запущена" // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -70,12 +71,12 @@ fn test_emit_event_kind_is_first_segment() {
 // Применяем атрибут к следующему объявлению.
 #[test]
 // Объявляем функцию test_emit_event_keeps_pipe_in_body.
-fn test_emit_event_keeps_pipe_in_body() {
+fn test_emit_event_escapes_pipe_in_body() {
     // Объявляем переменную event .
     let event = emit_event(NotificationKind::Info, "Заголовок", "a|b");
 
-    // Выполняем операцию: assert_eq!(event, "notify:info:Заголовок|a|b");.
-    assert_eq!(event, "notify:info:Заголовок|a|b");
+    // Выполняем операцию: assert_eq!(event, "notify:info:Заголовок|a\\|b");.
+    assert_eq!(event, "notify:info:Заголовок|a\\|b");
     // Закрываем блок.
 }
 
@@ -100,6 +101,7 @@ fn test_notification_channel_from_str() {
         notification_channel_from_str("windows"),
         // Выполняем операцию: Some(CHANNEL_WINDOWS).
         Some(CHANNEL_WINDOWS) // Закрываем выражение или коллекцию.
+                              // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(notification_channel_from_str("tray"), None).
     assert_eq!(notification_channel_from_str("tray"), None);

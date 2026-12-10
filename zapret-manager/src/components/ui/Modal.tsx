@@ -1,4 +1,4 @@
-// Импортируем зависимости из модуля @/i18n.
+﻿// Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля react.
 import { useEffect, useId, useRef, type ReactNode } from "react";
@@ -12,6 +12,8 @@ import { X } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { speedS } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/lib/constants.
 import {
   // Подключаем именованный импорт MODAL_BACKDROP_BLUR_PX.
@@ -86,8 +88,6 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const PANEL_TRANSITION = { duration: 0.25, ease: [0.16,….
-const PANEL_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] } as const;
 // — разделитель логических блоков —
 
 // Объявляем функцию getFocusable.
@@ -152,6 +152,11 @@ export default function Modal({
 
     // Обрабатываем конструкцию: restoreFocusRef.
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    // Фон под модалкой не скроллится: панель прокручивается сама.
+    // Обрабатываем конструкцию: const previousOverflow = document.body.style.overflow.
+    const previousOverflow = document.body.style.overflow;
+    // Обрабатываем конструкцию: document.body.style.overflow = hidden.
+    document.body.style.overflow = "hidden";
     // — разделитель логических блоков —
 
     // Обрабатываем конструкцию: const panel = panelRef.current.
@@ -178,6 +183,8 @@ export default function Modal({
 
     // Возвращаем результат: () => { restoreFocusRef.current?.focus(); restoreFocusR….
     return () => {
+      // Обрабатываем конструкцию: document.body.style.overflow = previousOverflow.
+      document.body.style.overflow = previousOverflow;
       // Обрабатываем конструкцию: restoreFocusRef.
       restoreFocusRef.current?.focus();
       // Обрабатываем конструкцию: restoreFocusRef.
@@ -312,8 +319,10 @@ export default function Modal({
   const hasTitle = title !== undefined;
   // Обрабатываем конструкцию: const hasDescription = description !== undefined.
   const hasDescription = description !== undefined;
-  // Обрабатываем конструкцию: const hasHeader = (hasTitle || hasDescription) && showC….
-  const hasHeader = (hasTitle || hasDescription) && showCloseButton;
+  // Заголовок показывается при любом из title/description; крестик зависит
+  // только от showCloseButton и описание больше не теряется без крестика.
+  // Обрабатываем конструкцию: const hasHeader = hasTitle || hasDescription.
+  const hasHeader = hasTitle || hasDescription;
   // — разделитель логических блоков —
 
   // Возвращаем результат: createPortal( <AnimatePresence> {open ? ( <div classNam….
@@ -335,7 +344,7 @@ export default function Modal({
             // Обрабатываем конструкцию: exit.
             exit={{ opacity: 0 }}
             // Обрабатываем конструкцию: transition.
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: speedS(0.2), ease: "easeOut" }}
             // Обрабатываем конструкцию: onClick.
             onClick={closeOnBackdrop ? onClose : undefined}
             // Обрабатываем конструкцию: style.
@@ -373,7 +382,7 @@ export default function Modal({
             // Обрабатываем конструкцию: exit.
             exit={{ opacity: 0, scale: 0.95 }}
             // Обрабатываем конструкцию: transition.
-            transition={PANEL_TRANSITION}
+            transition={{ duration: speedS(0.25), ease: [0.16, 1, 0.3, 1] }}
             // Обрабатываем конструкцию: className.
             className={cn(
               // Обрабатываем конструкцию: relative flex max-h-[85vh] w-full flex-col gap-4 overfl….
@@ -434,61 +443,34 @@ export default function Modal({
                 </div>
                 {/* — разделитель логических блоков — */}
 
+                {/* Крестик рисуется только при showCloseButton; заголовок
+                    с описанием показывается независимо от него. */}
                 {/* Выводим текстовое содержимое в JSX. */}
-                <button
-                  // Обрабатываем конструкцию: type.
-                  type="button"
-                  // Обрабатываем конструкцию: onClick.
-                  onClick={onClose}
-                  // Обрабатываем конструкцию: aria-label.
-                  aria-label={t("ui.closeAria")}
-                  // Обрабатываем конструкцию: className.
-                  className={cn(
-                    // Обрабатываем конструкцию: inline-flex size-8 shrink-0 items-center justify-center….
-                    "inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
-                    // Обрабатываем конструкцию: text-text-secondary transition-colors duration-200 ease….
-                    "text-text-secondary transition-colors duration-200 ease-out",
-                    // Обрабатываем конструкцию: hover:text-text-primary hover:bg-glass-hover.
-                    "hover:text-text-primary hover:bg-glass-hover"
-                    // Закрываем выражение или список аргументов.
-                  )}
-                  // Продолжаем выражение.
-                >
-                  {/* Выводим текстовое содержимое в JSX. */}
-                  <X aria-hidden="true" className="size-4" strokeWidth={2} />
-                  {/* Выводим текстовое содержимое в JSX. */}
-                </button>
-                {/* Выводим текстовое содержимое в JSX. */}
-              </div>
-            ) : // Закрываем выражение или список аргументов.
-            // Продолжаем предыдущую конструкцию.
-            null}
-            {/* — разделитель логических блоков — */}
-
-            {/* Выводим текстовое содержимое в JSX. */}
-            {hasTitle && !showCloseButton ? (
-              // Обрабатываем конструкцию: <div className=flex flex-col gap-1>.
-              <div className="flex flex-col gap-1">
-                {/* Выводим текстовое содержимое в JSX. */}
-                <h2
-                  // Обрабатываем конструкцию: id.
-                  id={titleId}
-                  // Обрабатываем конструкцию: className.
-                  className="text-text-primary text-lg font-semibold"
-                  // Продолжаем выражение.
-                >
-                  {/* Выводим текстовое содержимое в JSX. */}
-                  {title}
-                  {/* Выводим текстовое содержимое в JSX. */}
-                </h2>
-                {/* Выводим текстовое содержимое в JSX. */}
-                {hasDescription ? (
-                  // Обрабатываем конструкцию: <p id={descriptionId} className=text-text-secondary tex….
-                  <p id={descriptionId} className="text-text-secondary text-sm">
+                {showCloseButton ? (
+                  // Обрабатываем конструкцию: <button.
+                  <button
+                    // Обрабатываем конструкцию: type.
+                    type="button"
+                    // Обрабатываем конструкцию: onClick.
+                    onClick={onClose}
+                    // Обрабатываем конструкцию: aria-label.
+                    aria-label={t("ui.closeAria")}
+                    // Обрабатываем конструкцию: className.
+                    className={cn(
+                      // Обрабатываем конструкцию: inline-flex size-8 shrink-0 items-center justify-center….
+                      "inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
+                      // Обрабатываем конструкцию: text-text-secondary transition-colors duration-200 ease….
+                      "text-text-secondary transition-colors duration-200 ease-out",
+                      // Обрабатываем конструкцию: hover:text-text-primary hover:bg-glass-hover.
+                      "hover:text-text-primary hover:bg-glass-hover"
+                      // Закрываем выражение или список аргументов.
+                    )}
+                    // Продолжаем выражение.
+                  >
                     {/* Выводим текстовое содержимое в JSX. */}
-                    {description}
+                    <X aria-hidden="true" className="size-4" strokeWidth={2} />
                     {/* Выводим текстовое содержимое в JSX. */}
-                  </p>
+                  </button>
                 ) : // Закрываем выражение или список аргументов.
                 // Продолжаем предыдущую конструкцию.
                 null}

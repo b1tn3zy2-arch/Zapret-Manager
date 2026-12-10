@@ -86,6 +86,10 @@ pub async fn search_steam(name: &str) -> SteamSearch {
             .timeout(SEARCH_TIMEOUT)
             // Выполняем операцию: .user_agent(crate::commands::panel::USER_AGENT).
             .user_agent(crate::commands::panel::USER_AGENT)
+            // Прямой запрос: остаточный системный прокси после VPN
+            // не должен уводить запросы в мёртвый туннель.
+            // Выполняем операцию: .no_proxy().
+            .no_proxy()
             // Выполняем операцию: .build().
             .build()
         // Выполняем операцию: else {.

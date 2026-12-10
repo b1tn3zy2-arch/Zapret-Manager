@@ -53,6 +53,35 @@ fn test_extract_winws_command_joins_continuations() {
 
 // Применяем атрибут к следующему объявлению.
 #[test]
+// Объявляем функцию test_extract_winws2_command_skips_blank_continuation_lines.
+fn test_extract_winws2_command_skips_blank_continuation_lines() {
+    // В zapret 2.0.0 после `^` стоят пустые строки, а команда
+    // продолжается на следующей непустой строке.
+    // Объявляем переменную content .
+    let content = concat!(
+        // Выполняем операцию: "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp=443 ^\r\n",.
+        "start \"zapret\" /min \"%BIN%winws2.exe\" --wf-tcp=443 ^\r\n",
+        // Выполняем операцию: "\r\n",.
+        "\r\n",
+        // Выполняем операцию: "--lua-init=@\"%LUA%zapret-lib.lua\" ^\r\n",.
+        "--lua-init=@\"%LUA%zapret-lib.lua\" ^\r\n",
+        // Выполняем операцию: "--lua-desync=multisplit\r\n",.
+        "--lua-desync=multisplit\r\n" // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
+    );
+
+    // Объявляем переменную command .
+    let command = extract_winws_command(content).expect("команда должна найтись");
+
+    // Выполняем операцию: assert!(command.contains("winws2.exe"));.
+    assert!(command.contains("winws2.exe"));
+    // Выполняем операцию: assert!(command.contains("--lua-desync=multisplit"));.
+    assert!(command.contains("--lua-desync=multisplit"));
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
 // Объявляем функцию test_tokenize_keeps_quoted_paths_together.
 fn test_tokenize_keeps_quoted_paths_together() {
     // Объявляем переменную tokens .
@@ -302,6 +331,56 @@ fn test_resolve_game_filter_rejects_invalid_range() {
 
     // Выполняем операцию: assert_eq!((tcp.as_str(), udp.as_str()), ("1024-65535",.
     assert_eq!((tcp.as_str(), udp.as_str()), ("1024-65535", "1024-65535"));
+
+    // Объявляем переменную _ .
+    let _ = fs::remove_dir_all(&dir);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_youtube_ws_profile_matches_service_bat.
+fn test_youtube_ws_profile_matches_service_bat() {
+    // Объявляем переменную dir .
+    let dir = temp_dir("youtube-ws");
+
+    // Без файла настроек service.bat включает режим ws-disorder.
+    // Объявляем переменную (options, profile) .
+    let (options, profile) = super::parser::youtube_ws_args(&dir);
+
+    // Выполняем операцию: assert!(options.iter().any(|arg| arg == "--wf-tcp-empty=1"));.
+    assert!(options.iter().any(|arg| arg == "--wf-tcp-empty=1"));
+    // Выполняем операцию: assert!(options.iter().any(|arg| arg.contains("wssize-compensate.lua")));.
+    assert!(options
+        // Выполняем операцию: .iter().
+        .iter()
+        // Выполняем операцию: .any(|arg| arg.contains("wssize-compensate.lua"))).
+        .any(|arg| arg.contains("wssize-compensate.lua")));
+    // Выполняем операцию: assert!(profile.iter().any(|arg| arg == "--name=GooglevideoWS"));.
+    assert!(profile.iter().any(|arg| arg == "--name=GooglevideoWS"));
+    // Выполняем операцию: assert!(profile.iter().any(|arg| arg.contains("midsld-1")));.
+    assert!(profile.iter().any(|arg| arg.contains("midsld-1")));
+
+    // Режим disabled полностью отключает профиль.
+    // Выполняем операцию: std::fs::create_dir_all(dir.join("utils")).unwrap();.
+    std::fs::create_dir_all(dir.join("utils")).unwrap();
+    // Выполняем операцию: std::fs::write(dir.join("utils").join("youtube_ws.enabled"), "mode=disabled\n").unwrap();.
+    std::fs::write(
+        // Выполняем операцию: dir.join("utils").join("youtube_ws.enabled").
+        dir.join("utils").join("youtube_ws.enabled"),
+        // Выполняем операцию: "mode=disabled\n".
+        "mode=disabled\n",
+        // Закрываем выражение или список аргументов.
+    )
+    // Выполняем операцию: .unwrap().
+    .unwrap();
+    // Объявляем переменную (options, profile) .
+    let (options, profile) = super::parser::youtube_ws_args(&dir);
+
+    // Выполняем операцию: assert!(options.is_empty());.
+    assert!(options.is_empty());
+    // Выполняем операцию: assert!(profile.is_empty());.
+    assert!(profile.is_empty());
 
     // Объявляем переменную _ .
     let _ = fs::remove_dir_all(&dir);

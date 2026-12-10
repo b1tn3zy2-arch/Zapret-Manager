@@ -8,9 +8,13 @@ use winapi::um::winnt::{KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY};
 use winapi::um::winreg::{
     // Выполняем операцию: RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, RegQueryValu.
     RegCloseKey,
+    // Выполняем операцию: RegEnumKeyExW.
     RegEnumKeyExW,
+    // Выполняем операцию: RegOpenKeyExW.
     RegOpenKeyExW,
+    // Выполняем операцию: RegQueryValueExW.
     RegQueryValueExW,
+    // Выполняем операцию: HKEY_CURRENT_USER.
     HKEY_CURRENT_USER,
     // Выполняем операцию: HKEY_LOCAL_MACHINE,.
     HKEY_LOCAL_MACHINE,

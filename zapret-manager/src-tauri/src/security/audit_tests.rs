@@ -5,8 +5,11 @@ use std::path::{Path, PathBuf};
 use crate::security::paths::{
     // Выполняем операцию: safe_filename, safe_path, strip_extended_prefix, valida.
     safe_filename,
+    // Выполняем операцию: safe_path.
     safe_path,
+    // Выполняем операцию: strip_extended_prefix.
     strip_extended_prefix,
+    // Выполняем операцию: validate_strategy_id.
     validate_strategy_id,
     // Закрываем блок.
 };
@@ -16,9 +19,13 @@ use crate::security::rate_limit::RateLimiter;
 use crate::security::sanitize::{
     // Выполняем операцию: escape_for_cmd, sanitize_log_message, validate_domain, .
     escape_for_cmd,
+    // Выполняем операцию: sanitize_log_message.
     sanitize_log_message,
+    // Выполняем операцию: validate_domain.
     validate_domain,
+    // Выполняем операцию: validate_ip.
     validate_ip,
+    // Выполняем операцию: validate_ip_range.
     validate_ip_range,
     // Выполняем операцию: validate_port,.
     validate_port,

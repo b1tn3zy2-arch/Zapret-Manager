@@ -23,14 +23,21 @@ use winapi::um::iphlpapi::GetExtendedTcpTable;
 use winapi::um::processthreadsapi::{
     // Выполняем операцию: CreateProcessAsUserW, GetCurrentProcess, GetExitCodePro.
     CreateProcessAsUserW,
+    // Выполняем операцию: GetCurrentProcess.
     GetCurrentProcess,
+    // Выполняем операцию: GetExitCodeProcess.
     GetExitCodeProcess,
+    // Выполняем операцию: GetProcessId.
     GetProcessId,
+    // Выполняем операцию: OpenProcess.
     OpenProcess,
     // Выполняем операцию: OpenProcessToken, TerminateProcess, PROCESS_INFORMATION.
     OpenProcessToken,
+    // Выполняем операцию: TerminateProcess.
     TerminateProcess,
+    // Выполняем операцию: PROCESS_INFORMATION.
     PROCESS_INFORMATION,
+    // Выполняем операцию: STARTUPINFOW.
     STARTUPINFOW,
     // Закрываем блок.
 };
@@ -44,9 +51,13 @@ use winapi::um::synchapi::WaitForSingleObject;
 use winapi::um::tlhelp32::{
     // Выполняем операцию: CreateToolhelp32Snapshot, Process32FirstW, Process32Nex.
     CreateToolhelp32Snapshot,
+    // Выполняем операцию: Process32FirstW.
     Process32FirstW,
+    // Выполняем операцию: Process32NextW.
     Process32NextW,
+    // Выполняем операцию: PROCESSENTRY32W.
     PROCESSENTRY32W,
+    // Выполняем операцию: TH32CS_SNAPPROCESS.
     TH32CS_SNAPPROCESS,
     // Закрываем блок.
 };
@@ -54,22 +65,35 @@ use winapi::um::tlhelp32::{
 use winapi::um::winbase::{
     // Выполняем операцию: QueryFullProcessImageNameW, CREATE_NEW_PROCESS_GROUP, C.
     QueryFullProcessImageNameW,
+    // Выполняем операцию: CREATE_NEW_PROCESS_GROUP.
     CREATE_NEW_PROCESS_GROUP,
+    // Выполняем операцию: CREATE_UNICODE_ENVIRONMENT.
     CREATE_UNICODE_ENVIRONMENT,
     // Закрываем блок.
 };
+// Подключаем модули: winapi::um::wincon::{AttachConsole, FreeConsole, GetConsoleWindow};.
+use winapi::um::wincon::{AttachConsole, FreeConsole, GetConsoleWindow};
+// Подключаем модули: winapi::um::winuser::{ShowWindow, SW_HIDE};.
+use winapi::um::winuser::{ShowWindow, SW_HIDE};
 // Подключаем модули: winapi::um::winnt::{.
 use winapi::um::winnt::{
     // Выполняем операцию: SecurityImpersonation, TokenElevation, TokenIntegrityLe.
     SecurityImpersonation,
+    // Выполняем операцию: TokenElevation.
     TokenElevation,
+    // Выполняем операцию: TokenIntegrityLevel.
     TokenIntegrityLevel,
+    // Выполняем операцию: TokenPrimary.
     TokenPrimary,
+    // Выполняем операцию: HANDLE.
     HANDLE,
     // Выполняем операцию: MAXIMUM_ALLOWED, PROCESS_QUERY_LIMITED_INFORMATION, TOK.
     MAXIMUM_ALLOWED,
+    // Выполняем операцию: PROCESS_QUERY_LIMITED_INFORMATION.
     PROCESS_QUERY_LIMITED_INFORMATION,
+    // Выполняем операцию: TOKEN_DUPLICATE.
     TOKEN_DUPLICATE,
+    // Выполняем операцию: TOKEN_ELEVATION.
     TOKEN_ELEVATION,
     // Выполняем операцию: TOKEN_QUERY,.
     TOKEN_QUERY,
@@ -370,6 +394,7 @@ pub fn shell_execute_runas(
             "Не удалось запустить с повышенными правами: {}",
             // Выполняем операцию: os_error_message(code).
             os_error_message(code) // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -517,6 +542,7 @@ pub fn spawn_medium_token(
                 "Не удалось получить токен процесса: {}",
                 // Выполняем операцию: os_error_message(GetLastError()).
                 os_error_message(GetLastError()) // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
             )));
             // Закрываем блок.
         }
@@ -551,6 +577,7 @@ pub fn spawn_medium_token(
                 "Не удалось создать medium-токен: {}",
                 // Выполняем операцию: os_error_message(GetLastError()).
                 os_error_message(GetLastError()) // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
             )));
             // Закрываем блок.
         }
@@ -603,6 +630,7 @@ pub fn spawn_medium_token(
                 "Не удалось понизить уровень целостности: {}",
                 // Выполняем операцию: os_error_message(code).
                 os_error_message(code) // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
             )));
             // Закрываем блок.
         }
@@ -677,6 +705,7 @@ pub fn spawn_medium_token(
                 "Не удалось запустить с пониженными правами: {}",
                 // Выполняем операцию: os_error_message(code).
                 os_error_message(code) // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
             )));
             // Закрываем блок.
         }
@@ -729,6 +758,7 @@ pub fn shell_execute_game(
                 tracing::warn!("Понижение прав не удалось, обычный запуск: {error}");
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }
@@ -807,6 +837,7 @@ pub fn shell_execute_with_verb(
             "Не удалось запустить: {}",
             // Выполняем операцию: os_error_message(code).
             os_error_message(code) // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -999,6 +1030,56 @@ pub fn process_tree(pid: u32) -> Vec<u32> {
 
     // Выполняем операцию: result.
     result
+    // Закрываем блок.
+}
+
+/// Прячет консольное окно уже запущенного процесса.
+///
+/// Legacy-стратегии запускают winws через `start`, поэтому обход
+/// получает собственное окно консоли. AttachConsole находит его HWND,
+/// и окно скрывается без правки самих .bat.
+// Объявляем функцию hide_process_console.
+pub fn hide_process_console(pid: u32) -> bool {
+    // Проверяем условие: pid == 0 {.
+    if pid == 0 {
+        // Возвращаем результат из функции.
+        return false;
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: unsafe {.
+    unsafe {
+        // Для dev-запуска из терминала отвязываемся от своей консоли,
+        // иначе AttachConsole завершится ошибкой.
+        // Выполняем операцию: FreeConsole();.
+        FreeConsole();
+
+        // Проверяем условие: AttachConsole(pid) == 0 {.
+        if AttachConsole(pid) == 0 {
+            // Возвращаем результат из функции.
+            return false;
+            // Закрываем блок.
+        }
+
+        // Объявляем переменную hwnd .
+        let hwnd = GetConsoleWindow();
+        // Объявляем переменную hidden .
+        let hidden = !hwnd.is_null();
+
+        // Проверяем условие: hidden {.
+        if hidden {
+            // Выполняем операцию: ShowWindow(hwnd, SW_HIDE);.
+            ShowWindow(hwnd, SW_HIDE);
+            // Закрываем блок.
+        }
+
+        // Выполняем операцию: FreeConsole();.
+        FreeConsole();
+
+        // Возвращаем результат из функции.
+        hidden
+        // Закрываем блок.
+    }
     // Закрываем блок.
 }
 
@@ -1271,6 +1352,7 @@ fn quote_arg(arg: &str) -> String {
                 result.push(character);
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }
@@ -1489,6 +1571,7 @@ mod tests {
             args_to_command_line(&args),
             // Выполняем операцию: "--wf-tcp=80,443 --dpi-desync=fake".
             "--wf-tcp=80,443 --dpi-desync=fake" // Закрываем выражение или коллекцию.
+                                                // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -1506,6 +1589,7 @@ mod tests {
             args_to_command_line(&args),
             // Выполняем операцию: r#""--hostlist=C:\My Dir\list.txt""#.
             r#""--hostlist=C:\My Dir\list.txt""# // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

@@ -334,6 +334,7 @@ pub fn check_configs(dir: &std::path::Path) -> ConfigCheckReport {
         strategies_version: read_version(dir),
         // Выполняем операцию: ..ConfigCheckReport::default().
         ..ConfigCheckReport::default() // Закрываем блок.
+                                       // Закрываем блок.
     };
 
     // Перебираем элементы коллекции.

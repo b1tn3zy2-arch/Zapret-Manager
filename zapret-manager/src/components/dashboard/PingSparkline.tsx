@@ -232,6 +232,14 @@ function PingSparkline({
         return;
         // Закрываем текущий блок.
       }
+
+      // Страница скрыта другим разделом — не тратим кадры впустую.
+      // Данные при этом продолжают накапливаться в истории пинга.
+      if (canvas.offsetParent === null) {
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
       // Обрабатываем конструкцию: lastFrame.
       lastFrame = now;
       // — разделитель логических блоков —
@@ -300,6 +308,56 @@ function PingSparkline({
           usable -
           // Обрабатываем конструкцию: ((Math.min(Math.max(value, bottom), top) - bottom) / sp….
           ((Math.min(Math.max(value, bottom), top) - bottom) / span) * usable;
+        // — разделитель логических блоков —
+
+        // Лёгкая сетка придаёт графику глубину, не перетягивая внимание.
+        // Объявляем переменную gridLines .
+        const gridLines = height >= 32 ? 2 : 1;
+        // Обрабатываем конструкцию: context.save();.
+        context.save();
+        // Обрабатываем конструкцию: context.strokeStyle = withAlpha(getPingColor(average), 0.08);.
+        context.strokeStyle = withAlpha(getPingColor(average), 0.08);
+        // Обрабатываем конструкцию: context.lineWidth = 1;.
+        context.lineWidth = 1;
+        // Запускаем цикл с инициализацией, условием и шагом.
+        for (let index = 1; index <= gridLines; index += 1) {
+          // Обрабатываем конструкцию: const y = (height / (gridLines + 1)) * index.
+          const y = (height / (gridLines + 1)) * index;
+          // Обрабатываем конструкцию: context.beginPath();.
+          context.beginPath();
+          // Обрабатываем конструкцию: context.moveTo(0, y);.
+          context.moveTo(0, y);
+          // Обрабатываем конструкцию: context.lineTo(width, y);.
+          context.lineTo(width, y);
+          // Обрабатываем конструкцию: context.stroke();.
+          context.stroke();
+          // Закрываем текущий блок.
+        }
+        // Обрабатываем конструкцию: context.restore();.
+        context.restore();
+        // — разделитель логических блоков —
+
+        // Опорная линия среднего значения: график читается без подписи.
+        // Объявляем переменную averageY .
+        const averageY = toY(average);
+        // Обрабатываем конструкцию: context.save();.
+        context.save();
+        // Обрабатываем конструкцию: context.setLineDash([3, 4]);.
+        context.setLineDash([3, 4]);
+        // Обрабатываем конструкцию: context.beginPath();.
+        context.beginPath();
+        // Обрабатываем конструкцию: context.moveTo(0, averageY);.
+        context.moveTo(0, averageY);
+        // Обрабатываем конструкцию: context.lineTo(width, averageY);.
+        context.lineTo(width, averageY);
+        // Обрабатываем конструкцию: context.strokeStyle = withAlpha(getPingColor(average), 0.25);.
+        context.strokeStyle = withAlpha(getPingColor(average), 0.25);
+        // Обрабатываем конструкцию: context.lineWidth = 1;.
+        context.lineWidth = 1;
+        // Обрабатываем конструкцию: context.stroke();.
+        context.stroke();
+        // Обрабатываем конструкцию: context.restore();.
+        context.restore();
         // — разделитель логических блоков —
 
         // Обрабатываем конструкцию: let segment: { x: number; y: number }[] = [].

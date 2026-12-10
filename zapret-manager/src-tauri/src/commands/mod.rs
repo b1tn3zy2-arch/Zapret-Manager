@@ -92,6 +92,8 @@ pub mod system;
 pub mod traffic_probe;
 // Выполняем операцию: pub mod tray;.
 pub mod tray;
+// Выполняем операцию: pub mod app_updater;.
+pub mod app_updater;
 // Выполняем операцию: pub mod updater;.
 pub mod updater;
 // Выполняем операцию: pub mod updater_apply;.
@@ -104,6 +106,8 @@ pub mod updater_download;
 pub mod updater_install;
 // Выполняем операцию: pub mod updater_manifest;.
 pub mod updater_manifest;
+// Выполняем операцию: pub mod service_config;.
+pub mod service_config;
 // Выполняем операцию: pub mod user_dialogs;.
 pub mod user_dialogs;
 // Выполняем операцию: pub mod user_files;.
@@ -132,7 +136,6 @@ pub mod vpn_wireguard;
 pub mod vpn_xray;
 // Выполняем операцию: pub mod vpn_xray_config;.
 pub mod vpn_xray_config;
-// Выполняем операцию: pub mod window;.
-pub mod window;
+
 // Выполняем операцию: pub mod winws;.
 pub mod winws;

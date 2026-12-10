@@ -26,6 +26,8 @@ import Modal from "@/components/ui/Modal";
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/lib/constants.
 import { APP_NAME } from "@/lib/constants";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { speedS } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/lib/resources.
 import { formatResourceVersion } from "@/lib/resources";
 // Импортируем зависимости из модуля @/types.
@@ -44,8 +46,6 @@ export interface FirstRunModalProps {
 }
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const ENTRY_TRANSITION = { duration: 0.4, ease: [0.16, ….
-const ENTRY_TRANSITION = { duration: 0.4, ease: [0.16, 1, 0.3, 1] } as const;
 // — разделитель логических блоков —
 
 // Объявляем функцию FirstRunModal.
@@ -95,7 +95,7 @@ function FirstRunModal({ open, report, onStart }: FirstRunModalProps) {
           // Обрабатываем конструкцию: animate.
           animate={{ opacity: 1, scale: 1 }}
           // Обрабатываем конструкцию: transition.
-          transition={ENTRY_TRANSITION}
+          transition={{ duration: speedS(0.4), ease: [0.16, 1, 0.3, 1] }}
           // Обрабатываем конструкцию: className.
           className="bg-accent-primary/15 flex size-20 items-center justify-center rounded-2xl"
           // Продолжаем выражение.

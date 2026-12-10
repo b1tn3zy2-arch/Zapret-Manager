@@ -471,6 +471,7 @@ pub fn to_data_uri(bytes: &[u8], extension: &str) -> AppResult<String> {
         mime_for(bytes, extension),
         // Выполняем операцию: BASE64.encode(bytes).
         BASE64.encode(bytes) // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     ))
     // Закрываем блок.
 }
@@ -780,6 +781,7 @@ pub fn pick_folder_cover(dir: &Path) -> Option<PathBuf> {
                 }
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }

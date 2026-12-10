@@ -317,14 +317,11 @@ fn validate_ipv6(value: &str) -> AppResult<String> {
         // Закрываем блок.
     }
 
-    // Проверяем условие: value.
-    if value
-        // Выполняем операцию: .chars().
-        .chars()
-        // Выполняем операцию: .all(|character| character.is_ascii_hexdigit() || chara.
-        .all(|character| character.is_ascii_hexdigit() || character == ':' || character == '%')
-    // Выполняем операцию: {.
-    {
+    // Исправление: прежняя проверка пропускала любой набор hex/':'/'%'
+    // (например `::::`, `%%`, `::1%`) и не проверяла структуру адреса.
+    // Теперь валидируем настоящий IPv6 через `std::net::Ipv6Addr`.
+    // Проверяем условие: value.parse::<std::net::Ipv6Addr>().
+    if value.parse::<std::net::Ipv6Addr>().is_ok() {
         // Возвращаем результат из функции.
         return Ok(value.to_string());
         // Закрываем блок.

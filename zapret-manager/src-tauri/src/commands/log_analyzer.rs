@@ -313,6 +313,7 @@ fn describe(code: DiagnosticCode, game_name: &str, ports: &[u16]) -> (String, St
             format!(
                 // Выполняем операцию: "Античит не пускает запуск: достигнут лимит одновременн.
                 "Античит не пускает запуск: достигнут лимит одновременных сессий ({game_name})." // Закрываем выражение или коллекцию.
+                                                                                                 // Закрываем выражение или список аргументов.
             ),
             // Выполняем операцию: "Сеть тут ни при чём — EasyAntiCheat успешно скачал мод.
             "Сеть тут ни при чём — EasyAntiCheat успешно скачал модуль и только \
@@ -333,6 +334,7 @@ fn describe(code: DiagnosticCode, game_name: &str, ports: &[u16]) -> (String, St
                 // Выполняем операцию: "GameLift ходит по UDP. Проверьте, что порты {port_list.
                 "GameLift ходит по UDP. Проверьте, что порты {port_list} \
                  перехватываются стратегией, и запустите игру с включённым обходом." // Закрываем выражение или коллекцию.
+                                                                                     // Закрываем выражение или список аргументов.
             ),
             // Закрываем выражение или коллекцию.
         ),
@@ -505,6 +507,7 @@ mod tests {
             detect("error: eac authorization failed for this session"),
             // Выполняем операцию: Some(DiagnosticCode::EacAuthFailed).
             Some(DiagnosticCode::EacAuthFailed) // Закрываем выражение или коллекцию.
+                                                // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -519,6 +522,7 @@ mod tests {
             detect("result websocket_connect_failure_timeout"),
             // Выполняем операцию: Some(DiagnosticCode::GameliftTimeout).
             Some(DiagnosticCode::GameliftTimeout) // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -567,6 +571,7 @@ mod tests {
             detect("launcher finished with: 301, 'too many instances'"),
             // Выполняем операцию: Some(DiagnosticCode::EacInstanceLimit).
             Some(DiagnosticCode::EacInstanceLimit) // Закрываем выражение или коллекцию.
+                                                   // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

@@ -124,6 +124,7 @@ impl SubscriptionMeta {
                 }
                 // Выполняем операцию: _ => {}.
                 _ => {} // Закрываем блок.
+                        // Закрываем блок.
             }
             // Закрываем блок.
         }
@@ -868,34 +869,46 @@ pub fn validate_subscription_url(url: &str) -> AppResult<String> {
 
     // Защита от SSRF: подписка не должна указывать во внутреннюю
     // сеть или на служебные адреса.
-    // Проверяем условие: let Ok(parsed) = Url::parse(trimmed) {.
-    if let Ok(parsed) = Url::parse(trimmed) {
-        // Проверяем условие: let Some(host) = parsed.host_str() {.
-        if let Some(host) = parsed.host_str() {
-            // Проверяем условие: !is_public_host(host) {.
-            if !is_public_host(host) {
-                // Возвращаем результат из функции.
-                return Err(AppError::custom(
-                    // Выполняем операцию: "Ссылка подписки не должна указывать во внутреннюю сеть.
-                    "Ссылка подписки не должна указывать во внутреннюю сеть",
-                    // Закрываем выражение или коллекцию.
-                ));
-                // Закрываем блок.
-            }
+    // Исправление: если URL не разобрался — отклоняем, а не пропускаем
+    // проверки (`if let Ok(...)`). Раньше `Url::parse`-ошибка возвращала `Ok`.
+    // Выбираем вариант по значению.
+    match Url::parse(trimmed) {
+        // Проверяем условие: parsed.
+        Ok(parsed) => {
+            // Проверяем условие: let Some(host) = parsed.host_str() {.
+            if let Some(host) = parsed.host_str() {
+                // Проверяем условие: !is_public_host(host) {.
+                if !is_public_host(host) {
+                    // Возвращаем результат из функции.
+                    return Err(AppError::custom(
+                        // Выполняем операцию: "Ссылка подписки не должна указывать во внутреннюю сеть.
+                        "Ссылка подписки не должна указывать во внутреннюю сеть",
+                        // Закрываем выражение или коллекцию.
+                    ));
+                    // Закрываем блок.
+                }
 
-            // Проверяем условие: !is_maxima_subscription_host(host) {.
-            if !is_maxima_subscription_host(host) {
-                // Возвращаем результат из функции.
-                return Err(AppError::custom(
-                    // Выполняем операцию: "Подписка принимается только от Maxima VPS",.
-                    "Подписка принимается только от Maxima VPS",
-                    // Закрываем выражение или коллекцию.
-                ));
+                // Проверяем условие: !is_maxima_subscription_host(host) {.
+                if !is_maxima_subscription_host(host) {
+                    // Возвращаем результат из функции.
+                    return Err(AppError::custom(
+                        // Выполняем операцию: "Подписка принимается только от Maxima VPS",.
+                        "Подписка принимается только от Maxima VPS",
+                        // Закрываем выражение или коллекцию.
+                    ));
+                    // Закрываем блок.
+                }
                 // Закрываем блок.
             }
             // Закрываем блок.
         }
-        // Закрываем блок.
+        // Выполняем операцию: Err(_) => {.
+        Err(_) => {
+            // Возвращаем результат из функции.
+            return Err(AppError::custom("Ссылка подписки не разобрана"));
+            // Закрываем блок.
+        } // Закрываем блок.
+          // Закрываем блок.
     }
 
     // Выполняем операцию: Ok(trimmed.to_string()).
@@ -910,13 +923,87 @@ pub fn body_size_ok(len: usize) -> bool {
     // Закрываем блок.
 }
 
-/// Скачивает подписку и отдаёт серверы вместе с метаданными.
+/// Email владельца подписки из заголовка `Content-Disposition`.
 ///
-/// Метаданные читаются до чтения тела: структура ответа от
-/// пользователя не зависит, и полезную информацию нельзя потерять на
-/// том, что список серверов не разобрался.
-// Выполняем операцию: pub async fn fetch_subscription_payload(url: &str) -> A.
-pub async fn fetch_subscription_payload(url: &str) -> AppResult<SubscriptionPayload> {
+/// Панель Maxima отдаёт `attachment; filename="i-grafovi@list.ru"`.
+/// Этот адрес — логин аккаунта: по нему создаётся платёж сброса
+/// трафика. Поддерживается и `filename*=UTF-8''...` на случай
+/// не-ASCII адреса.
+// Объявляем функцию parse_subscription_email.
+pub fn parse_subscription_email(raw: &str) -> Option<String> {
+    // Объявляем переменную lower .
+    let lower = raw.to_ascii_lowercase();
+    // Объявляем переменную value .
+    let value = if let Some(index) = lower.find("filename*=") {
+        // Объявляем переменную tail .
+        let tail = raw[index + "filename*=".len()..]
+            // Выполняем операцию: .split(';').
+            .split(';')
+            // Выполняем операцию: .next().
+            .next()
+            // Выполняем операцию: .unwrap_or_default().
+            .unwrap_or_default()
+            // Выполняем операцию: .trim();.
+            .trim();
+        // Объявляем переменную encoded .
+        let encoded = tail
+            // Выполняем операцию: .split_once("''").
+            .split_once("''")
+            // Выполняем операцию: .map(|(_, value)| value).
+            .map(|(_, value)| value)
+            // Выполняем операцию: .unwrap_or(tail);.
+            .unwrap_or(tail);
+        // Выполняем операцию: percent_decode(encoded).
+        percent_decode(encoded)
+        // Закрываем блок.
+    } else {
+        // Объявляем переменную index .
+        let index = lower.find("filename=")?;
+        // Объявляем переменную tail .
+        let tail = raw[index + "filename=".len()..].trim_start();
+
+        // Выполняем операцию: if let Some(unquoted) = tail.strip_prefix('"') {.
+        if let Some(unquoted) = tail.strip_prefix('"') {
+            // Выполняем операцию: unquoted.split('"').next().unwrap_or_default().to_string().
+            unquoted.split('"').next().unwrap_or_default().to_string()
+            // Закрываем блок.
+        } else {
+            // Выполняем операцию: tail.split(';').next().unwrap_or_default().trim().to_string().
+            tail.split(';')
+                // Выполняем операцию: .next().
+                .next()
+                // Выполняем операцию: .unwrap_or_default().
+                .unwrap_or_default()
+                // Выполняем операцию: .trim().
+                .trim()
+                // Выполняем операцию: .to_string().
+                .to_string()
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    };
+
+    // Объявляем переменную email .
+    let email = value.trim().to_string();
+
+    // Проверяем условие: email.contains('@') && !email.chars().any(char::is_whitespace) {.
+    if email.contains('@') && !email.chars().any(char::is_whitespace) {
+        // Возвращаем результат из функции.
+        return Some(email);
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: None.
+    None
+    // Закрываем блок.
+}
+
+/// Достаёт email аккаунта из заголовков подписки.
+///
+/// Скачивается только начало ответа: тело для этой задачи не нужно,
+/// но `Content-Disposition` появляется лишь у полноценного GET.
+// Объявляем функцию fetch_subscription_email.
+pub async fn fetch_subscription_email(url: &str) -> AppResult<String> {
     // Объявляем переменную url .
     let url = validate_subscription_url(url)?;
 
@@ -926,8 +1013,10 @@ pub async fn fetch_subscription_payload(url: &str) -> AppResult<SubscriptionPayl
         .timeout(std::time::Duration::from_secs(10))
         // Выполняем операцию: .user_agent(SUBSCRIPTION_USER_AGENT).
         .user_agent(SUBSCRIPTION_USER_AGENT)
-        // Выполняем операцию: .default_headers(reqwest::header::HeaderMap::new()).
-        .default_headers(reqwest::header::HeaderMap::new())
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить панель подписки в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .map_err(|error| AppError::custom(format!("HTTP клиент .
@@ -952,6 +1041,78 @@ pub async fn fetch_subscription_payload(url: &str) -> AppResult<SubscriptionPayl
             "Сервер подписки ответил {}",
             // Выполняем операцию: response.status().as_u16().
             response.status().as_u16() // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
+        )));
+        // Закрываем блок.
+    }
+
+    // Объявляем переменную email .
+    let email = response
+        // Выполняем операцию: .headers().
+        .headers()
+        // Выполняем операцию: .get("content-disposition").
+        .get("content-disposition")
+        // Выполняем операцию: .and_then(|value| value.to_str().ok()).
+        .and_then(|value| value.to_str().ok())
+        // Выполняем операцию: .and_then(parse_subscription_email);.
+        .and_then(parse_subscription_email);
+
+    // Выполняем операцию: email.ok_or_else(|| AppError::custom(.
+    email.ok_or_else(|| {
+        // Выполняем операцию: AppError::custom("Подписка не содержит email аккаунта Maxima").
+        AppError::custom("Подписка не содержит email аккаунта Maxima")
+        // Закрываем блок.
+    })
+    // Закрываем блок.
+}
+
+/// Скачивает подписку и отдаёт серверы вместе с метаданными.
+///
+/// Метаданные читаются до чтения тела: структура ответа от
+/// пользователя не зависит, и полезную информацию нельзя потерять на
+/// том, что список серверов не разобрался.
+// Выполняем операцию: pub async fn fetch_subscription_payload(url: &str) -> A.
+pub async fn fetch_subscription_payload(url: &str) -> AppResult<SubscriptionPayload> {
+    // Объявляем переменную url .
+    let url = validate_subscription_url(url)?;
+
+    // Объявляем переменную client .
+    let client = reqwest::Client::builder()
+        // Выполняем операцию: .timeout(std::time::Duration::from_secs(10)).
+        .timeout(std::time::Duration::from_secs(10))
+        // Выполняем операцию: .user_agent(SUBSCRIPTION_USER_AGENT).
+        .user_agent(SUBSCRIPTION_USER_AGENT)
+        // Выполняем операцию: .default_headers(reqwest::header::HeaderMap::new()).
+        .default_headers(reqwest::header::HeaderMap::new())
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить панель подписки в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
+        // Выполняем операцию: .build().
+        .build()
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("HTTP клиент .
+        .map_err(|error| AppError::custom(format!("HTTP клиент не создан: {error}")))?;
+
+    // Объявляем переменную response .
+    let response = client
+        // Выполняем операцию: .get(&url).
+        .get(&url)
+        // Выполняем операцию: .send().
+        .send()
+        // Выполняем операцию: .await.
+        .await
+        // Выполняем операцию: .map_err(|error| AppError::custom(format!("Подписка нед.
+        .map_err(|error| AppError::custom(format!("Подписка недоступна: {error}")))?;
+
+    // Проверяем условие: !response.status().is_success() {.
+    if !response.status().is_success() {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom(format!(
+            // Выполняем операцию: "Сервер подписки ответил {}",.
+            "Сервер подписки ответил {}",
+            // Выполняем операцию: response.status().as_u16().
+            response.status().as_u16() // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

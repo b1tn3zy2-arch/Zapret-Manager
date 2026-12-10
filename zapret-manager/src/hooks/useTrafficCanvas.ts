@@ -41,7 +41,7 @@ import {
 // Импортируем зависимости из модуля @/lib/smoothPath.
 import { buildAreaPath, buildSmoothPath } from "@/lib/smoothPath";
 // Импортируем зависимости из модуля @/lib/trafficUtils.
-import { computeMax } from "@/lib/trafficUtils";
+import { computeMax, formatSpeed } from "@/lib/trafficUtils";
 // Импортируем зависимости из модуля @/types.
 import type { TrafficKey, TrafficPoint } from "@/types";
 // — разделитель логических блоков —
@@ -74,6 +74,10 @@ export interface UseTrafficCanvasResult {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   // Обрабатываем конструкцию: currentValue.
   currentValue: number;
+  // Среднее значение за видимое окно.
+  averageValue: number;
+  // Пиковое значение за видимое окно.
+  peakValue: number;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
@@ -82,6 +86,8 @@ export interface UseTrafficCanvasResult {
 const HORIZONTAL_LINES = 4;
 // Обрабатываем конструкцию: const VERTICAL_LINES = 5.
 const VERTICAL_LINES = 5;
+// Нижняя полоса для подписей оси времени.
+const AXIS_BOTTOM = 18;
 // — разделитель логических блоков —
 
 // Объявляем функцию withAlpha.
@@ -220,16 +226,32 @@ function drawFrame(
   maxValue: number
   // Закрываем выражение или список аргументов.
 ): void {
+  // Высота области графика без полосы подписей.
+  const chartHeight = height - AXIS_BOTTOM;
   // Обрабатываем конструкцию: context.
   context.font = "10px Inter, sans-serif";
   // Обрабатываем конструкцию: context.
-  context.textBaseline = "top";
-  // Обрабатываем конструкцию: context.
   context.fillStyle = TRAFFIC_AXIS_COLOR;
-  // Обрабатываем конструкцию: context.
-  context.fillText(`${Math.round(maxValue)}`, 4, 4);
-  // Обрабатываем конструкцию: context.
-  context.fillText("0", 4, height - 14);
+  // — разделитель логических блоков —
+
+  // Верхняя граница шкалы — уже в человеческих единицах.
+  context.textBaseline = "top";
+  // Выполняем операцию: context.textAlign = "left".
+  context.textAlign = "left";
+  // Выполняем операцию: context.fillText(formatSpeed(maxValue), 4, 4).
+  context.fillText(formatSpeed(maxValue), 4, 4);
+  // — разделитель логических блоков —
+
+  // Середина шкалы помогает оценить высоту без наведения.
+  context.textBaseline = "middle";
+  // Выполняем операцию: context.fillText(formatSpeed(maxValue / 2), 4, chartHeight / 2.
+  context.fillText(formatSpeed(maxValue / 2), 4, chartHeight / 2);
+  // — разделитель логических блоков —
+
+  // Ноль и время — в отдельной нижней полосе, чтобы не перекрывать кривую.
+  context.textBaseline = "top";
+  // Выполняем операцию: context.fillText("0", 4, chartHeight + 4).
+  context.fillText("0", 4, chartHeight + 4);
   // Обрабатываем конструкцию: context.
   context.textAlign = "right";
   // Обрабатываем конструкцию: context.
@@ -239,7 +261,25 @@ function drawFrame(
     // Обрабатываем конструкцию: width.
     width - 4,
     // Обрабатываем конструкцию: height.
-    height - 14
+    chartHeight + 4
+    // Закрываем выражение или список аргументов.
+  );
+  // — разделитель логических блоков —
+
+  // Начало окна: столько секунд назад.
+  context.textAlign = "center";
+  // Выполняем операцию: context.fillText(.
+  context.fillText(
+    // Обрабатываем конструкцию: translateKey.
+    translateKey("monitor.chart.ago", {
+      // Обрабатываем конструкцию: seconds.
+      seconds: Math.round((MONITOR_INTERVAL_MS * MONITOR_BUFFER_SIZE) / 1000),
+      // Закрываем текущий блок.
+    }),
+    // Обрабатываем конструкцию: width.
+    width / 2,
+    // Обрабатываем конструкцию: height.
+    chartHeight + 4
     // Закрываем выражение или список аргументов.
   );
   // Обрабатываем конструкцию: context.
@@ -312,8 +352,12 @@ export function useTrafficCanvas({
   const maxRef = useRef(0);
   // Обрабатываем конструкцию: const valueRef = useRef(0).
   const valueRef = useRef(0);
+  // Обрабатываем конструкцию: const statsRef = useRef({ average: 0, peak: 0 }).
+  const statsRef = useRef({ average: 0, peak: 0 });
   // Обрабатываем конструкцию: const [currentValue, setCurrentValue] = useState(0).
   const [currentValue, setCurrentValue] = useState(0);
+  // Обрабатываем конструкцию: const [chartStats, setChartStats] = useState({ average: 0….
+  const [chartStats, setChartStats] = useState({ average: 0, peak: 0 });
   // Обрабатываем конструкцию: const scale = useDpiScale().
   const scale = useDpiScale();
   // Обрабатываем конструкцию: const { reduced: reducedMotion } = useMotionPreference(….
@@ -404,6 +448,14 @@ export function useTrafficCanvas({
 
       // Обрабатываем конструкцию: lastFrame.
       lastFrame = time;
+
+      // Страница скрыта другим разделом — не рисуем, но буфер
+      // монитора продолжает наполняться в фоне.
+      if (canvas.offsetParent === null) {
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
       // — разделитель логических блоков —
 
       // Обрабатываем конструкцию: const points = buffer.current.
@@ -520,12 +572,38 @@ export function useTrafficCanvas({
 
       // Обрабатываем конструкцию: const scaleValue = maxRef.current || 1.
       const scaleValue = maxRef.current || 1;
+
+      // Среднее и пик считаем по тому же сглаженному ряду, что и линию.
+      let total = 0;
+      // Объявляем переменную peak .
+      let peak = 0;
+      // Обрабатываем конструкцию: for (const value of smoothed) {.
+      for (const value of smoothed) {
+        // Обрабатываем конструкцию: total.
+        total += value;
+        // Обрабатываем конструкцию: peak.
+        peak = Math.max(peak, value);
+        // Закрываем текущий блок.
+      }
+      // Выполняем операцию: statsRef.current =.
+      statsRef.current =
+        // Выполняем операцию: smoothed.length > 0.
+        smoothed.length > 0
+          ? // Продолжаем предыдущую конструкцию.
+            // Выводим текстовое содержимое в JSX.
+            { average: total / smoothed.length, peak }
+          : // Продолжаем предыдущую конструкцию.
+            // Выводим текстовое содержимое в JSX.
+            { average: 0, peak: 0 };
+
+      // Высота области графика без полосы подписей.
+      const chartHeight = height - AXIS_BOTTOM;
       // Обрабатываем конструкцию: const step = width / (MONITOR_BUFFER_SIZE - 1).
       const step = width / (MONITOR_BUFFER_SIZE - 1);
-      // Обрабатываем конструкцию: const toY = (value: number): number => height - (Math.m….
+      // Обрабатываем конструкцию: const toY = (value: number): number => chartHeight - (….
       const toY = (value: number): number =>
-        // Обрабатываем конструкцию: height.
-        height - (Math.min(value, scaleValue) / scaleValue) * height;
+        // Обрабатываем конструкцию: chartHeight.
+        chartHeight - (Math.min(value, scaleValue) / scaleValue) * chartHeight;
       // Обрабатываем конструкцию: const chart = smoothed .map((value, index) => { const a….
       const chart = smoothed
         // Продолжаем цепочку вызовов.
@@ -551,13 +629,38 @@ export function useTrafficCanvas({
       // Обрабатываем конструкцию: context.
       context.clearRect(0, 0, width, height);
       // Обрабатываем конструкцию: drawGrid.
-      drawGrid(context, width, height);
-      // Обрабатываем конструкцию: drawFrame.
-      drawFrame(context, width, height, scaleValue);
+      drawGrid(context, width, chartHeight);
+
+      // Линия среднего за окно: тонкая, чтобы не спорить с кривой.
+      if (statsRef.current.average > 0) {
+        // Объявляем переменную averageY .
+        const averageY = toY(statsRef.current.average);
+        // Обрабатываем конструкцию: context.save();.
+        context.save();
+        // Обрабатываем конструкцию: context.setLineDash([4, 5]);.
+        context.setLineDash([4, 5]);
+        // Обрабатываем конструкцию: context.strokeStyle = withAlpha(color, 0.22);.
+        context.strokeStyle = withAlpha(color, 0.22);
+        // Обрабатываем конструкцию: context.lineWidth = 1;.
+        context.lineWidth = 1;
+        // Обрабатываем конструкцию: context.beginPath();.
+        context.beginPath();
+        // Обрабатываем конструкцию: context.moveTo(0, averageY);.
+        context.moveTo(0, averageY);
+        // Обрабатываем конструкцию: context.lineTo(width, averageY);.
+        context.lineTo(width, averageY);
+        // Обрабатываем конструкцию: context.stroke();.
+        context.stroke();
+        // Обрабатываем конструкцию: context.restore();.
+        context.restore();
+        // Закрываем текущий блок.
+      }
       // — разделитель логических блоков —
 
       // Проверяем бизнес-условие: chart.length < 2.
       if (chart.length < 2) {
+        // Даже без кривой оставляем шкалу и подписи.
+        drawFrame(context, width, height, scaleValue);
         // Завершаем функцию без возвращаемого значения.
         return;
         // Закрываем текущий блок.
@@ -567,15 +670,15 @@ export function useTrafficCanvas({
       // Обрабатываем конструкцию: const areaPath = new Path2D( buildAreaPath(chart, heigh….
       const areaPath = new Path2D(
         // Обрабатываем конструкцию: buildAreaPath.
-        buildAreaPath(chart, height, CHART_SMOOTH_TENSION)
+        buildAreaPath(chart, chartHeight, CHART_SMOOTH_TENSION)
         // Закрываем выражение или список аргументов.
       );
       // Обрабатываем конструкцию: const linePath = new Path2D(buildSmoothPath(chart, CHAR….
       const linePath = new Path2D(buildSmoothPath(chart, CHART_SMOOTH_TENSION));
       // — разделитель логических блоков —
 
-      // Обрабатываем конструкцию: const fill = context.createLinearGradient(0, 0, 0, heig….
-      const fill = context.createLinearGradient(0, 0, 0, height);
+      // Обрабатываем конструкцию: const fill = context.createLinearGradient(0, 0, 0, chartHeight).
+      const fill = context.createLinearGradient(0, 0, 0, chartHeight);
       // Обрабатываем конструкцию: fill.
       fill.addColorStop(0, withAlpha(color, 0.32));
       // Обрабатываем конструкцию: fill.
@@ -628,6 +731,9 @@ export function useTrafficCanvas({
         );
         // Закрываем текущий блок.
       }
+
+      // Подписи рисуем последними, чтобы заливка их не перекрывала.
+      drawFrame(context, width, height, scaleValue);
       // Закрываем текущий блок.
     };
     // — разделитель логических блоков —
@@ -652,8 +758,19 @@ export function useTrafficCanvas({
   useEffect(() => {
     // Обрабатываем конструкцию: const timer = window.setInterval(() => { setCurrentValu….
     const timer = window.setInterval(() => {
+      // Скрытая страница не перерисовывается: цифры обновятся при возврате.
+      const canvas = canvasRef.current;
+      // Проверяем условие: if (canvas === null || canvas.offsetParent === null) {.
+      if (canvas === null || canvas.offsetParent === null) {
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
+
       // Обрабатываем конструкцию: setCurrentValue.
       setCurrentValue(valueRef.current);
+      // Среднее и пик обновляем тем же тиком, что и текущую скорость.
+      setChartStats({ ...statsRef.current });
       // Закрываем текущий блок.
     }, MONITOR_LABEL_REFRESH_MS);
     // — разделитель логических блоков —
@@ -665,11 +782,21 @@ export function useTrafficCanvas({
       // Закрываем текущий блок.
     };
     // Закрываем текущий блок.
-  }, []);
+  }, [canvasRef]);
   // — разделитель логических блоков —
 
-  // Возвращаем результат: { canvasRef, currentValue }.
-  return { canvasRef, currentValue };
+  // Возвращаем результат: { canvasRef, currentValue, averageValue, peakValue }.
+  return {
+    // Обрабатываем конструкцию: canvasRef.
+    canvasRef,
+    // Обрабатываем конструкцию: currentValue.
+    currentValue,
+    // Обрабатываем конструкцию: averageValue.
+    averageValue: chartStats.average,
+    // Обрабатываем конструкцию: peakValue.
+    peakValue: chartStats.peak,
+    // Закрываем текущий блок.
+  };
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —

@@ -58,6 +58,10 @@ function DangerZone() {
   const [danger, setDanger] = useState<DangerAction | null>(null);
   // Обрабатываем конструкцию: const [confirm, setConfirm] = useState().
   const [confirm, setConfirm] = useState("");
+  // Идёт ли уже опасная операция: кнопка подтверждения блокируется,
+  // повторный клик не запускает вторую копию действия.
+  // Обрабатываем конструкцию: const [busy, setBusy] = useState(false).
+  const [busy, setBusy] = useState(false);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const open = (action: DangerAction): void => { setDange….
@@ -88,6 +92,9 @@ function DangerZone() {
       return;
       // Закрываем текущий блок.
     }
+
+    // Обрабатываем конструкцию: setBusy.
+    setBusy(true);
     // — разделитель логических блоков —
 
     // Проверяем бизнес-условие: danger === reset.
@@ -114,6 +121,13 @@ function DangerZone() {
           message: t("settings.common.resetFailed"),
           // Закрываем текущий блок.
         });
+        // Сброс в файл не ушёл: «успеха» не имитируем, файл не перезачитываем.
+        // Обрабатываем конструкцию: setBusy.
+        setBusy(false);
+        // Обрабатываем конструкцию: close.
+        close();
+        // Завершаем функцию без возвращаемого значения.
+        return;
         // Закрываем текущий блок.
       }
       // — разделитель логических блоков —
@@ -242,6 +256,8 @@ function DangerZone() {
         });
         // — разделитель логических блоков —
 
+        // Обрабатываем конструкцию: setBusy.
+        setBusy(false);
         // Обрабатываем конструкцию: close.
         close();
         // — разделитель логических блоков —
@@ -252,12 +268,16 @@ function DangerZone() {
       }
       // — разделитель логических блоков —
 
+      // Обрабатываем конструкцию: setBusy.
+      setBusy(false);
       // Завершаем функцию без возвращаемого значения.
       return;
       // Закрываем текущий блок.
     }
     // — разделитель логических блоков —
 
+    // Обрабатываем конструкцию: setBusy.
+    setBusy(false);
     // Обрабатываем конструкцию: close.
     close();
     // Закрываем текущий блок.
@@ -411,7 +431,7 @@ function DangerZone() {
           // Обрабатываем конструкцию: <>.
           <>
             {/* Выводим текстовое содержимое в JSX. */}
-            <Button variant="ghost" onClick={close}>
+            <Button variant="ghost" disabled={busy} onClick={close}>
               {/* Выводим текстовое содержимое в JSX. */}
               {t("settings.common.cancel")}
               {/* Выводим текстовое содержимое в JSX. */}
@@ -420,8 +440,10 @@ function DangerZone() {
             <Button
               // Обрабатываем конструкцию: variant.
               variant="danger"
+              // Обрабатываем конструкцию: loading.
+              loading={busy}
               // Обрабатываем конструкцию: disabled.
-              disabled={confirm !== DANGER_CONFIRM}
+              disabled={busy || confirm !== DANGER_CONFIRM}
               // Обрабатываем конструкцию: onClick.
               onClick={() => {
                 // Обрабатываем конструкцию: void confirmDanger().

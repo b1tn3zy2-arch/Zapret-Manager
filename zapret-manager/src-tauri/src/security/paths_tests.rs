@@ -85,6 +85,7 @@ fn test_strategy_id_rejects_unsafe_ids() {
             validate_strategy_id(id).is_err(),
             // Выполняем операцию: "id «{id}» должен быть отклонён".
             "id «{id}» должен быть отклонён" // Закрываем выражение или коллекцию.
+                                             // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -147,6 +148,7 @@ fn test_safe_filename_rejects_traversal_and_specials() {
             safe_filename(name).is_err(),
             // Выполняем операцию: "имя «{name}» должно быть отклонено".
             "имя «{name}» должно быть отклонено" // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -241,6 +243,7 @@ fn test_is_within_compares_components() {
         Path::new(r"C:\a\b\..\..\secret"),
         // Выполняем операцию: Path::new(r"C:\a\b").
         Path::new(r"C:\a\b") // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     ));
     // Выполняем операцию: assert!(!is_within(Path::new(r"C:\a\b"), Path::new("")).
     assert!(!is_within(Path::new(r"C:\a\b"), Path::new("")));
@@ -257,6 +260,7 @@ fn test_strip_extended_prefix() {
         strip_extended_prefix(PathBuf::from(r"\\?\C:\zapret")),
         // Выполняем операцию: PathBuf::from(r"C:\zapret").
         PathBuf::from(r"C:\zapret") // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -264,6 +268,7 @@ fn test_strip_extended_prefix() {
         strip_extended_prefix(PathBuf::from(r"\\?\UNC\server\share")),
         // Выполняем операцию: PathBuf::from(r"\\server\share").
         PathBuf::from(r"\\server\share") // Закрываем выражение или коллекцию.
+                                         // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -271,6 +276,7 @@ fn test_strip_extended_prefix() {
         strip_extended_prefix(PathBuf::from(r"C:\plain")),
         // Выполняем операцию: PathBuf::from(r"C:\plain").
         PathBuf::from(r"C:\plain") // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -326,6 +332,7 @@ fn test_validate_strategy_file_enforces_root() {
         validate_strategy_file(&outside_bat, Some(&root)).is_err(),
         // Выполняем операцию: "файл вне корня отклоняется".
         "файл вне корня отклоняется" // Закрываем выражение или коллекцию.
+                                     // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .

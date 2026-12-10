@@ -1,7 +1,7 @@
 {
   "name": "zapret-manager",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -22,7 +22,7 @@
     "lint:i18n": "node scripts/i18n-check.mjs",
     "lint:release": "node scripts/check-release-metadata.mjs",
     "lint:css": "node scripts/check-ui-css.mjs",
-    "release:check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:dead && pnpm lint:i18n && pnpm lint:css && pnpm lint:release && pnpm test && cargo test --manifest-path src-tauri/Cargo.toml && pnpm cargo:check",
+    "release:check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:dead && pnpm lint:i18n && pnpm lint:css && pnpm lint:release && pnpm test && cargo test --manifest-path src-tauri/Cargo.toml && pnpm cargo:check && pnpm cargo:clippy",
     "lint:bundle": "node scripts/check-bundle-links.mjs",
     "release:check:full": "pnpm release:check && pnpm e2e && pnpm build:check && pnpm lint:bundle && pnpm tauri build",
     "lint": "eslint .",
@@ -38,6 +38,7 @@
     "bump": "node scripts/bump-version.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "cargo:check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "cargo:clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
     "audit:rust": "cargo audit --file src-tauri/Cargo.lock --deny warnings",
     "audit:js": "pnpm audit --audit-level=high",
     "icons:build": "node scripts/build-icons.mjs",

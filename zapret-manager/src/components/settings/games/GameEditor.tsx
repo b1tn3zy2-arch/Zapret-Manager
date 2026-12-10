@@ -1,3 +1,5 @@
+// Импортируем зависимости из модуля react.
+import { useEffect, useRef, useState } from "react";
 // Импортируем зависимости из модуля lucide-react.
 import { Download, Upload } from "lucide-react";
 // — разделитель логических блоков —
@@ -64,6 +66,38 @@ export default function GameEditor({
 }: GameEditorProps) {
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
+  // Черновик портов строками: очистка поля не должна удалять строку
+  // редактора (сохранённые порты — только числа, пустая строка туда
+  // не помещается, поэтому список ведём локально и коммитим валидное).
+  // Обрабатываем конструкцию: const [portDraft, setPortDraft] = useState<string[]>(() => game.ports.map(String)).
+  const [portDraft, setPortDraft] = useState<string[]>(
+    () =>
+      // Обрабатываем конструкцию: game.ports.map(String).
+      game.ports.map(String)
+    // Закрываем выражение или список аргументов.
+  );
+  // Порты, которые черновик в последний раз закоммитил в стор: их
+  // изменение извне (импорт) означает пересинхронизацию черновика.
+  // Обрабатываем конструкцию: const committedPorts = useRef<number[]>(game.ports).
+  const committedPorts = useRef<number[]>(game.ports);
+  // Обрабатываем конструкцию: useEffect.
+  useEffect(() => {
+    // Обрабатываем конструкцию: const expected = committedPorts.current.
+    const expected = committedPorts.current;
+    // Обрабатываем конструкцию: const same = expected.length === game.ports.length && expected.every((port, index) => port === game.ports[index]).
+    const same =
+      expected.length === game.ports.length &&
+      expected.every((port, index) => port === game.ports[index]);
+    // Проверяем бизнес-условие: !same.
+    if (!same) {
+      // Обрабатываем конструкцию: setPortDraft.
+      setPortDraft(game.ports.map(String));
+      // Обрабатываем конструкцию: committedPorts.
+      committedPorts.current = game.ports;
+      // Закрываем блок.
+    }
+    // Закрываем текущий блок.
+  }, [game.ports]);
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <div className=flex flex-col gap-4 pt-3> <Input label….
@@ -149,19 +183,27 @@ export default function GameEditor({
         // Обрабатываем конструкцию: emptyMessage.
         emptyMessage={t("settings.games.noPorts")}
         // Обрабатываем конструкцию: items.
-        items={game.ports.map(String)}
+        items={portDraft}
         // Обрабатываем конструкцию: validate.
         validate={validatePort}
         // Обрабатываем конструкцию: onChange.
         onChange={(items) => {
+          // Строки черновика сохраняем как есть: строка не пропадает
+          // при очистке поля, в стор уходят только конечные числа.
+          // Обрабатываем конструкцию: setPortDraft.
+          setPortDraft(items);
+          // Обрабатываем конструкцию: const ports = items.
+          const ports = items
+            // Продолжаем цепочку вызовов.
+            .map((item) => Number.parseInt(item, 10))
+            // Продолжаем цепочку вызовов.
+            .filter((port) => Number.isFinite(port));
+          // Обрабатываем конструкцию: committedPorts.
+          committedPorts.current = ports;
           // Обрабатываем конструкцию: onChange.
           onChange({
             // Обрабатываем конструкцию: ports.
-            ports: items
-              // Продолжаем цепочку вызовов.
-              .map((item) => Number.parseInt(item, 10))
-              // Продолжаем цепочку вызовов.
-              .filter((port) => Number.isFinite(port)),
+            ports,
             // Закрываем текущий блок.
           });
           // Закрываем текущий блок.

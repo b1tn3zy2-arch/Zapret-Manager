@@ -1,5 +1,5 @@
 // Импортируем зависимости из модуля @/components/ui.
-import { Card, Text } from "@/components/ui";
+import { Button, Card, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/lib/systemInfo.
 import { formatOsLabel } from "@/lib/systemInfo";
 // Импортируем зависимости из модуля @/i18n.
@@ -14,12 +14,23 @@ export interface AboutSystemCardProps {
   info: SystemInfo | null;
   // Обрабатываем конструкцию: t.
   t: Translate;
+  // Ошибка загрузки системы: null означает «ещё грузится», строка — сбой.
+  // Обрабатываем конструкцию: error.
+  error?: string | null;
+  // Повторный запрос системной информации.
+  // Обрабатываем конструкцию: onRetry.
+  onRetry?: (() => void) | undefined;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
-export default function AboutSystemCard({ info, t }: AboutSystemCardProps) {
+export default function AboutSystemCard({
+  info,
+  t,
+  error,
+  onRetry,
+}: AboutSystemCardProps) {
   // Обрабатываем конструкцию: const rows = info === null ? [] : [ [t(about.os), forma….
   const rows =
     // Обрабатываем конструкцию: info.
@@ -34,6 +45,12 @@ export default function AboutSystemCard({ info, t }: AboutSystemCardProps) {
           [t("about.os"), formatOsLabel(info)],
           // Открываем массив.
           [t("about.arch"), info.arch],
+          // Открываем массив.
+          [t("about.webview"), info.webviewVersion],
+          // Открываем массив.
+          [t("about.tauri"), info.tauriVersion],
+          // Открываем массив.
+          [t("about.rust"), info.rustVersion],
           // Закрываем массив или список.
         ];
   // — разделитель логических блоков —
@@ -52,13 +69,44 @@ export default function AboutSystemCard({ info, t }: AboutSystemCardProps) {
 
       {/* Выводим текстовое содержимое в JSX. */}
       {rows.length === 0 ? (
-        // Обрабатываем конструкцию: <Text variant=body size=sm className=text-text-tertiary….
-        <Text variant="body" size="sm" className="text-text-tertiary">
-          {/* Выводим текстовое содержимое в JSX. */}
-          {t("about.systemLoading")}
-          {/* Выводим текстовое содержимое в JSX. */}
-        </Text>
+        // Сбой загрузки показываем сразу с повтором: вечная «загрузка»
+        // при ошибке выглядела как зависшее приложение.
+        // Обрабатываем конструкцию: error !== null && error !== undefined.
+        error !== null && error !== undefined ? (
+          // Обрабатываем конструкцию: <div className=flex flex-col items-start gap-2>.
+          <div className="flex flex-col items-start gap-2">
+            {/* Выводим текстовое содержимое в JSX. */}
+            <Text variant="body" size="sm" className="text-accent-danger">
+              {/* Выводим текстовое содержимое в JSX. */}
+              {error}
+              {/* Выводим текстовое содержимое в JSX. */}
+            </Text>
+            {/* Выводим текстовое содержимое в JSX. */}
+            {onRetry !== undefined ? (
+              // Обрабатываем конструкцию: <Button.
+              <Button size="sm" variant="secondary" onClick={onRetry}>
+                {/* Выводим текстовое содержимое в JSX. */}
+                {t("common.retry")}
+                {/* Выводим текстовое содержимое в JSX. */}
+              </Button>
+            ) : // Закрываем выражение или список аргументов.
+            // Продолжаем предыдущую конструкцию.
+            null}
+            {/* Выводим текстовое содержимое в JSX. */}
+          </div>
+        ) : (
+          // Обрабатываем конструкцию: <Text variant=body size=sm className=text-text-tertiary….
+          <Text variant="body" size="sm" className="text-text-tertiary">
+            {/* Выводим текстовое содержимое в JSX. */}
+            {t("about.systemLoading")}
+            {/* Выводим текстовое содержимое в JSX. */}
+          </Text>
+        )
       ) : (
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
+        // Закрываем выражение или список аргументов.
         // Продолжаем предыдущую конструкцию.
         // Закрываем выражение или список аргументов.
         // Обрабатываем конструкцию: <dl className=flex flex-col gap-2>.

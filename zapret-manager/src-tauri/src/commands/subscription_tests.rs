@@ -57,6 +57,7 @@ fn test_matrix_covers_every_plan_and_device_count() {
         matrix.prices.len(),
         // Выполняем операцию: matrix.plans.len() * MAX_DEVICES as usize.
         matrix.plans.len() * MAX_DEVICES as usize // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
     );
 
     // Перебираем элементы коллекции.
@@ -79,6 +80,7 @@ fn test_matrix_covers_every_plan_and_device_count() {
                 plan.id,
                 // Выполняем операцию: devices.
                 devices // Закрываем выражение или коллекцию.
+                        // Закрываем выражение или список аргументов.
             );
             // Закрываем блок.
         }
@@ -360,6 +362,7 @@ fn test_subscription_info_serializes_to_frontend_shape() {
             // Выполняем операцию: "trafficUsedGb".
             "trafficUsedGb" // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -398,6 +401,7 @@ fn test_tariff_matrix_serializes_to_frontend_shape() {
         plan_keys,
         // Выполняем операцию: vec!["basePrice", "days", "highlight", "id", "months"].
         vec!["basePrice", "days", "highlight", "id", "months"] // Закрываем выражение или коллекцию.
+                                                               // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную price .

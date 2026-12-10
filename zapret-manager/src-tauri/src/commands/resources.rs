@@ -8,9 +8,15 @@ use tauri::{AppHandle, Manager};
 use crate::commands::resources_core::{
     // Выполняем операцию: is_binary, manifest_keys_sorted, target_path, Resources.
     is_binary,
+    // Выполняем операцию: is_engine.
+    is_engine,
+    // Выполняем операцию: manifest_keys_sorted.
     manifest_keys_sorted,
+    // Выполняем операцию: target_path.
     target_path,
+    // Выполняем операцию: ResourcesManifest.
     ResourcesManifest,
+    // Выполняем операцию: ZAPRET_SUBDIR.
     ZAPRET_SUBDIR,
     // Закрываем блок.
 };
@@ -18,10 +24,15 @@ use crate::commands::resources_core::{
 use crate::commands::resources_fs::{
     // Выполняем операцию: collect_files, copy_entries, emit_progress, CopyEntry, .
     collect_files,
+    // Выполняем операцию: copy_entries.
     copy_entries,
+    // Выполняем операцию: emit_progress.
     emit_progress,
+    // Выполняем операцию: CopyEntry.
     CopyEntry,
+    // Выполняем операцию: STAGE_FINALIZING.
     STAGE_FINALIZING,
+    // Выполняем операцию: STAGE_STRATEGIES.
     STAGE_STRATEGIES,
     // Выполняем операцию: STAGE_ZAPRET,.
     STAGE_ZAPRET,
@@ -53,6 +64,26 @@ pub fn app_dir(app: &AppHandle) -> AppResult<PathBuf> {
     // Закрываем блок.
 }
 
+// Объявляем функцию is_engine_source.
+fn is_engine_source(source: &Path) -> bool {
+    // Объявляем переменную text .
+    let text = source
+        // Выполняем операцию: .to_string_lossy().
+        .to_string_lossy()
+        // Выполняем операцию: .replace('\\', "/").
+        .replace('\\', "/")
+        // Выполняем операцию: .to_ascii_lowercase().
+        .to_ascii_lowercase();
+
+    // Выполняем операцию: text.contains("/zapret/bin/").
+    text.contains("/zapret/bin/")
+        // Выполняем операцию: || text.contains("/zapret/lua/").
+        || text.contains("/zapret/lua/")
+        // Выполняем операцию: || text.ends_with("/zapret/service.bat").
+        || text.ends_with("/zapret/service.bat")
+    // Закрываем блок.
+}
+
 // Выполняем операцию: pub async fn copy_zapret_tree(app: &AppHandle, resource.
 pub async fn copy_zapret_tree(app: &AppHandle, resources: &Path, target: &Path) -> AppResult<u64> {
     // Объявляем переменную src .
@@ -80,8 +111,11 @@ pub async fn copy_zapret_tree(app: &AppHandle, resources: &Path, target: &Path) 
     let entries: Vec<CopyEntry> = entries
         // Выполняем операцию: .into_iter().
         .into_iter()
-        // Выполняем операцию: .filter(|entry| !entry.target.exists()).
-        .filter(|entry| !entry.target.exists())
+        // Служебные файлы движка (bin/lua/service.bat) перезаписываются
+        // даже если уже есть: иначе после обновления пакета остаются
+        // старые winws.exe и lua от прошлой версии.
+        // Выполняем операцию: .filter(|entry| !entry.target.exists() || is_engine_source(&entry.source)).
+        .filter(|entry| !entry.target.exists() || is_engine_source(&entry.source))
         // Выполняем операцию: .collect();.
         .collect();
 
@@ -131,15 +165,27 @@ pub fn app_version(app: &AppHandle) -> String {
 
 // Объявляем функцию user_owned.
 pub fn user_owned(key: &str) -> bool {
-    // Выполняем операцию: key.starts_with("zapret/lists/") || key.starts_with("za.
-    key.starts_with("zapret/lists/") || key.starts_with("zapret/outlast/")
+    // В zapret пользовательские дополнения списков живут в *-user.txt,
+    // а базовые файлы приходят с пакетом: их нужно обновлять вместе
+    // с движком, иначе новые lua работают со старыми списками.
+    // Проверяем условие: key.starts_with("zapret/lists/") {.
+    if key.starts_with("zapret/lists/") {
+        // Возвращаем результат из функции.
+        return key.to_ascii_lowercase().contains("-user.");
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: key.starts_with("zapret/outlast/").
+    key.starts_with("zapret/outlast/")
     // Закрываем блок.
 }
 
 // Объявляем функцию always_overwrite.
 fn always_overwrite(key: &str) -> bool {
-    // Выполняем операцию: is_binary(key).
-    is_binary(key)
+    // Служебные файлы движка не являются пользовательскими:
+    // их правки не должны мешать обновлению пакета.
+    // Выполняем операцию: is_engine(key) || is_binary(key).
+    is_engine(key) || is_binary(key)
     // Закрываем блок.
 }
 
@@ -172,6 +218,7 @@ pub async fn smart_update(
         backed_up,
         // Выполняем операцию: backup.display().
         backup.display() // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную keys .

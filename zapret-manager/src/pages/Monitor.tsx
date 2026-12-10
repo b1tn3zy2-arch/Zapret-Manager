@@ -239,14 +239,6 @@ export default function Monitor() {
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}
-      <motion.div variants={itemVariants}>
-        {/* Выводим текстовое содержимое в JSX. */}
-        <PingMonitor />
-        {/* Выводим текстовое содержимое в JSX. */}
-      </motion.div>
-      {/* — разделитель логических блоков — */}
-
-      {/* Выводим текстовое содержимое в JSX. */}
       <motion.div
         // Обрабатываем конструкцию: variants.
         variants={itemVariants}
@@ -286,6 +278,14 @@ export default function Monitor() {
           canvasRef={outboundRef}
           // Продолжаем выражение.
         />
+        {/* Выводим текстовое содержимое в JSX. */}
+      </motion.div>
+      {/* — разделитель логических блоков — */}
+
+      {/* Пинг — после графиков: скорость видна первой. */}
+      <motion.div variants={itemVariants}>
+        {/* Выводим текстовое содержимое в JSX. */}
+        <PingMonitor />
         {/* Выводим текстовое содержимое в JSX. */}
       </motion.div>
       {/* Выводим текстовое содержимое в JSX. */}

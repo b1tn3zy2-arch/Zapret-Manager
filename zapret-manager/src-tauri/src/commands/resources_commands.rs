@@ -8,10 +8,15 @@ use tauri::AppHandle;
 use crate::commands::resources::{
     // Выполняем операцию: app_dir, app_version, copy_configs_tree, copy_zapret_tr.
     app_dir,
+    // Выполняем операцию: app_version.
     app_version,
+    // Выполняем операцию: copy_configs_tree.
     copy_configs_tree,
+    // Выполняем операцию: copy_zapret_tree.
     copy_zapret_tree,
+    // Выполняем операцию: smart_update.
     smart_update,
+    // Выполняем операцию: user_owned.
     user_owned,
     // Закрываем блок.
 };
@@ -19,22 +24,37 @@ use crate::commands::resources::{
 use crate::commands::resources_core::{
     // Выполняем операцию: check_integrity, is_binary, is_installed, manifest_keys.
     check_integrity,
+    // Выполняем операцию: is_binary.
     is_binary,
+    // Выполняем операцию: is_engine.
+    is_engine,
+    // Выполняем операцию: is_installed.
     is_installed,
+    // Выполняем операцию: manifest_keys_sorted.
     manifest_keys_sorted,
+    // Выполняем операцию: read_manifest.
     read_manifest,
+    // Выполняем операцию: read_marker.
     read_marker,
     // Выполняем операцию: target_path, verify_file_hash, write_marker, InitReport.
     target_path,
+    // Выполняем операцию: verify_file_hash.
     verify_file_hash,
+    // Выполняем операцию: write_marker.
     write_marker,
+    // Выполняем операцию: InitReport.
     InitReport,
+    // Выполняем операцию: IntegrityReport.
     IntegrityReport,
+    // Выполняем операцию: ResourcesManifest.
     ResourcesManifest,
     // Выполняем операцию: RestoreReport, APP_SUBDIRS, MANIFEST_FILE, ZAPRET_SUBDI.
     RestoreReport,
+    // Выполняем операцию: APP_SUBDIRS.
     APP_SUBDIRS,
+    // Выполняем операцию: MANIFEST_FILE.
     MANIFEST_FILE,
+    // Выполняем операцию: ZAPRET_SUBDIR.
     ZAPRET_SUBDIR,
     // Закрываем блок.
 };
@@ -42,9 +62,13 @@ use crate::commands::resources_core::{
 use crate::commands::resources_fs::{
     // Выполняем операцию: count_strategies, emit_progress, ensure_app_dirs, resou.
     count_strategies,
+    // Выполняем операцию: emit_progress.
     emit_progress,
+    // Выполняем операцию: ensure_app_dirs.
     ensure_app_dirs,
+    // Выполняем операцию: resources_dir.
     resources_dir,
+    // Выполняем операцию: strategies_dir.
     strategies_dir,
     // Выполняем операцию: STAGE_FINALIZING,.
     STAGE_FINALIZING,
@@ -57,57 +81,57 @@ use crate::error::{AppError, AppResult};
 
 /// Имена стратегий прошлых релизов.
 ///
-/// В 1.0.0 файлы переименованы в стабильную схему `general-NN-*` и
-/// добавляются только из пакета; старые варианты, прибывшие с апдейтом или
-/// ручным копированием, не должны ни попадать в коллекцию, ни занимать место
-/// рядом с актуальными. `outlast-trials.bat` в списке отсутствует — он
-/// усиливается приложением и остаётся пользовательским файлом.
+/// В пакете 2.0.0 стратегии называются `general (ALT…)` и
+/// `general.bat`; файлы старой схемы `general-NN-*` из 1.10.3 больше
+/// не нужны и только мешают запуску: их `lua`/`lists` уже не
+/// совпадают с новым набором. Список точечный — пользовательские
+/// `outlast-trials.bat` и чужие файлы не затрагиваются.
 // Объявляем константу LEGACY_STRATEGY_FILENAMES.
 static LEGACY_STRATEGY_FILENAMES: &[&str] = &[
-    // Выполняем операцию: "general.bat",.
-    "general.bat",
-    // Выполняем операцию: "general (EXP).bat",.
-    "general (EXP).bat",
-    // Выполняем операцию: "general (ALT).bat",.
-    "general (ALT).bat",
-    // Выполняем операцию: "general (ALT2).bat",.
-    "general (ALT2).bat",
-    // Выполняем операцию: "general (ALT3).bat",.
-    "general (ALT3).bat",
-    // Выполняем операцию: "general (ALT4).bat",.
-    "general (ALT4).bat",
-    // Выполняем операцию: "general (ALT5).bat",.
-    "general (ALT5).bat",
-    // Выполняем операцию: "general (ALT6).bat",.
-    "general (ALT6).bat",
-    // Выполняем операцию: "general (ALT7).bat",.
-    "general (ALT7).bat",
-    // Выполняем операцию: "general (ALT8).bat",.
-    "general (ALT8).bat",
-    // Выполняем операцию: "general (ALT9).bat",.
-    "general (ALT9).bat",
-    // Выполняем операцию: "general (ALT10).bat",.
-    "general (ALT10).bat",
-    // Выполняем операцию: "general (ALT11).bat",.
-    "general (ALT11).bat",
-    // Выполняем операцию: "general (ALT12).bat",.
-    "general (ALT12).bat",
-    // Выполняем операцию: "general (ALT13).bat",.
-    "general (ALT13).bat",
-    // Выполняем операцию: "general (SIMPLE FAKE).bat",.
-    "general (SIMPLE FAKE).bat",
-    // Выполняем операцию: "general (SIMPLE FAKE ALT).bat",.
-    "general (SIMPLE FAKE ALT).bat",
-    // Выполняем операцию: "general (SIMPLE FAKE ALT2).bat",.
-    "general (SIMPLE FAKE ALT2).bat",
-    // Выполняем операцию: "general (FAKE TLS AUTO).bat",.
-    "general (FAKE TLS AUTO).bat",
-    // Выполняем операцию: "general (FAKE TLS AUTO ALT).bat",.
-    "general (FAKE TLS AUTO ALT).bat",
-    // Выполняем операцию: "general (FAKE TLS AUTO ALT2).bat",.
-    "general (FAKE TLS AUTO ALT2).bat",
-    // Выполняем операцию: "general (FAKE TLS AUTO ALT3).bat",.
-    "general (FAKE TLS AUTO ALT3).bat",
+    // Выполняем операцию: "general-00-baseline.bat",.
+    "general-00-baseline.bat",
+    // Выполняем операцию: "general-01-alt.bat",.
+    "general-01-alt.bat",
+    // Выполняем операцию: "general-02-alt.bat",.
+    "general-02-alt.bat",
+    // Выполняем операцию: "general-03-alt.bat",.
+    "general-03-alt.bat",
+    // Выполняем операцию: "general-04-alt.bat",.
+    "general-04-alt.bat",
+    // Выполняем операцию: "general-05-alt.bat",.
+    "general-05-alt.bat",
+    // Выполняем операцию: "general-06-alt.bat",.
+    "general-06-alt.bat",
+    // Выполняем операцию: "general-07-alt.bat",.
+    "general-07-alt.bat",
+    // Выполняем операцию: "general-08-alt.bat",.
+    "general-08-alt.bat",
+    // Выполняем операцию: "general-09-alt.bat",.
+    "general-09-alt.bat",
+    // Выполняем операцию: "general-10-alt.bat",.
+    "general-10-alt.bat",
+    // Выполняем операцию: "general-11-alt.bat",.
+    "general-11-alt.bat",
+    // Выполняем операцию: "general-12-alt.bat",.
+    "general-12-alt.bat",
+    // Выполняем операцию: "general-13-alt.bat",.
+    "general-13-alt.bat",
+    // Выполняем операцию: "general-14-experimental.bat",.
+    "general-14-experimental.bat",
+    // Выполняем операцию: "general-15-simple-fake.bat",.
+    "general-15-simple-fake.bat",
+    // Выполняем операцию: "general-16-simple-fake-alt.bat",.
+    "general-16-simple-fake-alt.bat",
+    // Выполняем операцию: "general-17-simple-fake-alt2.bat",.
+    "general-17-simple-fake-alt2.bat",
+    // Выполняем операцию: "general-18-faketls-auto.bat",.
+    "general-18-faketls-auto.bat",
+    // Выполняем операцию: "general-19-faketls-auto-alt.bat",.
+    "general-19-faketls-auto-alt.bat",
+    // Выполняем операцию: "general-20-faketls-auto-alt2.bat",.
+    "general-20-faketls-auto-alt2.bat",
+    // Выполняем операцию: "general-21-faketls-auto-alt3.bat",.
+    "general-21-faketls-auto-alt3.bat",
     // Закрываем выражение или коллекцию.
 ];
 
@@ -213,6 +237,7 @@ pub async fn init_resources(app: AppHandle) -> AppResult<InitReport> {
             });
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Объявляем переменную marker .
@@ -356,6 +381,7 @@ async fn ensure_vpn_core(app: &AppHandle) -> bool {
             false
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Выполняем операцию: ready || vpn_xray::core_healthy().
@@ -416,8 +442,10 @@ async fn self_heal_missing(
 
         // Объявляем переменную broken .
         let broken = if destination.is_file() {
-            // Выполняем операцию: is_binary(&key) && !verify_file_hash(&destination, expe.
-            is_binary(&key) && !verify_file_hash(&destination, expected)
+            // Служебные файлы движка сверяем по хешу, как и бинарники:
+            // старый service.bat или lua несовместим с новым пакетом.
+            // Выполняем операцию: (is_engine(&key) || is_binary(&key)) && !verify_file_hash(&destination, expected).
+            (is_engine(&key) || is_binary(&key)) && !verify_file_hash(&destination, expected)
         // Закрываем блок.
         } else {
             // Выполняем операцию: true.
@@ -501,6 +529,14 @@ pub async fn restore_bundled_strategies(app: AppHandle) -> AppResult<RestoreRepo
     let target = app_dir(&app)?;
     // Объявляем переменную manifest .
     let manifest = read_manifest(&resources)?;
+    // Объявляем переменную strategies .
+    let strategies = strategies_dir(&target);
+
+    // Старые стратегии прошлых схем не должны оставаться рядом
+    // с восстановленным пакетом: иначе в списке снова 46 карточек.
+    // Выполняем операцию: cleanup_legacy_strategies(&strategies);.
+    cleanup_legacy_strategies(&strategies);
+
     // Объявляем переменную restored .
     let mut restored = 0usize;
     // Объявляем переменную skipped .
@@ -553,6 +589,11 @@ pub async fn restore_bundled_strategies(app: AppHandle) -> AppResult<RestoreRepo
         // Закрываем блок.
     }
 
+    // Служебные файлы движка (bin/lua) не входят в манифест: копируем их
+    // из пакета, чтобы восстановление не смешивало версии.
+    // Выполняем операцию: restored += copy_zapret_tree(&app, &resources, &strategies).await? as usize;.
+    restored += copy_zapret_tree(&app, &resources, &strategies).await? as usize;
+
     // Объявляем переменную strategies .
     let strategies = count_strategies(&strategies_dir(&target));
 
@@ -578,6 +619,24 @@ pub async fn restore_bundled_strategies(app: AppHandle) -> AppResult<RestoreRepo
 #[tauri::command]
 // Выполняем операцию: pub async fn get_resources_version(app: AppHandle) -> A.
 pub async fn get_resources_version(app: AppHandle) -> AppResult<String> {
+    // Версия ресурсов в «О приложении» должна отражать стратегии,
+    // которые реально стоят сейчас, а не только встроенный бандл.
+    // Приоритет у `.version` в app-data `strategies`.
+    if let Ok(target) = app_dir(&app) {
+        // Объявляем переменную strategies .
+        let strategies = crate::commands::resources_fs::strategies_dir(&target);
+        // Объявляем переменную version .
+        let version = crate::commands::updater::read_version(&strategies);
+
+        // Проверяем условие: version != crate::commands::updater::UNKNOWN_VERSION {.
+        if version != crate::commands::updater::UNKNOWN_VERSION {
+            // Выполняем операцию: return Ok(version);.
+            return Ok(version);
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+
     // Объявляем переменную resources .
     let resources = resources_dir(&app)?;
 
@@ -594,6 +653,7 @@ pub async fn get_resources_version(app: AppHandle) -> AppResult<String> {
             Ok(String::new())
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }

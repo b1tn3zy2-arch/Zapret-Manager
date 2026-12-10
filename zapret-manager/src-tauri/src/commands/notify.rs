@@ -121,10 +121,51 @@ pub fn full_title(kind: NotificationKind, title: &str) -> String {
     // Закрываем блок.
 }
 
+/// Экранирует служебные символы строки уведомления.
+///
+/// Исправление: `title`/`body` могут содержать `\`, `:`, `|`, которые
+/// разделяют поля. Раньше это ломало разбор `parseNotify`. Теперь
+/// `\`→`\\`, `:`→`\:`, `|`→`\|`. `kind` безопасен.
+// Объявляем функцию escape_notify_field.
+pub fn escape_notify_field(value: &str) -> String {
+    // Объявляем переменную out .
+    let mut out = String::with_capacity(value.len());
+    // Перебираем элементы коллекции.
+    for character in value.chars() {
+        // Выбираем вариант по значению.
+        match character {
+            // Выполняем операцию: '\\' => out.push_str("\\\\"),.
+            '\\' => out.push_str("\\\\"),
+            // Выполняем операцию: ':' => out.push_str("\\:"),.
+            ':' => out.push_str("\\:"),
+            // Выполняем операцию: '|' => out.push_str("\\|"),.
+            '|' => out.push_str("\\|"),
+            // Выполняем операцию: other => out.push(other),.
+            other => out.push(other),
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
+    // Выполняем операцию: out.
+    out
+    // Закрываем блок.
+}
+
 // Объявляем функцию emit_event.
 pub fn emit_event(kind: NotificationKind, title: &str, body: &str) -> String {
-    // Выполняем операцию: format!("{NOTIFY_PREFIX}{}:{title}|{body}", kind.as_str.
-    format!("{NOTIFY_PREFIX}{}:{title}|{body}", kind.as_str())
+    // Исправление: экранируем `title`/`body`, чтобы `:` и `|` не ломали протокол.
+    // Выполняем операцию: format!(...).
+    format!(
+        // Выполняем операцию: "{NOTIFY_PREFIX}{}:{}|{}",.
+        "{NOTIFY_PREFIX}{}:{}|{}",
+        // Выполняем операцию: kind.as_str(),.
+        kind.as_str(),
+        // Выполняем операцию: escape_notify_field(title),.
+        escape_notify_field(title),
+        // Выполняем операцию: escape_notify_field(body),.
+        escape_notify_field(body),
+        // Закрываем выражение или коллекцию.
+    )
     // Закрываем блок.
 }
 
@@ -149,6 +190,7 @@ pub fn ensure_permission(app: &AppHandle) -> AppResult<()> {
                 crate::error::AppError::custom(format!(
                     // Выполняем операцию: "Разрешение на уведомления не получено: {error}".
                     "Разрешение на уведомления не получено: {error}" // Закрываем выражение или коллекцию.
+                                                                     // Закрываем выражение или список аргументов.
                 ))
                 // Закрываем блок.
             }),
@@ -208,6 +250,7 @@ pub fn send(app: &AppHandle, title: &str, body: &str, kind: NotificationKind) ->
         Err(error) => Err(crate::error::AppError::custom(format!(
             // Выполняем операцию: "Уведомление не отправлено: {error}".
             "Уведомление не отправлено: {error}" // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
         ))),
         // Закрываем блок.
     }

@@ -72,8 +72,8 @@ export default function AutoConnectBlock({
 }: AutoConnectBlockProps) {
   // Обрабатываем конструкцию: const { t } = useI18n().
   const { t } = useI18n();
-  // Обрабатываем конструкцию: const { disconnect } = useVpnCore().
-  const { disconnect } = useVpnCore();
+  // Обрабатываем конструкцию: const { disconnect, refreshStatus } = useVpnCore().
+  const { disconnect, refreshStatus } = useVpnCore();
   // Обрабатываем конструкцию: const addLog = useLogsStore((state) => state.addLog).
   const addLog = useLogsStore((state) => state.addLog);
   // Обрабатываем конструкцию: const setStatus = useVpnCoreStore((state) => state.setS….
@@ -104,6 +104,12 @@ export default function AutoConnectBlock({
 
   // Обрабатываем конструкцию: const connected = useVpnCoreStore((state) => state.stat….
   const connected = useVpnCoreStore((state) => state.status?.running === true);
+  // Обрабатываем конструкцию: const storedServerName = useVpnCoreStore( (state) => st….
+  const storedServerName = useVpnCoreStore(
+    // Объявляем функцию-обработчик или стрелочную функцию.
+    (state) => state.activeServerName
+    // Закрываем выражение или список аргументов.
+  );
   // Обрабатываем конструкцию: const autoConnectRequest = useVpnCoreStore( (state) => ….
   const autoConnectRequest = useVpnCoreStore(
     // Объявляем функцию-обработчик или стрелочную функцию.
@@ -158,17 +164,41 @@ export default function AutoConnectBlock({
     }
     // — разделитель логических блоков —
 
-    // Проверяем бизнес-условие: connected && serverName !== null && pingMs !== null.
-    if (connected && serverName !== null && pingMs !== null) {
-      // Возвращаем результат: t(dashboard.vpn.autoConnect.connectedTo, { name: server….
-      return t("dashboard.vpn.autoConnect.connectedTo", {
-        // Обрабатываем конструкцию: name.
-        name: serverName,
-        // Обрабатываем конструкцию: ping.
-        ping: pingMs,
-        // Закрываем текущий блок.
-      });
-      // Закрываем текущий блок.
+    // Подключённый туннель — всегда главное состояние кнопки, даже если
+    // локальные имя/пинг этого маунта ещё пустые (после перезапуска):
+    // имя берём из стора, иначе кнопка ложно показывает подсказки.
+    // Проверяем бизнес-условие: connected.
+    if (connected) {
+      // Обрабатываем конструкцию: const name = serverName ?? storedServerName.
+      const name = serverName ?? storedServerName;
+
+      // Проверяем бизнес-условие: name !== null && pingMs !== null.
+      if (name !== null && pingMs !== null) {
+        // Возвращаем результат: t(dashboard.vpn.autoConnect.connectedTo, { name, pin….
+        return t("dashboard.vpn.autoConnect.connectedTo", {
+          // Обрабатываем конструкцию: name.
+          name,
+          // Обрабатываем конструкцию: ping.
+          ping: pingMs,
+          // Закрываем текущий блок.
+        });
+        // Закрываем блок.
+      }
+
+      // Проверяем бизнес-условие: name !== null.
+      if (name !== null) {
+        // Возвращаем результат: t(dashboard.vpn.connectedTo, { name }).
+        return t("dashboard.vpn.connectedTo", {
+          // Обрабатываем конструкцию: name.
+          name,
+          // Закрываем текущий блок.
+        });
+        // Закрываем блок.
+      }
+
+      // Возвращаем результат: t(settings.vpn.heroVpn).
+      return t("settings.vpn.heroVpn");
+      // Закрываем блок.
     }
     // — разделитель логических блоков —
 
@@ -210,6 +240,8 @@ export default function AutoConnectBlock({
     pingMs,
     // Обрабатываем конструкцию: serverName.
     serverName,
+    // Обрабатываем конструкцию: storedServerName.
+    storedServerName,
     // Обрабатываем конструкцию: subscriptionRequired.
     subscriptionRequired,
     // Обрабатываем конструкцию: t.
@@ -284,8 +316,16 @@ export default function AutoConnectBlock({
 
   // Обрабатываем конструкцию: const handleClick = useCallback(async (): Promise<void>….
   const handleClick = useCallback(async (): Promise<void> => {
-    // Проверяем бизнес-условие: connected.
-    if (connected) {
+    // Свежий статус перед решением: стор мог отстать от факта
+    // (туннель поднят из трея), и клик ушёл бы в ветку подключения
+    // вместо отключения.
+    // Ожидаем завершение асинхронной операции await refreshStatus().
+    await refreshStatus();
+    // Обрабатываем конструкцию: const isRunningNow = useVpnCoreStore.getState().status?.
+    const isRunningNow = useVpnCoreStore.getState().status?.running === true;
+
+    // Проверяем бизнес-условие: isRunningNow.
+    if (isRunningNow) {
       // Сохраняем пояснение разработчика: // Повторное нажатие отключает: отдельной кнопки не нужно.
       // Повторное нажатие отключает: отдельной кнопки не нужно.
       // Ожидаем завершение асинхронной операции await disconnect().
@@ -382,10 +422,10 @@ export default function AutoConnectBlock({
   }, [
     // Обрабатываем конструкцию: addLog.
     addLog,
-    // Обрабатываем конструкцию: connected.
-    connected,
     // Обрабатываем конструкцию: disconnect.
     disconnect,
+    // Обрабатываем конструкцию: refreshStatus.
+    refreshStatus,
     // Обрабатываем конструкцию: isConnecting.
     isConnecting,
     // Обрабатываем конструкцию: onConnected.

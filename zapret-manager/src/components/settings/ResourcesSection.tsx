@@ -60,20 +60,26 @@ function ResourcesSection() {
     setError(null);
     // — разделитель логических блоков —
 
-    // Обрабатываем конструкцию: const result = await checkIntegrity().
-    const result = await checkIntegrity();
-    // — разделитель логических блоков —
-
-    // Проверяем бизнес-условие: result === null.
-    if (result === null) {
+    // Пробуем выполнить блок с обработкой ошибок.
+    try {
+      // Обрабатываем конструкцию: const result = await checkIntegrity().
+      const result = await checkIntegrity();
+      // Проверяем бизнес-условие: result === null.
+      if (result === null) {
+        // Обрабатываем конструкцию: setError.
+        setError(t("settings.resources.checkFailed"));
+        // Закрываем текущий блок.
+      }
+      // Закрываем текущий блок.
+    } catch (caught) {
       // Обрабатываем конструкцию: setError.
-      setError(t("settings.resources.check"));
+      setError(toErrorMessage(caught));
+      // Закрываем текущий блок.
+    } finally {
+      // Обрабатываем конструкцию: setBusy.
+      setBusy(null);
       // Закрываем текущий блок.
     }
-    // — разделитель логических блоков —
-
-    // Обрабатываем конструкцию: setBusy.
-    setBusy(null);
     // Закрываем текущий блок.
   };
   // — разделитель логических блоков —

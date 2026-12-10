@@ -6,6 +6,8 @@ import { useMotionValue, useSpring, type MotionValue } from "framer-motion";
 
 // Импортируем зависимости из модуля @/lib/constants.
 import { CARD_TILT_SPRING } from "@/lib/constants";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { scaledSpring } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/lib/cardTilt.
 import {
   // Подключаем именованный импорт buildGlowGradient.
@@ -104,12 +106,19 @@ export function useCardTilt(
   const rawGlow = useMotionValue(buildGlowGradient(50, 50, glowColor));
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const rotateX = useSpring(rawRotateX, CARD_TILT_SPRING).
-  const rotateX = useSpring(rawRotateX, CARD_TILT_SPRING);
-  // Обрабатываем конструкцию: const rotateY = useSpring(rawRotateY, CARD_TILT_SPRING).
-  const rotateY = useSpring(rawRotateY, CARD_TILT_SPRING);
-  // Обрабатываем конструкцию: const glow = useSpring(rawGlow, { stiffness: 320, dampi….
-  const glow = useSpring(rawGlow, { stiffness: 320, damping: 30 });
+  // Пружины масштабируются настройкой скорости: наклон следует за курсором
+  // с той же скоростью, что и остальные анимации приложения.
+  // Обрабатываем конструкцию: const tiltSpring = scaledSpring(CARD_TILT_SPRING.stiffness, CARD_TILT_SPRING.damping).
+  const tiltSpring = scaledSpring(
+    CARD_TILT_SPRING.stiffness,
+    CARD_TILT_SPRING.damping
+  );
+  // Обрабатываем конструкцию: const rotateX = useSpring(rawRotateX, tiltSpring).
+  const rotateX = useSpring(rawRotateX, tiltSpring);
+  // Обрабатываем конструкцию: const rotateY = useSpring(rawRotateY, tiltSpring).
+  const rotateY = useSpring(rawRotateY, tiltSpring);
+  // Обрабатываем конструкцию: const glow = useSpring(rawGlow, scaledSpring(380, 30)).
+  const glow = useSpring(rawGlow, scaledSpring(380, 30));
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const reset = useCallback(() => { rawRotateX.set(0); ra….

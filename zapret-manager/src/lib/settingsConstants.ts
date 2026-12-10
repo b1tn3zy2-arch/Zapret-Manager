@@ -48,6 +48,16 @@ export const ABOUT_LINKS: readonly AboutLink[] = [
     url: "https://github.com/Flowseal/zapret-discord-youtube",
     // Закрываем текущий блок.
   },
+  // Открываем объектный литерал.
+  {
+    // Обрабатываем конструкцию: id.
+    id: "appRepo",
+    // Обрабатываем конструкцию: labelKey.
+    labelKey: "about.appRepo",
+    // Обрабатываем конструкцию: url.
+    url: "https://github.com/b1tn3zy2-arch/Zapret-Manager",
+    // Закрываем текущий блок.
+  },
   // Закрываем массив или список.
 ];
 // — разделитель логических блоков —

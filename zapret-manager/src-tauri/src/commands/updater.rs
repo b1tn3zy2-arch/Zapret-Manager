@@ -364,13 +364,17 @@ pub fn download_path(version: &str) -> PathBuf {
 }
 
 // Объявляем функцию fetch_latest_release.
-async fn fetch_latest_release(repo: &str) -> AppResult<GitHubRelease> {
+pub async fn fetch_latest_release(repo: &str) -> AppResult<GitHubRelease> {
     // Объявляем переменную client .
     let client = reqwest::Client::builder()
         // Выполняем операцию: .timeout(HTTP_TIMEOUT).
         .timeout(HTTP_TIMEOUT)
         // Выполняем операцию: .user_agent(USER_AGENT).
         .user_agent(USER_AGENT)
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить проверку обновлений в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .map_err(|error| AppError::custom(error.to_string()))?;.
@@ -394,13 +398,19 @@ async fn fetch_latest_release(repo: &str) -> AppResult<GitHubRelease> {
 
     // Проверяем условие: !response.status().is_success() {.
     if !response.status().is_success() {
+        // 404 от GitHub = в репозитории нет опубликованных релизов.
+        // Отдаём понятное сообщение вместо голого кода.
+        let status = response.status().as_u16();
         // Возвращаем результат из функции.
-        return Err(AppError::custom(format!(
-            // Выполняем операцию: "GitHub вернул статус {}",.
-            "GitHub вернул статус {}",
-            // Выполняем операцию: response.status().as_u16().
-            response.status().as_u16() // Закрываем выражение или коллекцию.
-        )));
+        return Err(AppError::custom(if status == 404 {
+            // Выполняем операцию: "В репозитории пока нет опубликованных релизов".to_string().
+            "В репозитории пока нет опубликованных релизов".to_string()
+        // Закрываем блок.
+        } else {
+            // Выполняем операцию: format!("GitHub вернул статус {status}").
+            format!("GitHub вернул статус {status}")
+            // Закрываем блок.
+        }));
         // Закрываем блок.
     }
 
@@ -520,6 +530,7 @@ pub async fn check_for_updates(
             "не требуется"
             // Закрываем блок.
         } // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
 
     // Выполняем операцию: Ok(info).

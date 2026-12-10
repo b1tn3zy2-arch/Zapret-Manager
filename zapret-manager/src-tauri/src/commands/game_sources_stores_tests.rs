@@ -114,6 +114,7 @@ fn test_launch_target_prefers_protected_launcher() {
         target.file_name().and_then(|value| value.to_str()),
         // Выполняем операцию: Some("start_protected_game.exe").
         Some("start_protected_game.exe") // Закрываем выражение или коллекцию.
+                                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

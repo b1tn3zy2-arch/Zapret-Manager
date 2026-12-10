@@ -8,12 +8,17 @@ use tauri::State;
 use crate::commands::resources_fs::validate_strategies_dir;
 // Подключаем модули: crate::commands::updater::UpdateState;.
 use crate::commands::updater::UpdateState;
+// Подключаем модули: crate::process_manager::ProcessManager;.
+use crate::process_manager::ProcessManager;
 // Подключаем модули: crate::commands::updater_backup::{.
 use crate::commands::updater_backup::{
     // Выполняем операцию: list_backups_in, rollback_from, BackupInfo, BACKUP_DIR_.
     list_backups_in,
+    // Выполняем операцию: rollback_from.
     rollback_from,
+    // Выполняем операцию: BackupInfo.
     BackupInfo,
+    // Выполняем операцию: BACKUP_DIR_NAME.
     BACKUP_DIR_NAME,
     // Закрываем блок.
 };
@@ -29,8 +34,8 @@ use crate::commands::updater::write_version;
 
 // Подключаем модули: crate::commands::updater_backup::create_backup;.
 use crate::commands::updater_backup::create_backup;
-// Подключаем модули: crate::security::rate_limit::check_install_update;.
-use crate::security::rate_limit::check_install_update;
+// Подключаем модули: crate::security::rate_limit::{check_install_update, release_install_update};.
+use crate::security::rate_limit::{check_install_update, release_install_update};
 // Подключаем модули: crate::security::sanitize::ensure_cmd_safe_value;.
 use crate::security::sanitize::ensure_cmd_safe_value;
 // Подключаем модули: crate::security::{ensure_size, MAX_ARCHIVE_BYTES};.
@@ -42,6 +47,8 @@ use crate::security::{ensure_size, MAX_ARCHIVE_BYTES};
 pub async fn install_update(
     // Выполняем операцию: app: tauri::AppHandle,.
     app: tauri::AppHandle,
+    // Выполняем операцию: state: State<'_, ProcessManager>,.
+    state: State<'_, ProcessManager>,
     // Выполняем операцию: archive_path: String,.
     archive_path: String,
     // Выполняем операцию: strategies_dir: String,.
@@ -50,16 +57,134 @@ pub async fn install_update(
     version: String,
     // Закрываем выражение или коллекцию.
 ) -> AppResult<InstallReport> {
-    // Выполняем операцию: check_install_update()?;.
-    check_install_update()?;
-
-    // Объявляем переменную dir .
+    // Дешёвые проверки до того, как что-то трогать.
     let dir = validate_strategies_dir(&app, &strategies_dir)?;
     // Объявляем переменную archive .
     let archive = validate_archive_path(&archive_path)?;
 
-    // Выполняем операцию: apply_update(&archive.to_string_lossy(), &dir.to_string.
-    apply_update(&archive.to_string_lossy(), &dir.to_string_lossy(), &version).await
+    // Проверяем условие: !archive.is_file() {.
+    if !archive.is_file() {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom("Скачанный архив не найден"));
+        // Закрываем блок.
+    }
+    // Проверяем условие: !dir.is_dir() {.
+    if !dir.is_dir() {
+        // Возвращаем результат из функции.
+        return Err(AppError::custom("Папка стратегий не найдена"));
+        // Закрываем блок.
+    }
+    // Выполняем операцию: ensure_size(&archive, MAX_ARCHIVE_BYTES, "архив обновле.
+    ensure_size(&archive, MAX_ARCHIVE_BYTES, "архив обновления")?;
+
+    // Лимит защищает от спама установками; неудачная попытка
+    // откатывает свой зачёт и не блокирует повтор.
+    check_install_update()?;
+
+    // Останавливаем winws.exe ДО замены файлов: иначе WinDivert64.sys
+    // держится процессом и замена падает с `os error 32`.
+    let stopped = crate::commands::runner::stop_all_for_update(&app, state.inner()).await;
+    // Проверяем условие: if stopped > 0 {.
+    if stopped > 0 {
+        // Выполняем операцию: tracing::info!("Перед обновлением остановлено процессов winws..
+        tracing::info!("Перед обновлением остановлено процессов winws.exe: {stopped}");
+        // Закрываем блок.
+    }
+
+    // Даём драйверу момент на выгрузку и ждём освобождения `.sys`.
+    wait_for_driver_unlock(&dir, std::time::Duration::from_secs(8));
+
+    // Выполняем операцию: apply_update(...
+    let result = apply_update(&archive.to_string_lossy(), &dir.to_string_lossy(), &version).await;
+    // Сбой установки не «съедает» слот ограничения частоты.
+    if result.is_err() {
+        // Выполняем операцию: release_install_update().
+        release_install_update();
+        // Закрываем блок.
+    }
+    // Возвращаем результат.
+    result
+    // Закрываем блок.
+}
+
+/// Ждёт, пока файлы драйвера (`.sys`) перестанут быть заняты
+/// процессом, держащим их открытыми. Таймаут не ошибка: финальная
+/// копия всё равно повторит попытки.
+// Объявляем функцию wait_for_driver_unlock.
+fn wait_for_driver_unlock(dir: &Path, timeout: std::time::Duration) {
+    // Объявляем переменную deadline .
+    let deadline = std::time::Instant::now() + timeout;
+
+    // Повторяем, пока выполняется условие.
+    loop {
+        // Объявляем переменную locked .
+        let mut locked = Vec::new();
+        // Выполняем операцию: collect_locked_sys(dir, &mut locked);.
+        collect_locked_sys(dir, &mut locked);
+
+        // Проверяем условие: locked.is_empty() {.
+        if locked.is_empty() {
+            // Завершаем функцию без возвращаемого значения.
+            return;
+            // Закрываем блок.
+        }
+        // Проверяем условие: std::time::Instant::now() >= deadline {.
+        if std::time::Instant::now() >= deadline {
+            // Выполняем операцию: tracing::warn!(.
+            tracing::warn!("Файлы драйвера всё ещё заняты: {locked:?}");
+            // Завершаем функцию без возвращаемого значения.
+            return;
+            // Закрываем блок.
+        }
+        // Выполняем операцию: std::thread::sleep(std::time::Duration::from_millis(200));.
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        // Закрываем блок.
+    }
+    // Закрываем блок.
+}
+
+// Объявляем функцию collect_locked_sys.
+fn collect_locked_sys(dir: &Path, out: &mut Vec<PathBuf>) {
+    // Объявляем переменную Ok(entries) .
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем блок.
+    };
+
+    // Перебираем элементы коллекции.
+    for entry in entries.flatten() {
+        // Объявляем переменную path .
+        let path = entry.path();
+
+        // Проверяем условие: path.is_dir() {.
+        if path.is_dir() {
+            // Выполняем операцию: collect_locked_sys(&path, out);.
+            collect_locked_sys(&path, out);
+            // Закрываем блок.
+        } else if path
+            // Выполняем операцию: .extension().
+            .extension()
+            // Выполняем операцию: .and_then(|value| value.to_str()).
+            .and_then(|value| value.to_str())
+            // Выполняем операцию: .is_some_and(|ext| ext.eq_ignore_ascii_case("sys")).
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("sys"))
+        // Выполняем операцию: {.
+        {
+            // Выбираем вариант по значению.
+            match std::fs::OpenOptions::new().write(true).open(&path) {
+                // Выполняем операцию: Ok(_) => {}.
+                Ok(_) => {}
+                // Выполняем операцию: Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}.
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                // Выполняем операцию: Err(_) => out.push(path),.
+                Err(_) => out.push(path),
+                // Закрываем блок.
+            }
+            // Закрываем блок.
+        }
+        // Закрываем блок.
+    }
     // Закрываем блок.
 }
 
@@ -229,9 +354,11 @@ pub fn list_update_backups(
 // Применяем атрибут к следующему объявлению.
 #[tauri::command]
 // Объявляем функцию rollback_update.
-pub fn rollback_update(
+pub async fn rollback_update(
     // Выполняем операцию: app: tauri::AppHandle,.
     app: tauri::AppHandle,
+    // Выполняем операцию: state: State<'_, ProcessManager>,.
+    state: State<'_, ProcessManager>,
     // Выполняем операцию: backup_path: String,.
     backup_path: String,
     // Выполняем операцию: strategies_dir: String,.
@@ -240,6 +367,23 @@ pub fn rollback_update(
 ) -> AppResult<usize> {
     // Объявляем переменную dir .
     let dir = validate_strategies_dir(&app, &strategies_dir)?;
+
+    // Останавливаем winws.exe ДО отката: иначе файлы драйвера в bin
+    // остаются заняты процессом, и копирование падает с `os error 32` —
+    // откат выглядел бы как «ничего не произошло».
+    // Выполняем операцию: let stopped = ....stop_all_for_update(.
+    let stopped = crate::commands::runner::stop_all_for_update(&app, state.inner()).await;
+
+    // Проверяем условие: stopped > 0 {.
+    if stopped > 0 {
+        // Выполняем операцию: tracing::info!(...).
+        tracing::info!("Перед откатом остановлено процессов winws.exe: {stopped}");
+        // Закрываем блок.
+    }
+
+    // Даём драйверу момент на выгрузку и ждём освобождения `.sys`.
+    // Выполняем операцию: wait_for_driver_unlock(&dir, ...).
+    wait_for_driver_unlock(&dir, std::time::Duration::from_secs(8));
 
     // Выполняем операцию: rollback_checked(&backup_path, &dir).
     rollback_checked(&backup_path, &dir)

@@ -108,6 +108,7 @@ pub fn icon_file(dir: &Path, state: TrayState, frame: usize, size: u32) -> PathB
         state.icon_stem(),
         // Выполняем операцию: frame_index(frame).
         frame_index(frame) // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
     ))
     // Закрываем блок.
 }
@@ -165,6 +166,7 @@ pub fn tooltip(state: TrayState, active_strategy: Option<&str>, vpn_name: Option
         super::APP_NAME,
         // Выполняем операцию: state.status_label(active_strategy, vpn_name).
         state.status_label(active_strategy, vpn_name) // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
     )
     // Закрываем блок.
 }
@@ -191,6 +193,7 @@ mod tests {
             icon_file(dir, TrayState::Idle, 0, 32),
             // Выполняем операцию: dir.join("idle-32-1.png").
             dir.join("idle-32-1.png") // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -198,6 +201,7 @@ mod tests {
             icon_file(dir, TrayState::Vpn, 0, 16),
             // Выполняем операцию: dir.join("vpn-16-1.png").
             dir.join("vpn-16-1.png") // Закрываем выражение или коллекцию.
+                                     // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -215,6 +219,7 @@ mod tests {
             icon_file(dir, TrayState::Connecting, 2, 32),
             // Выполняем операцию: dir.join("connecting-32-2.png").
             dir.join("connecting-32-2.png") // Закрываем выражение или коллекцию.
+                                            // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -222,6 +227,7 @@ mod tests {
             icon_file(dir, TrayState::Connecting, 9, 32),
             // Выполняем операцию: dir.join("connecting-32-3.png").
             dir.join("connecting-32-3.png") // Закрываем выражение или коллекцию.
+                                            // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -229,6 +235,7 @@ mod tests {
             icon_file(dir, TrayState::Connecting, 0, 32),
             // Выполняем операцию: dir.join("connecting-32-1.png").
             dir.join("connecting-32-1.png") // Закрываем выражение или коллекцию.
+                                            // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -258,6 +265,7 @@ mod tests {
             tooltip(TrayState::Idle, None, None),
             // Выполняем операцию: format!("{APP_NAME} — Отключено").
             format!("{APP_NAME} — Отключено") // Закрываем выражение или коллекцию.
+                                              // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -265,6 +273,7 @@ mod tests {
             tooltip(TrayState::Vpn, None, Some("Mullvad NL")),
             // Выполняем операцию: format!("{APP_NAME} — VPN: Mullvad NL").
             format!("{APP_NAME} — VPN: Mullvad NL") // Закрываем выражение или коллекцию.
+                                                    // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

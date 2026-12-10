@@ -14,6 +14,10 @@ import {
   getAnimationSpeedFactor,
   // Подключаем именованный импорт interfaceScaleToRoot.
   interfaceScaleToRoot,
+  // Подключаем именованный импорт scaledSpring.
+  scaledSpring,
+  // Подключаем именованный импорт speedS.
+  speedS,
   // Закрываем текущий блок.
 } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
@@ -110,6 +114,37 @@ describe("applyAnimationSpeed", () => {
     applyAnimationSpeed(100);
     // Обрабатываем конструкцию: expect.
     expect(getAnimationSpeedFactor()).toBe(1);
+    // Закрываем текущий блок.
+  });
+  // Закрываем текущий блок.
+});
+// — разделитель логических блоков —
+
+// Обрабатываем конструкцию: describe.
+describe("speedS и scaledSpring", () => {
+  // Обрабатываем конструкцию: it.
+  it("масштабирует длительность и пружину единым множителем настройки", () => {
+    // Обрабатываем конструкцию: applyAnimationSpeed.
+    applyAnimationSpeed(200);
+    // На 200% длительности вдвое короче: фактор 0.5.
+    // Обрабатываем конструкцию: expect.
+    expect(speedS(0.4)).toBeCloseTo(0.2, 10);
+    // Пружина: stiffness делится на фактор², damping — на фактор.
+    // Обрабатываем конструкцию: const spring = scaledSpring(200, 20).
+    const spring = scaledSpring(200, 20);
+    // Обрабатываем конструкцию: expect.
+    expect(spring.stiffness).toBe(800);
+    // Обрабатываем конструкцию: expect.
+    expect(spring.damping).toBe(40);
+    // Обрабатываем конструкцию: expect.
+    expect(spring.type).toBe("spring");
+
+    // Обрабатываем конструкцию: applyAnimationSpeed.
+    applyAnimationSpeed(100);
+    // Обрабатываем конструкцию: expect.
+    expect(speedS(0.4)).toBeCloseTo(0.4, 10);
+    // Обрабатываем конструкцию: expect.
+    expect(scaledSpring(200, 20).stiffness).toBe(200);
     // Закрываем текущий блок.
   });
   // Закрываем текущий блок.

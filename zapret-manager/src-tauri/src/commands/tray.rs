@@ -99,6 +99,15 @@ pub async fn shutdown(app: &tauri::AppHandle) -> AppResult<()> {
         // Закрываем блок.
     }
 
+    // Исправление: при выходе снимаем WireGuard-туннель и восстанавливаем
+    // политику firewall kill-switch, а не оставляем систему без интернета.
+    // Проверяем условие: let Some(vpn_state) = app.try_state::<crate::command.
+    if let Some(vpn_state) = app.try_state::<crate::commands::vpn::VpnState>() {
+        // Объявляем переменную _ .
+        let _ = crate::commands::vpn_switch::disconnect(app, vpn_state.inner()).await;
+        // Закрываем блок.
+    }
+
     // Объявляем переменную killed .
     let killed = crate::commands::runner::kill_winws_for_shutdown().await;
 
@@ -310,6 +319,7 @@ pub async fn tray_menu_action(app: tauri::AppHandle, action: String) -> AppResul
         other => Err(AppError::custom(format!(
             // Выполняем операцию: "Неизвестное действие меню: {other}".
             "Неизвестное действие меню: {other}" // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
         ))),
         // Закрываем блок.
     }

@@ -101,6 +101,7 @@ fn test_install_and_uninstall_arguments() {
             // Выполняем операцию: path.to_string_lossy().to_string().
             path.to_string_lossy().to_string() // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -113,6 +114,7 @@ fn test_install_and_uninstall_arguments() {
             // Выполняем операцию: "mullvad-nl".to_string().
             "mullvad-nl".to_string() // Выполняем операцию: ].
         ] // Закрываем выражение или коллекцию.
+          // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -120,6 +122,7 @@ fn test_install_and_uninstall_arguments() {
         show_arguments("wg0"),
         // Выполняем операцию: vec!["show".to_string(), "wg0".to_string()].
         vec!["show".to_string(), "wg0".to_string()] // Закрываем выражение или коллекцию.
+                                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

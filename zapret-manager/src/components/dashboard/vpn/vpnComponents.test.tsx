@@ -249,6 +249,26 @@ describe("ConnectButton", () => {
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: it.
+  it("не блокирует отключение уже работающего VPN", async () => {
+    // Обрабатываем конструкцию: const onClick = vi.fn().
+    const onClick = vi.fn();
+    // Обрабатываем конструкцию: render.
+    render(<ConnectButton connected disabled {...base} onClick={onClick} />);
+
+    // Ожидаем завершение операции: await userEvent.click(.
+    await userEvent.click(
+      // Выполняем операцию: screen.getByRole("button", { name: "Отключить VPN" }).
+      screen.getByRole("button", { name: "Отключить VPN" })
+      // Закрываем выражение или список аргументов.
+    );
+
+    // Выполняем операцию: expect(onClick).toHaveBeenCalledTimes(1).
+    expect(onClick).toHaveBeenCalledTimes(1);
+    // Закрываем текущий блок.
+  });
+  // — разделитель логических блоков —
+
+  // Обрабатываем конструкцию: it.
   it("помечает busy при подключении", () => {
     // Обрабатываем конструкцию: render.
     render(<ConnectButton connected={false} {...base} connecting />);

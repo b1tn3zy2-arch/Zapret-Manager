@@ -10,9 +10,13 @@ use crate::commands::injector_backup::{create_backup, list_backups_for, BackupIn
 use crate::commands::injector_core::{
     // Выполняем операцию: ensure_readable, parse_config_paths, write_content, Con.
     ensure_readable,
+    // Выполняем операцию: parse_config_paths.
     parse_config_paths,
+    // Выполняем операцию: write_content.
     write_content,
+    // Выполняем операцию: ConfigKind.
     ConfigKind,
+    // Выполняем операцию: ConfigTarget.
     ConfigTarget,
     // Закрываем блок.
 };
@@ -20,8 +24,11 @@ use crate::commands::injector_core::{
 use crate::commands::injector_text::{
     // Выполняем операцию: append_marker_section, chrono_stamp, collect_new_entrie.
     append_marker_section,
+    // Выполняем операцию: chrono_stamp.
     chrono_stamp,
+    // Выполняем операцию: collect_new_entries.
     collect_new_entries,
+    // Выполняем операцию: remove_marker_section.
     remove_marker_section,
     // Закрываем блок.
 };
@@ -72,6 +79,7 @@ fn bat_path_of(strategy_path: &str) -> AppResult<PathBuf> {
         return Err(AppError::custom(format!(
             // Выполняем операцию: "Файл стратегии не найден: {strategy_path}".
             "Файл стратегии не найден: {strategy_path}" // Закрываем выражение или коллекцию.
+                                                        // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -165,6 +173,7 @@ fn inject_into_target(
             return;
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Проверяем условие: backup {.
@@ -183,6 +192,7 @@ fn inject_into_target(
                 return;
                 // Закрываем блок.
             } // Закрываем блок.
+              // Закрываем блок.
         }
         // Закрываем блок.
     }
@@ -243,6 +253,7 @@ fn inject_into_target(
         entries.len(),
         // Выполняем операцию: path.display().
         path.display() // Закрываем выражение или коллекцию.
+                       // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -287,6 +298,23 @@ pub async fn inject_outlast(
     let content = ensure_readable(&bat_path)?;
     // Объявляем переменную targets .
     let targets = parse_config_paths(&content, &dir);
+    // Исправление: записываем только внутри папки стратегии.
+    // Раньше `--hostlist=`/`--ipset=` из .bat могли указывать на любой
+    // файл в системе (абсолютный путь, `..`), и инъекция писала туда.
+    // Объявляем переменную allowed_root .
+    let allowed_root = std::fs::canonicalize(&dir).unwrap_or_else(|_| dir.clone());
+    // Объявляем переменную targets .
+    let targets: Vec<_> = targets
+        // Выполняем операцию: .into_iter().
+        .into_iter()
+        // Выполняем операцию: .filter(|target| crate::security::paths::safe_path.
+        .filter(|target| {
+            // Выполняем операцию: crate::security::paths::safe_path(&allowed_root, Path::new(&ta.
+            crate::security::paths::safe_path(&allowed_root, Path::new(&target.path)).is_ok()
+            // Закрываем блок.
+        })
+        // Выполняем операцию: .collect().
+        .collect();
 
     // Проверяем условие: targets.is_empty() {.
     if targets.is_empty() {
@@ -307,6 +335,7 @@ pub async fn inject_outlast(
             "Слишком много записей: {} при лимите {MAX_INJECTED_ENTRIES}",
             // Выполняем операцию: domains.len() + ips.len().
             domains.len() + ips.len() // Закрываем выражение или коллекцию.
+                                      // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -337,6 +366,7 @@ pub async fn inject_outlast(
         ports_accepted: accepted_ports,
         // Выполняем операцию: ..InjectionReport::default().
         ..InjectionReport::default() // Закрываем блок.
+                                     // Закрываем блок.
     };
 
     // Перебираем элементы коллекции.
@@ -512,6 +542,7 @@ pub fn migrate_legacy_inject(lists_dir: &Path) -> usize {
                 "Миграция инъекций: очищена старая секция в {}",
                 // Выполняем операцию: path.display().
                 path.display() // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
             );
             // Закрываем блок.
         }

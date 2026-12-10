@@ -90,18 +90,42 @@ impl StrategyConfig {
             .filter(|list| !list.is_empty());
         // Объявляем переменную wf_udp .
         let wf_udp = merge_port_lists(self.wf_udp.as_deref(), game_ports.as_deref());
+        // winws2 (zapret 2.0.0) принимает только --wf-tcp-out/--wf-udp-out;
+        // --wf-tcp/--wf-udp для него неизвестные опции.
+        // Объявляем переменную is_winws2 .
+        let is_winws2 = self.winws_path.to_ascii_lowercase().ends_with("winws2.exe");
+        // Объявляем переменную tcp_flag .
+        let tcp_flag = if is_winws2 {
+            // Выполняем операцию: "--wf-tcp-out".
+            "--wf-tcp-out"
+        // Закрываем блок.
+        } else {
+            // Выполняем операцию: "--wf-tcp".
+            "--wf-tcp"
+            // Закрываем блок.
+        };
+        // Объявляем переменную udp_flag .
+        let udp_flag = if is_winws2 {
+            // Выполняем операцию: "--wf-udp-out".
+            "--wf-udp-out"
+        // Закрываем блок.
+        } else {
+            // Выполняем операцию: "--wf-udp".
+            "--wf-udp"
+            // Закрываем блок.
+        };
 
         // Проверяем условие: let Some(value) = &self.wf_tcp {.
         if let Some(value) = &self.wf_tcp {
-            // Выполняем операцию: args.push(format!("--wf-tcp={value}"));.
-            args.push(format!("--wf-tcp={value}"));
+            // Выполняем операцию: args.push(format!("{tcp_flag}={value}"));.
+            args.push(format!("{tcp_flag}={value}"));
             // Закрываем блок.
         }
 
         // Проверяем условие: let Some(value) = &wf_udp {.
         if let Some(value) = &wf_udp {
-            // Выполняем операцию: args.push(format!("--wf-udp={value}"));.
-            args.push(format!("--wf-udp={value}"));
+            // Выполняем операцию: args.push(format!("{udp_flag}={value}"));.
+            args.push(format!("{udp_flag}={value}"));
             // Закрываем блок.
         }
 
@@ -280,6 +304,7 @@ pub fn merge_port_lists(base: Option<&str>, extra: Option<&str>) -> Option<Strin
             }
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     }
     // Закрываем блок.
 }

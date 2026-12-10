@@ -13,7 +13,7 @@ import AddGameButton from "@/components/settings/games/AddGameButton";
 // Импортируем зависимости из модуля @/components/settings/games/GameCard.
 import GameCard from "@/components/settings/games/GameCard";
 // Импортируем зависимости из модуля @/components/ui.
-import { Button, Modal, Text } from "@/components/ui";
+import { Button, Collapsible, Modal, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/hooks/useGameLibrary.
@@ -88,6 +88,15 @@ export default function GameBypassSettings({
   const isOpen = open || focusId !== null;
   // Обрабатываем конструкцию: const activeId = focusId ?? expandedId.
   const activeId = focusId ?? expandedId;
+  // Outlast Trials в пользовательском списке игр не показываем:
+  // отдельные встроенные блоки здесь загромождают экран.
+  const visibleGames = games.filter(
+    // Выполняем операцию: (game) =>.
+    (game) =>
+      // Выполняем операцию: game.id !== "outlast-trials" && !/outlast\s*trials/i.test(game.
+      game.id !== "outlast-trials" && !/outlast\s*trials/i.test(game.name)
+    // Закрываем выражение или список аргументов.
+  );
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: useEffect.
@@ -294,13 +303,19 @@ export default function GameBypassSettings({
         variant="ghost"
         // Обрабатываем конструкцию: className.
         className="self-start"
+        // Обрабатываем конструкцию: aria-expanded.
+        aria-expanded={isOpen}
         // Обрабатываем конструкцию: icon.
         icon={
-          // Обрабатываем конструкцию: open.
-          open ? (
+          // Обрабатываем конструкцию: isOpen.
+          isOpen ? (
             // Рендерим самозакрывающийся элемент ChevronUp.
             <ChevronUp aria-hidden="true" className="size-4" />
           ) : (
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
             // Продолжаем предыдущую конструкцию.
             // Закрываем выражение или список аргументов.
             // Рендерим самозакрывающийся элемент ChevronDown.
@@ -321,12 +336,12 @@ export default function GameBypassSettings({
         {t("settings.games.installed.bypassSettings")}
         {/* Выводим текстовое содержимое в JSX. */}
       </Button>
-      {/* Выводим текстовое содержимое в JSX. */}
-      {isOpen ? (
-        // Обрабатываем конструкцию: <>.
-        <>
+      {/* Тело панели: плавно раскрывается и закрывается по высоте. */}
+      <Collapsible open={isOpen}>
+        {/* Обрабатываем конструкцию: <div className="flex flex-col gap-3">. */}
+        <div className="flex flex-col gap-3">
           {/* Выводим текстовое содержимое в JSX. */}
-          {games.length === 0 ? (
+          {visibleGames.length === 0 ? (
             // Обрабатываем конструкцию: <Text variant=body size=sm className=text-text-tertiary….
             <Text variant="body" size="sm" className="text-text-tertiary">
               {/* Выводим текстовое содержимое в JSX. */}
@@ -337,7 +352,7 @@ export default function GameBypassSettings({
           // Продолжаем предыдущую конструкцию.
           null}
           {/* Выводим текстовое содержимое в JSX. */}
-          {games.map((game) => (
+          {visibleGames.map((game) => (
             // Рендерим самозакрывающийся элемент GameCard.
             <GameCard
               // Обрабатываем конструкцию: key.
@@ -463,10 +478,9 @@ export default function GameBypassSettings({
             {/* Выводим текстовое содержимое в JSX. */}
           </Button>
           {/* Выводим текстовое содержимое в JSX. */}
-        </>
-      ) : // Закрываем выражение или список аргументов.
-      // Продолжаем предыдущую конструкцию.
-      null}
+        </div>
+        {/* Обрабатываем конструкцию: </Collapsible>. */}
+      </Collapsible>
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}

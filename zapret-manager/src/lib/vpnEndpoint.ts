@@ -21,7 +21,7 @@ const COUNTRY_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
   // Открываем массив.
   [/\.gb$/i, "GB"],
   // Открываем массив.
-  [/\.uk$/i, "UA"],
+  [/\.uk$/i, "GB"],
   // Открываем массив.
   [/\.jp$/i, "JP"],
   // Открываем массив.
@@ -54,10 +54,18 @@ export function endpointHost(endpoint: string): string {
   }
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const withoutBrackets = trimmed.replace(/^\[/, ).replac….
-  const withoutBrackets = trimmed.replace(/^\[/, "").replace(/\].*$/, "");
-  // Обрабатываем конструкцию: const withPort = withoutBrackets.split(:)[0] ?? without….
-  const withPort = withoutBrackets.split(":")[0] ?? withoutBrackets;
+  // IPv6 в скобках: хост — всё содержимое скобок целиком, порт за ними.
+  // Обрабатываем конструкцию: const bracketed = /^\[([^\]]+)\]/.exec(trimmed).
+  const bracketed = /^\[([^\]]+)\]/.exec(trimmed);
+  // Проверяем бизнес-условие: bracketed !== null.
+  if (bracketed !== null) {
+    // Возвращаем результат: bracketed[1] ??.
+    return bracketed[1] ?? "";
+    // Закрываем текущий блок.
+  }
+
+  // Обрабатываем конструкцию: const withPort = trimmed.split(:)[0] ?? trimmed.
+  const withPort = trimmed.split(":")[0] ?? trimmed;
   // — разделитель логических блоков —
 
   // Возвращаем результат: ENDPOINT_HOST.exec(withPort)?.[0] ??.

@@ -50,6 +50,8 @@ export interface AppStoreState {
   /** id карточек, удалённых крестиком с передней грани. */
   // Обрабатываем конструкцию: removedStrategyIds.
   removedStrategyIds: string[];
+  // Идёт скрытый автоподбор: события стратегий не трогают карточки.
+  autoProbing: boolean;
   // Обрабатываем конструкцию: setActivePage.
   setActivePage: (page: AppPage) => void;
   // Обрабатываем конструкцию: toggleSidebar.
@@ -74,6 +76,8 @@ export interface AppStoreState {
   removeStrategy: (id: string) => void;
   // Обрабатываем конструкцию: resetStrategyFilters.
   resetStrategyFilters: () => void;
+  // Обрабатываем конструкцию: setAutoProbing.
+  setAutoProbing: (value: boolean) => void;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
@@ -259,6 +263,10 @@ export const useAppStore = create<AppStoreState>()(
       strategiesServiceFilter: [],
       // Обрабатываем конструкцию: removedStrategyIds.
       removedStrategyIds: [],
+      // Обрабатываем конструкцию: autoProbing.
+      autoProbing: false,
+      // Обрабатываем конструкцию: setAutoProbing.
+      setAutoProbing: (value) => set({ autoProbing: value }),
       // Обрабатываем конструкцию: setStrategiesSortMode.
       setStrategiesSortMode: (mode) => set({ strategiesSortMode: mode }),
       // Обрабатываем конструкцию: setStrategiesRatingFilter.

@@ -404,6 +404,7 @@ mod tests {
             normalize_public_host("https://rbg-services.com/"),
             // Выполняем операцию: Some("rbg-services.com".to_string()).
             Some("rbg-services.com".to_string()) // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert_eq!(.
         assert_eq!(
@@ -411,6 +412,7 @@ mod tests {
             normalize_public_host("prod.rbg-services.com"),
             // Выполняем операцию: Some("prod.rbg-services.com".to_string()).
             Some("prod.rbg-services.com".to_string()) // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
         );
         // Выполняем операцию: assert!(normalize_public_host("https://example.com@127..
         assert!(normalize_public_host("https://example.com@127.0.0.1/").is_none());
@@ -491,6 +493,7 @@ mod tests {
         assert!(
             // Выполняем операцию: validate_https_url(&format!("https://api.github.com/{}".
             validate_https_url(&format!("https://api.github.com/{}", "a".repeat(600))).is_err() // Закрываем выражение или коллекцию.
+                                                                                                // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }

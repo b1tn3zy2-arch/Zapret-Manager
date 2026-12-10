@@ -171,6 +171,7 @@ fn test_import_rejects_invalid_config() {
         import_config_into(&target, &source.to_string_lossy()).is_err(),
         // Выполняем операцию: "битый конфиг не должен импортироваться".
         "битый конфиг не должен импортироваться" // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(!target.join("broken.conf").exists());.
     assert!(!target.join("broken.conf").exists());

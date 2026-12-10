@@ -81,6 +81,7 @@ fn test_enrich_matches_by_name_without_appid() {
         games[0].game_settings_id.as_deref(),
         // Выполняем операцию: Some("escape-from-tarkov").
         Some("escape-from-tarkov") // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

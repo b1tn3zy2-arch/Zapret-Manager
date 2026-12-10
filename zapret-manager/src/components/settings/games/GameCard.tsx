@@ -1,7 +1,7 @@
 // Импортируем зависимости из модуля react.
 import { memo } from "react";
 // Импортируем зависимости из модуля framer-motion.
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 // Импортируем зависимости из модуля lucide-react.
 import {
   // Подключаем именованный импорт ChevronDown.
@@ -31,7 +31,7 @@ import {
 // Импортируем зависимости из модуля @/components/settings/games/GameEditor.
 import GameEditor from "@/components/settings/games/GameEditor";
 // Импортируем зависимости из модуля @/components/ui.
-import { Toggle } from "@/components/ui";
+import { Collapsible, Toggle } from "@/components/ui";
 // Импортируем зависимости из модуля @/components/shared/GlassPanel.
 import { GlassPanel } from "@/components/shared/GlassPanel";
 // Импортируем зависимости из модуля @/i18n.
@@ -165,7 +165,7 @@ function GameCardImpl({
   // Возвращаем результат: ( <GlassPanel padding=md className=flex flex-col gap-3>….
   return (
     // Обрабатываем конструкцию: <GlassPanel padding=md className=flex flex-col gap-3>.
-    <GlassPanel padding="md" className="flex flex-col gap-3">
+    <GlassPanel padding="sm" className="flex flex-col">
       {/* Выводим текстовое содержимое в JSX. */}
       <div className="flex items-center gap-3">
         {/* Выводим текстовое содержимое в JSX. */}
@@ -288,51 +288,22 @@ function GameCardImpl({
       </div>
       {/* — разделитель логических блоков — */}
 
-      {/* Выводим текстовое содержимое в JSX. */}
-      <AnimatePresence initial={false}>
+      {/* Тело редактора: плавно раскрывается и закрывается без remount. */}
+      <Collapsible open={expanded} className={expanded ? "mt-3" : ""}>
         {/* Выводим текстовое содержимое в JSX. */}
-        {expanded ? (
-          // Обрабатываем конструкцию: <motion.div key=editor initial={{ height: 0, opacity: 0….
-          <motion.div
-            // Обрабатываем конструкцию: key.
-            key="editor"
-            // Обрабатываем конструкцию: initial.
-            initial={{ height: 0, opacity: 0 }}
-            // Обрабатываем конструкцию: animate.
-            animate={{ height: "auto", opacity: 1 }}
-            // Обрабатываем конструкцию: exit.
-            exit={{ height: 0, opacity: 0 }}
-            // Обрабатываем конструкцию: transition.
-            transition={{
-              // Обрабатываем конструкцию: duration.
-              duration: ANIMATION.normal,
-              // Обрабатываем конструкцию: ease.
-              ease: ANIMATION.easeOutExpo,
-              // Закрываем текущий блок.
-            }}
-            // Обрабатываем конструкцию: className.
-            className="overflow-hidden"
-            // Продолжаем выражение.
-          >
-            {/* Выводим текстовое содержимое в JSX. */}
-            <GameEditor
-              // Обрабатываем конструкцию: game.
-              game={game}
-              // Обрабатываем конструкцию: onChange.
-              onChange={onChange}
-              // Обрабатываем конструкцию: onImport.
-              onImport={onImport}
-              // Обрабатываем конструкцию: onExport.
-              onExport={onExport}
-              // Продолжаем выражение.
-            />
-            {/* Выводим текстовое содержимое в JSX. */}
-          </motion.div>
-        ) : // Закрываем выражение или список аргументов.
-        // Продолжаем предыдущую конструкцию.
-        null}
+        <GameEditor
+          // Обрабатываем конструкцию: game.
+          game={game}
+          // Обрабатываем конструкцию: onChange.
+          onChange={onChange}
+          // Обрабатываем конструкцию: onImport.
+          onImport={onImport}
+          // Обрабатываем конструкцию: onExport.
+          onExport={onExport}
+          // Продолжаем выражение.
+        />
         {/* Выводим текстовое содержимое в JSX. */}
-      </AnimatePresence>
+      </Collapsible>
       {/* Выводим текстовое содержимое в JSX. */}
     </GlassPanel>
     // Закрываем выражение или список аргументов.

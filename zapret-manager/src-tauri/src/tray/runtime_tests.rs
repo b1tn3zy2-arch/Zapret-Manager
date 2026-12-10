@@ -133,6 +133,7 @@ fn test_connecting_is_the_only_animated_state() {
             state == TrayState::Connecting,
             // Выполняем операцию: state == TrayState::Connecting.
             state == TrayState::Connecting // Закрываем выражение или коллекцию.
+                                           // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -148,6 +149,7 @@ fn test_sync_enters_vpn_state_only_on_change() {
         next_state(TrayState::Idle, true, false),
         // Выполняем операцию: Some(TrayState::Vpn).
         Some(TrayState::Vpn) // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -155,6 +157,7 @@ fn test_sync_enters_vpn_state_only_on_change() {
         next_state(TrayState::Connected, true, true),
         // Выполняем операцию: Some(TrayState::Vpn).
         Some(TrayState::Vpn) // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(next_state(TrayState::Vpn, true, false), Non.
     assert_eq!(next_state(TrayState::Vpn, true, false), None);
@@ -171,6 +174,7 @@ fn test_sync_restores_strategy_state_after_disconnect() {
         next_state(TrayState::Vpn, false, true),
         // Выполняем операцию: Some(TrayState::Connected).
         Some(TrayState::Connected) // Закрываем выражение или коллекцию.
+                                   // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -178,6 +182,7 @@ fn test_sync_restores_strategy_state_after_disconnect() {
         next_state(TrayState::Vpn, false, false),
         // Выполняем операцию: Some(TrayState::Idle).
         Some(TrayState::Idle) // Закрываем выражение или коллекцию.
+                              // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(next_state(TrayState::Connected, false, true.
     assert_eq!(next_state(TrayState::Connected, false, true), None);

@@ -8,8 +8,6 @@ import { describe, expect, it, vi } from "vitest";
 
 // Импортируем зависимости из модуля @/components/dashboard/vpn/SubscriptionCard.
 import SubscriptionCard from "@/components/dashboard/vpn/SubscriptionCard";
-// Импортируем зависимости из модуля @/lib/constants.
-import { MAXIMA_TRAFFIC_RESET_URL } from "@/lib/constants";
 // Импортируем зависимости из модуля @/types.
 import type { SubscriptionInfo } from "@/types";
 // — разделитель логических блоков —
@@ -18,6 +16,16 @@ import type { SubscriptionInfo } from "@/types";
 vi.mock("@/lib/vpnCommands", () => ({
   // Обрабатываем конструкцию: openPaymentWindow.
   openPaymentWindow: vi.fn(async () => undefined),
+  // Обрабатываем конструкцию: createTrafficResetPayment.
+  createTrafficResetPayment: vi.fn(async () => ({
+    // Обрабатываем конструкцию: url: "https://yoomoney.ru/pay".
+    url: "https://yoomoney.ru/pay",
+    // Обрабатываем конструкцию: guid: "g".
+    guid: "g",
+    // Обрабатываем конструкцию: amount: 30.
+    amount: 30,
+    // Закрываем текущий блок.
+  })),
   // Закрываем текущий блок.
 }));
 // — разделитель логических блоков —
@@ -58,8 +66,6 @@ function renderCard(
     onAdd?: () => void;
     // Обрабатываем конструкцию: onRemove.
     onRemove?: () => void;
-    // Обрабатываем конструкцию: onRefresh.
-    onRefresh?: () => void;
     // Обрабатываем конструкцию: onPay.
     onPay?: () => void;
     // Обрабатываем конструкцию: error.
@@ -72,8 +78,6 @@ function renderCard(
   const onAdd = handlers?.onAdd ?? vi.fn<() => void>();
   // Обрабатываем конструкцию: const onRemove = handlers?.onRemove ?? vi.fn<() => void….
   const onRemove = handlers?.onRemove ?? vi.fn<() => void>();
-  // Обрабатываем конструкцию: const onRefresh = handlers?.onRefresh ?? vi.fn<() => vo….
-  const onRefresh = handlers?.onRefresh ?? vi.fn<() => void>();
   // Обрабатываем конструкцию: const onPay = handlers?.onPay ?? vi.fn<() => void>().
   const onPay = handlers?.onPay ?? vi.fn<() => void>();
   // Обрабатываем конструкцию: const info = { ...INFO, ...overrides }.
@@ -90,16 +94,12 @@ function renderCard(
       isLoading={false}
       // Обрабатываем конструкцию: isSaving.
       isSaving={false}
-      // Обрабатываем конструкцию: isRefreshing.
-      isRefreshing={false}
       // Обрабатываем конструкцию: error.
       error={handlers?.error ?? null}
       // Обрабатываем конструкцию: onAdd.
       onAdd={onAdd}
       // Обрабатываем конструкцию: onRemove.
       onRemove={onRemove}
-      // Обрабатываем конструкцию: onRefresh.
-      onRefresh={onRefresh}
       // Обрабатываем конструкцию: onPay.
       onPay={onPay}
       // Продолжаем выражение.
@@ -108,8 +108,8 @@ function renderCard(
   );
   // — разделитель логических блоков —
 
-  // Возвращаем результат: { onAdd, onRemove, onRefresh, onPay }.
-  return { onAdd, onRemove, onRefresh, onPay };
+  // Возвращаем результат: { onAdd, onRemove, onPay }.
+  return { onAdd, onRemove, onPay };
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
@@ -186,16 +186,12 @@ describe("SubscriptionCard", () => {
           isLoading={false}
           // Обрабатываем конструкцию: isSaving.
           isSaving={false}
-          // Обрабатываем конструкцию: isRefreshing.
-          isRefreshing={false}
           // Обрабатываем конструкцию: error.
           error={null}
           // Обрабатываем конструкцию: onAdd.
           onAdd={vi.fn()}
           // Обрабатываем конструкцию: onRemove.
           onRemove={vi.fn()}
-          // Обрабатываем конструкцию: onRefresh.
-          onRefresh={vi.fn()}
           // Обрабатываем конструкцию: onPay.
           onPay={vi.fn()}
           // Продолжаем выражение.
@@ -242,16 +238,10 @@ describe("SubscriptionCard", () => {
       screen.getByRole("button", { name: "Продлить подписку" })
       // Закрываем выражение или список аргументов.
     );
-    // Ожидаем завершение асинхронной операции await userEvent.click(screen.getByRole(button….
-    await userEvent.click(screen.getByRole("button", { name: "Обновить" }));
-    // — разделитель логических блоков —
-
     // Обрабатываем конструкцию: expect.
     expect(handlers.onRemove).toHaveBeenCalledTimes(1);
     // Обрабатываем конструкцию: expect.
     expect(handlers.onPay).toHaveBeenCalledTimes(1);
-    // Обрабатываем конструкцию: expect.
-    expect(handlers.onRefresh).toHaveBeenCalledTimes(1);
     // Закрываем текущий блок.
   });
   // — разделитель логических блоков —
@@ -330,10 +320,14 @@ describe("SubscriptionCard", () => {
     ).toBeInTheDocument();
     // — разделитель логических блоков —
 
-    // Сохраняем пояснение разработчика: // «Обновить» без подписки не нужен, а «Убрать» вообще не от…
-    // «Обновить» без подписки не нужен, а «Убрать» вообще не отрисовывается.
+    // Сохраняем пояснение разработчика: // Ручного «Обновить» больше нет — данные обновляет хук сам…
+    // Ручного «Обновить» больше нет — данные обновляет сам хук.
     // Обрабатываем конструкцию: expect.
-    expect(screen.getByRole("button", { name: "Обновить" })).toBeDisabled();
+    expect(
+      // Обрабатываем конструкцию: screen.
+      screen.queryByRole("button", { name: "Обновить" })
+      // Закрываем выражение или список аргументов.
+    ).not.toBeInTheDocument();
     // Обрабатываем конструкцию: expect.
     expect(
       // Обрабатываем конструкцию: screen.
@@ -421,7 +415,7 @@ describe("SubscriptionCard", () => {
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: it.
-  it("кнопка сброса трафика открывает страницу сброса в окне оплаты", async () => {
+  it("кнопка сброса трафика сразу открывает кассу", async () => {
     // Обрабатываем конструкцию: const { openPaymentWindow } = await import(@/lib/vpnCom….
     const { openPaymentWindow } = await import("@/lib/vpnCommands");
     // Обрабатываем конструкцию: const mockedOpen = vi.mocked(openPaymentWindow).
@@ -441,7 +435,13 @@ describe("SubscriptionCard", () => {
     // — разделитель логических блоков —
 
     // Обрабатываем конструкцию: expect.
-    expect(mockedOpen).toHaveBeenCalledWith(MAXIMA_TRAFFIC_RESET_URL, "Оплата");
+    expect(mockedOpen).toHaveBeenCalledWith(
+      // Выполняем операцию: "https://yoomoney.ru/pay".
+      "https://yoomoney.ru/pay",
+      // Выполняем операцию: "Оплата".
+      "Оплата"
+      // Закрываем выражение или список аргументов.
+    );
     // Закрываем текущий блок.
   });
   // — разделитель логических блоков —

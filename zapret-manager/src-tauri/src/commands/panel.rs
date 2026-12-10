@@ -334,6 +334,7 @@ pub async fn rate_id_for_days(client: &reqwest::Client, days: u32) -> AppResult<
                     "Панель недоступна: {}",
                     // Выполняем операцию: describe_network_error(&error).
                     describe_network_error(&error) // Закрываем выражение или коллекцию.
+                                                   // Закрываем выражение или список аргументов.
                 ))
                 // Закрываем блок.
             })?,
@@ -394,6 +395,7 @@ pub async fn fetch_tariffs(client: &reqwest::Client) -> AppResult<Vec<PanelTarif
                     "Панель недоступна: {}",
                     // Выполняем операцию: describe_network_error(&error).
                     describe_network_error(&error) // Закрываем выражение или коллекцию.
+                                                   // Закрываем выражение или список аргументов.
                 ))
                 // Закрываем блок.
             })?,

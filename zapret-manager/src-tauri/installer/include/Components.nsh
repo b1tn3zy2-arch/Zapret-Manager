@@ -4,6 +4,10 @@
 !define ZM_COMPONENTS_INCLUDED
 
 Function ZM_PageOptions
+  ; В passive-режиме страница не нужна: значения по умолчанию уже заданы
+  ; в .onInit, а установка должна идти без вмешательства пользователя.
+  ${IfThen} $PassiveMode = 1 ${|} Abort ${|}
+
   !insertmacro MUI_HEADER_TEXT "$(ZM_OPTIONS_TITLE)" "$(ZM_OPTIONS_SUBTITLE)"
 
   nsDialogs::Create 1018

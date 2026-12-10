@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля @/components/ui.
-import { Badge, Button, Text } from "@/components/ui";
+import { Badge, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/components/dashboard/StatusOrb.
 import StatusOrb from "@/components/dashboard/StatusOrb";
 // Импортируем зависимости из модуля @/i18n.
@@ -112,20 +112,52 @@ function DashboardHero({
     : // Обрабатываем конструкцию: :.
       // Продолжаем предыдущую конструкцию.
       (strategyName ?? t("dashboard.hero.notConfigured"));
+  // Подпись действия орба: отдельной кнопки под hero больше нет,
+  // клик по орбу включает соединение, повторный — выключает.
+  // Обрабатываем конструкцию: const actionLabel = isActive ? isVpn ? t(settings….
+  const actionLabel = isActive
+    ? // Обрабатываем конструкцию: ?.
+      // Продолжаем предыдущую конструкцию.
+      isVpn
+      ? // Обрабатываем конструкцию: ?.
+        // Продолжаем предыдущую конструкцию.
+        t("settings.vpn.disconnectVpn")
+      : // Обрабатываем конструкцию: :.
+        // Продолжаем предыдущую конструкцию.
+        t("settings.vpn.disconnectBypass")
+    : // Обрабатываем конструкцию: :.
+      // Продолжаем предыдущую конструкцию.
+      isVpn
+      ? // Обрабатываем конструкцию: ?.
+        // Продолжаем предыдущую конструкцию.
+        t("dashboard.tray.vpnConnect")
+      : // Обрабатываем конструкцию: :.
+        // Продолжаем предыдущую конструкцию.
+        t("settings.vpn.connectBypass");
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <div className=flex min-h-[200px] items-center gap-8>….
   return (
     // Обрабатываем конструкцию: <div className=flex min-h-[200px] items-center gap-8>.
-    <div className="flex min-h-[200px] items-center gap-8">
+    <div className="flex min-h-[200px] flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-8 sm:text-left">
       {/* Выводим текстовое содержимое в JSX. */}
-      <StatusOrb status={status} />
+      <StatusOrb
+        // Обрабатываем конструкцию: status.
+        status={status}
+        // Обрабатываем конструкцию: onToggle.
+        onToggle={isActive ? onDisconnect : onConnect}
+        // Обрабатываем конструкцию: actionLabel.
+        actionLabel={actionLabel}
+        // Обрабатываем конструкцию: disabled.
+        disabled={isConnecting || (!isActive && strategyName === null)}
+        // Продолжаем выражение.
+      />
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
+      <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
         {/* Выводим текстовое содержимое в JSX. */}
-        <Badge variant={badgeVariant} dot={isActive} pulse={isActive}>
+        <Badge variant={badgeVariant}>
           {/* Выводим текстовое содержимое в JSX. */}
           {t(CONNECTION_LABELS[status])}
           {/* Выводим текстовое содержимое в JSX. */}
@@ -156,49 +188,6 @@ function DashboardHero({
         {children}
         {/* — разделитель логических блоков — */}
 
-        {/* Выводим текстовое содержимое в JSX. */}
-        {isActive ? (
-          // Обрабатываем конструкцию: <Button size=lg variant=danger disabled={isConnecting} ….
-          <Button
-            // Обрабатываем конструкцию: size.
-            size="lg"
-            // Обрабатываем конструкцию: variant.
-            variant="danger"
-            // Обрабатываем конструкцию: disabled.
-            disabled={isConnecting}
-            // Обрабатываем конструкцию: onClick.
-            onClick={onDisconnect}
-            // Продолжаем выражение.
-          >
-            {/* Выводим текстовое содержимое в JSX. */}
-            {isVpn
-              ? // Обрабатываем конструкцию: ?.
-                // Продолжаем предыдущую конструкцию.
-                t("settings.vpn.disconnectVpn")
-              : // Обрабатываем конструкцию: :.
-                // Продолжаем предыдущую конструкцию.
-                t("settings.vpn.disconnectBypass")}
-            {/* Выводим текстовое содержимое в JSX. */}
-          </Button>
-        ) : (
-          // Продолжаем предыдущую конструкцию.
-          // Закрываем выражение или список аргументов.
-          // Обрабатываем конструкцию: <Button size=lg disabled={isConnecting || strategyName ….
-          <Button
-            // Обрабатываем конструкцию: size.
-            size="lg"
-            // Обрабатываем конструкцию: disabled.
-            disabled={isConnecting || strategyName === null}
-            // Обрабатываем конструкцию: onClick.
-            onClick={onConnect}
-            // Продолжаем выражение.
-          >
-            {/* Выводим текстовое содержимое в JSX. */}
-            {t("settings.vpn.connectBypass")}
-            {/* Выводим текстовое содержимое в JSX. */}
-          </Button>
-          // Закрываем выражение или список аргументов.
-        )}
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
       {/* Выводим текстовое содержимое в JSX. */}

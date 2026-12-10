@@ -14,12 +14,19 @@ use crate::error::{AppError, AppResult};
 pub use icons::{
     // Выполняем операцию: icon_file, icon_path, icons_dir, load_icon, tooltip, AN.
     icon_file,
+    // Выполняем операцию: icon_path.
     icon_path,
+    // Выполняем операцию: icons_dir.
     icons_dir,
+    // Выполняем операцию: load_icon.
     load_icon,
+    // Выполняем операцию: tooltip.
     tooltip,
+    // Выполняем операцию: ANIMATION_FRAMES.
     ANIMATION_FRAMES,
+    // Выполняем операцию: ICONS_DIR.
     ICONS_DIR,
+    // Выполняем операцию: ICON_SIZES.
     ICON_SIZES,
     // Закрываем блок.
 };
@@ -38,23 +45,37 @@ pub const EVENT_NAVIGATE_ABOUT: &str = "navigate-about";
 pub use runtime::{
     // Выполняем операцию: apply_state, configure, create_tray, register, set_icon.
     apply_state,
+    // Выполняем операцию: configure.
     configure,
+    // Выполняем операцию: create_tray.
     create_tray,
+    // Выполняем операцию: register.
     register,
+    // Выполняем операцию: set_icon_state.
     set_icon_state,
+    // Выполняем операцию: show_window.
     show_window,
+    // Выполняем операцию: snapshot.
     snapshot,
     // Выполняем операцию: start_animation, stop_animation, sync_vpn_state, toggle.
     start_animation,
+    // Выполняем операцию: stop_animation.
     stop_animation,
+    // Выполняем операцию: sync_vpn_state.
     sync_vpn_state,
+    // Выполняем операцию: toggle_window.
     toggle_window,
+    // Выполняем операцию: tray_handle.
     tray_handle,
     // Выполняем операцию: update_tooltip_and_menu, TrayStateHolder, ANIMATION_INT.
     update_tooltip_and_menu,
+    // Выполняем операцию: TrayStateHolder.
     TrayStateHolder,
+    // Выполняем операцию: ANIMATION_INTERVAL_MS.
     ANIMATION_INTERVAL_MS,
+    // Выполняем операцию: TRAY_ID.
     TRAY_ID,
+    // Выполняем операцию: WINDOW_LABEL.
     WINDOW_LABEL,
     // Закрываем блок.
 };
@@ -125,6 +146,7 @@ impl TrayState {
             other => Err(AppError::custom(format!(
                 // Выполняем операцию: "Неизвестное состояние трея: {other}".
                 "Неизвестное состояние трея: {other}" // Закрываем выражение или коллекцию.
+                                                      // Закрываем выражение или список аргументов.
             ))),
             // Закрываем блок.
         }
@@ -256,6 +278,7 @@ impl NotificationKind {
             other => Err(AppError::custom(format!(
                 // Выполняем операцию: "Неизвестный тип уведомления: {other}".
                 "Неизвестный тип уведомления: {other}" // Закрываем выражение или коллекцию.
+                                                       // Закрываем выражение или список аргументов.
             ))),
             // Закрываем блок.
         }

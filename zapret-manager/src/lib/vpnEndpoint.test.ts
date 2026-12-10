@@ -27,7 +27,7 @@ describe("endpointHost", () => {
   // Обрабатываем конструкцию: it.
   it("снимает квадратные скобки у IPv6", () => {
     // Обрабатываем конструкцию: expect.
-    expect(endpointHost("[2001:db8::1]:51820")).toBe("2001");
+    expect(endpointHost("[2001:db8::1]:51820")).toBe("2001:db8::1");
     // Закрываем текущий блок.
   });
   // — разделитель логических блоков —
@@ -62,6 +62,12 @@ describe("guessCountryCode", () => {
     expect(guessCountryCode("frankfurt.de:51820")).toBe("DE");
     // Обрабатываем конструкцию: expect.
     expect(guessCountryCode("stockholm.se:51820")).toBeNull();
+    // Британский суффикс .uk — Великобритания, а не Украина.
+    // Обрабатываем конструкцию: expect.
+    expect(guessCountryCode("london.uk:51820")).toBe("GB");
+    // IPv6-адрес страну не подсказывает и не падает.
+    // Обрабатываем конструкцию: expect.
+    expect(guessCountryCode("[2001:db8::1]:51820")).toBeNull();
     // Закрываем текущий блок.
   });
   // — разделитель логических блоков —

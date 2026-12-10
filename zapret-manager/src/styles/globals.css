@@ -50,6 +50,8 @@
   --color-glass-bg: rgba(255, 255, 255, 0.05);
   /* Объявляем CSS-переменную --color-glass-border. */
   --color-glass-border: rgba(255, 255, 255, 0.1);
+  /* Объявляем CSS-переменную --color-border. */
+  --color-border: rgba(255, 255, 255, 0.08);
   /* Объявляем CSS-переменную --color-glass-hover. */
   --color-glass-hover: rgba(255, 255, 255, 0.08);
   /* — разделитель логических блоков — */
@@ -91,11 +93,11 @@
   --space-xl: clamp(1.25rem, 1.8vw + 0.75rem, 2.75rem);
   /* — разделитель логических блоков — */
 
-  /* Объявляем CSS-переменную --sidebar-width-expanded. */
-  --sidebar-width-expanded: clamp(12.5rem, 15vw, 16.25rem);
-  /* Объявляем CSS-переменную --sidebar-width-collapsed. */
-  --sidebar-width-collapsed: clamp(4rem, 5vw, 4.75rem);
   /* Объявляем CSS-переменную --titlebar-height. */
+  /* CSS-переменная --sidebar-width-expanded. */
+  --sidebar-width-expanded: clamp(12.5rem, 15vw, 16.25rem);
+  /* CSS-переменная --sidebar-width-collapsed. */
+  --sidebar-width-collapsed: clamp(4rem, 5vw, 4.75rem);
   --titlebar-height: clamp(2.125rem, 3vh, 2.625rem);
   /* — разделитель логических блоков — */
 
@@ -167,6 +169,8 @@
   --color-glass-bg: rgba(0, 0, 0, 0.035);
   /* Объявляем CSS-переменную --color-glass-border. */
   --color-glass-border: rgba(0, 0, 0, 0.1);
+  /* Объявляем CSS-переменную --color-border. */
+  --color-border: rgba(0, 0, 0, 0.08);
   /* Объявляем CSS-переменную --color-glass-hover. */
   --color-glass-hover: rgba(0, 0, 0, 0.06);
   /* — разделитель логических блоков — */
@@ -619,6 +623,72 @@
 
 /* Объявляем селектор [data-animations=off] .animate-fade-rise. */
 [data-animations="off"] .animate-fade-rise {
+  /* Задаём свойство animation. */
+  animation: none;
+  /* Закрываем правило или вложенный блок. */
+}
+/* — разделитель логических блоков — */
+
+/* Кольца статус-орба: CSS-анимация не зависит от JS-цикла и не
+   останавливается при перерисовке компонента. */
+/* Объявляем at-правило @keyframes. */
+@keyframes status-ring {
+  /* Объявляем селектор 0%. */
+  0% {
+    /* Задаём свойство transform. */
+    transform: scale(1);
+    /* Задаём свойство opacity. */
+    opacity: var(--ring-opacity, 0.85);
+    /* Закрываем правило или вложенный блок. */
+  }
+  /* — разделитель логических блоков — */
+
+  /* Объявляем селектор 50%. */
+  50% {
+    /* Задаём свойство transform. */
+    transform: scale(var(--ring-scale, 1.22));
+    /* Задаём свойство opacity. */
+    opacity: 0;
+    /* Закрываем правило или вложенный блок. */
+  }
+  /* — разделитель логических блоков — */
+
+  /* Объявляем селектор 100%. */
+  100% {
+    /* Задаём свойство transform. */
+    transform: scale(1);
+    /* Задаём свойство opacity. */
+    opacity: var(--ring-opacity, 0.85);
+    /* Закрываем правило или вложенный блок. */
+  }
+  /* Закрываем правило или вложенный блок. */
+}
+/* — разделитель логических блоков — */
+
+/* Объявляем селектор .status-ring. */
+.status-ring {
+  /* Задаём свойство animation. */
+  animation: status-ring 2.2s ease-in-out infinite;
+  /* Задаём свойство will-change. */
+  will-change: transform, opacity;
+  /* Закрываем правило или вложенный блок. */
+}
+/* — разделитель логических блоков — */
+
+/* Объявляем селектор .status-ring-inner. */
+.status-ring-inner {
+  /* Задаём свойство --ring-scale. */
+  --ring-scale: 1.34;
+  /* Задаём свойство --ring-opacity. */
+  --ring-opacity: 0.6;
+  /* Задаём свойство animation-delay. */
+  animation-delay: 0.55s;
+  /* Закрываем правило или вложенный блок. */
+}
+/* — разделитель логических блоков — */
+
+/* Объявляем селектор [data-animations=off] .status-ring. */
+[data-animations="off"] .status-ring {
   /* Задаём свойство animation. */
   animation: none;
   /* Закрываем правило или вложенный блок. */

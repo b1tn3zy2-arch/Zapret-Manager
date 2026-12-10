@@ -14,6 +14,10 @@ export type { ButtonProps } from "./Button";
 export { Card } from "./Card";
 // Реэкспортируем значения из модуля export type { CardProps } from ./Card;.
 export type { CardProps } from "./Card";
+// Реэкспортируем компонент Collapsible.
+export { Collapsible } from "./Collapsible";
+// Реэкспортируем значения из модуля export type { CollapsibleProps } from ./Collapsible;.
+export type { CollapsibleProps } from "./Collapsible";
 // Реэкспортируем значения из модуля export { default as Dropdown } from ./Dropdown;.
 export { default as Dropdown } from "./Dropdown";
 // Реэкспортируем значения из модуля export type { DropdownOption, DropdownProps } from ./Dropdown;.

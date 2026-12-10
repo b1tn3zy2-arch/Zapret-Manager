@@ -83,6 +83,7 @@ fn test_search_term_drops_tail_after_dash() {
         search_term("Counter-Strike 2 — Standard"),
         // Выполняем операцию: "Counter-Strike 2".
         "Counter-Strike 2" // Закрываем выражение или коллекцию.
+                           // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(search_term("Geometry Dash."), "Geometry Das.
     assert_eq!(search_term("Geometry Dash."), "Geometry Dash");

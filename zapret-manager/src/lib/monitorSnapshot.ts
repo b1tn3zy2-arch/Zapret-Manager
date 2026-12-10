@@ -28,6 +28,28 @@ export interface SnapshotPanel {
 }
 // — разделитель логических блоков —
 
+// Высота панели при заданной ширине: пропорции источника сохраняются,
+// иначе график в снимке растягивается и подписи плывут.
+// Обрабатываем конструкцию: function panelDisplayHeight(.
+function panelDisplayHeight(
+  // Обрабатываем конструкцию: canvas.
+  canvas: HTMLCanvasElement | null,
+  // Обрабатываем конструкцию: width.
+  width: number
+  // Закрываем выражение или список аргументов.
+): number {
+  // Проверяем бизнес-условие: canvas === null || canvas.width === 0.
+  if (canvas === null || canvas.width === 0) {
+    // Возвращаем результат: 0.
+    return 0;
+    // Закрываем блок.
+  }
+
+  // Возвращаем результат: (canvas.height * width) / canvas.width.
+  return (canvas.height * width) / canvas.width;
+  // Закрываем блок.
+}
+
 // Объявляем функцию drawPanel.
 function drawPanel(
   // Обрабатываем конструкцию: context.
@@ -66,8 +88,16 @@ function drawPanel(
   }
   // — разделитель логических блоков —
 
+  // Рисуем с сохранением пропорций источника: высота — от ширины.
   // Обрабатываем конструкцию: context.
-  context.drawImage(source, x, y + LABEL_HEIGHT, width, height);
+  context.drawImage(
+    source,
+    x,
+    y + LABEL_HEIGHT,
+    width,
+    panelDisplayHeight(source, width) || height
+    // Закрываем выражение или список аргументов.
+  );
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
@@ -140,18 +170,14 @@ export function composeSnapshot(
   );
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const panelHeight = Math.max( // Логическая высота граф….
+  // Логическая высота — максимальная из фактических высот панелей
+  // при общей ширине: пропорции каждого графика сохраняются.
+  // Обрабатываем конструкцию: const panelHeight = Math.max(.
   const panelHeight = Math.max(
-    // Сохраняем пояснение разработчика: // Логическая высота графика: это высота backstore, делённая…
-    // Логическая высота графика: это высота backstore, делённая на
-    // Сохраняем пояснение разработчика: // коэффициент масштаба самого графика.
-    // коэффициент масштаба самого графика.
-    // Разворачиваем ...panels.map((panel) => panel.canvas !== nul… в коллекцию.
+    // Разворачиваем ...panels.map((panel) => panelDisplayHeight(panel.can… в коллекцию.
     ...panels.map(
       // Продолжаем предыдущую конструкцию.
-      (panel) =>
-        // Обрабатываем конструкцию: panel.
-        panel.canvas !== null && ratio > 0 ? panel.canvas.height / ratio : 0
+      (panel) => panelDisplayHeight(panel.canvas, bodyWidth)
       // Закрываем выражение или список аргументов.
     ),
     // Обрабатываем конструкцию: 80.

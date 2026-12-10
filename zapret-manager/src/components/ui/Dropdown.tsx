@@ -10,6 +10,8 @@ import { Check, ChevronDown } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { scaledSpring, speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -108,30 +110,81 @@ function Dropdown<T extends string>({
   }, []);
   // — разделитель логических блоков —
 
-  // Обрабатываем конструкцию: const toggle = (): void => { const trigger = triggerRef….
-  const toggle = (): void => {
+  // Замер триггера и выбор направления: общий путь мыши и клавиатуры,
+  // иначе клавиатурное открытие ставит open без rect и список не виден.
+  // Обрабатываем конструкцию: const measure = useCallback((): void => {.
+  const measure = useCallback((): void => {
     // Обрабатываем конструкцию: const trigger = triggerRef.current.
     const trigger = triggerRef.current;
-    // — разделитель логических блоков —
+    // Проверяем бизнес-условие: trigger === null.
+    if (trigger === null) {
+      // Завершаем функцию без возвращаемого значения.
+      return;
+      // Закрываем текущий блок.
+    }
 
-    // Проверяем бизнес-условие: trigger !== null.
-    if (trigger !== null) {
-      // Обрабатываем конструкцию: const bounds = trigger.getBoundingClientRect().
-      const bounds = trigger.getBoundingClientRect();
-      // Обрабатываем конструкцию: const estimated = Math.min(options.length * 36 + 12, 28….
-      const estimated = Math.min(options.length * 36 + 12, 280);
-      // Обрабатываем конструкцию: const spaceBelow = window.innerHeight - bounds.bottom.
-      const spaceBelow = window.innerHeight - bounds.bottom;
-      // — разделитель логических блоков —
+    // Обрабатываем конструкцию: const bounds = trigger.getBoundingClientRect().
+    const bounds = trigger.getBoundingClientRect();
+    // Обрабатываем конструкцию: const estimated = Math.min(options.length * 36 + 12, 28….
+    const estimated = Math.min(options.length * 36 + 12, 280);
+    // Обрабатываем конструкцию: const spaceBelow = window.innerHeight - bounds.bottom.
+    const spaceBelow = window.innerHeight - bounds.bottom;
+    // Обрабатываем конструкцию: setRect.
+    setRect(bounds);
+    // Обрабатываем конструкцию: setPlacement.
+    setPlacement(
+      // Обрабатываем конструкцию: spaceBelow.
+      spaceBelow < estimated + 12 && bounds.top > spaceBelow ? "up" : "down"
+      // Закрываем выражение или список аргументов.
+    );
+    // Закрываем текущий блок.
+  }, [options.length]);
 
-      // Обрабатываем конструкцию: setRect.
-      setRect(bounds);
-      // Обрабатываем конструкцию: setPlacement.
-      setPlacement(
-        // Обрабатываем конструкцию: spaceBelow.
-        spaceBelow < estimated + 12 && bounds.top > spaceBelow ? "up" : "down"
-        // Закрываем выражение или список аргументов.
-      );
+  // Начальный активный пункт при открытии: выбранное значение, иначе
+  // первый доступный пункт — клавиатура стартует с текущего выбора.
+  // Обрабатываем конструкцию: const initialIndex = (): number => {.
+  const initialIndex = (): number => {
+    // Обрабатываем конструкцию: const chosen = options.findIndex((option) => option.value === value).
+    const chosen = options.findIndex((option) => option.value === value);
+    // Проверяем бизнес-условие: chosen >= 0 && options[chosen]?.disabled !== true.
+    if (chosen >= 0 && options[chosen]?.disabled !== true) {
+      // Возвращаем результат: chosen.
+      return chosen;
+      // Закрываем текущий блок.
+    }
+
+    // Обрабатываем конструкцию: const firstEnabled = options.findIndex((option) => option.disabled !== true).
+    const firstEnabled = options.findIndex(
+      // Объявляем функцию-обработчик или стрелочную функцию.
+      (option) => option.disabled !== true
+      // Закрываем выражение или список аргументов.
+    );
+    // Возвращаем результат: firstEnabled >= 0 ? firstEnabled : 0.
+    return firstEnabled >= 0 ? firstEnabled : 0;
+    // Закрываем текущий блок.
+  };
+
+  // Открытие с замером и начальной позицией: единый путь всех входов.
+  // Обрабатываем конструкцию: const openMenu = useCallback((): void => {.
+  const openMenu = useCallback((): void => {
+    // Обрабатываем конструкцию: measure().
+    measure();
+    // Обрабатываем конструкцию: setActiveIndex.
+    setActiveIndex(initialIndex());
+    // Обрабатываем конструкцию: setOpen.
+    setOpen(true);
+    // Закрываем текущий блок.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initialIndex читает свежие value/options текущего рендера.
+  }, [measure, options, value]);
+
+  // Обрабатываем конструкцию: const toggle = (): void => {.
+  const toggle = (): void => {
+    // Проверяем бизнес-условие: !open.
+    if (!open) {
+      // Обрабатываем конструкцию: openMenu().
+      openMenu();
+      // Завершаем функцию без возвращаемого значения.
+      return;
       // Закрываем текущий блок.
     }
     // — разделитель логических блоков —
@@ -300,8 +353,29 @@ function Dropdown<T extends string>({
     }
     // — разделитель логических блоков —
 
+    // Двигаемся по доступным пунктам: disabled пропускаются, круг
+    // замыкается; если доступных нет — позиция остаётся как есть.
     // Обрабатываем конструкцию: setActiveIndex.
-    setActiveIndex((index) => (index + step + count) % count);
+    setActiveIndex((index) => {
+      // Обрабатываем конструкцию: let next = index.
+      let next = index;
+      // Перебираем элементы коллекции Array(count).keys().
+      for (const _ of Array(count).keys()) {
+        // Обрабатываем конструкцию: next = (next + step + count) % count.
+        next = (next + step + count) % count;
+        // Проверяем бизнес-условие: options[next]?.disabled !== true.
+        if (options[next]?.disabled !== true) {
+          // Возвращаем результат: next.
+          return next;
+          // Закрываем блок.
+        }
+        // Закрываем текущий блок.
+      }
+
+      // Возвращаем результат: index.
+      return index;
+      // Закрываем текущий блок.
+    });
     // Закрываем текущий блок.
   };
   // — разделитель логических блоков —
@@ -322,8 +396,18 @@ function Dropdown<T extends string>({
     if (event.key === "ArrowDown") {
       // Обрабатываем конструкцию: event.
       event.preventDefault();
-      // Обрабатываем конструкцию: setOpen.
-      setOpen(true);
+      // Проверяем бизнес-условие: !open.
+      if (!open) {
+        // Обрабатываем конструкцию: openMenu().
+        openMenu();
+        // От уже выбранного пункта — сразу на следующий, как у нативного select.
+        // Обрабатываем конструкцию: move.
+        move(1);
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
+
       // Обрабатываем конструкцию: move.
       move(1);
       // Завершаем функцию без возвращаемого значения.
@@ -336,10 +420,59 @@ function Dropdown<T extends string>({
     if (event.key === "ArrowUp") {
       // Обрабатываем конструкцию: event.
       event.preventDefault();
-      // Обрабатываем конструкцию: setOpen.
-      setOpen(true);
+      // Проверяем бизнес-условие: !open.
+      if (!open) {
+        // Обрабатываем конструкцию: openMenu().
+        openMenu();
+        // Обрабатываем конструкцию: move.
+        move(-1);
+        // Завершаем функцию без возвращаемого значения.
+        return;
+        // Закрываем текущий блок.
+      }
+
       // Обрабатываем конструкцию: move.
       move(-1);
+      // Завершаем функцию без возвращаемого значения.
+      return;
+      // Закрываем текущий блок.
+    }
+    // — разделитель логических блоков —
+
+    // Проверяем бизнес-условие: event.key === Home.
+    if (event.key === "Home" && open) {
+      // Обрабатываем конструкцию: event.
+      event.preventDefault();
+      // Обрабатываем конструкцию: setActiveIndex.
+      setActiveIndex(initialIndex());
+      // Завершаем функцию без возвращаемого значения.
+      return;
+      // Закрываем текущий блок.
+    }
+    // — разделитель логических блоков —
+
+    // Проверяем бизнес-условие: event.key === End.
+    if (event.key === "End" && open) {
+      // Обрабатываем конструкцию: event.
+      event.preventDefault();
+      // Последний доступный пункт списка.
+      // Обрабатываем конструкцию: setActiveIndex.
+      setActiveIndex(() => {
+        // Обрабатываем конструкцию: for (let index = options.length - 1; index >= 0; index -= 1) {.
+        for (let index = options.length - 1; index >= 0; index -= 1) {
+          // Проверяем бизнес-условие: options[index]?.disabled !== true.
+          if (options[index]?.disabled !== true) {
+            // Возвращаем результат: index.
+            return index;
+            // Закрываем блок.
+          }
+          // Закрываем текущий блок.
+        }
+
+        // Возвращаем результат: 0.
+        return 0;
+        // Закрываем текущий блок.
+      });
       // Завершаем функцию без возвращаемого значения.
       return;
       // Закрываем текущий блок.
@@ -354,8 +487,8 @@ function Dropdown<T extends string>({
 
       // Проверяем бизнес-условие: !open.
       if (!open) {
-        // Обрабатываем конструкцию: setOpen.
-        setOpen(true);
+        // Обрабатываем конструкцию: openMenu().
+        openMenu();
         // Завершаем функцию без возвращаемого значения.
         return;
         // Закрываем текущий блок.
@@ -415,21 +548,11 @@ function Dropdown<T extends string>({
             // Обрабатываем конструкцию: y.
             y: placement === "up" ? 4 : -4,
             // Обрабатываем конструкцию: transition.
-            transition: { duration: 0.12, ease: "easeOut" },
+            transition: { duration: speedS(0.12), ease: "easeOut" },
             // Закрываем текущий блок.
           }}
           // Обрабатываем конструкцию: transition.
-          transition={{
-            // Обрабатываем конструкцию: type.
-            type: "spring",
-            // Обрабатываем конструкцию: stiffness.
-            stiffness: 520,
-            // Обрабатываем конструкцию: damping.
-            damping: 34,
-            // Обрабатываем конструкцию: mass.
-            mass: 0.6,
-            // Закрываем текущий блок.
-          }}
+          transition={scaledSpring(520, 34, 0.6)}
           // Обрабатываем конструкцию: style.
           style={{
             // Обрабатываем конструкцию: transformOrigin.

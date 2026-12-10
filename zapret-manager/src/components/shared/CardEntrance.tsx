@@ -2,6 +2,8 @@
 import type { ReactNode } from "react";
 // Импортируем зависимости из модуля framer-motion.
 import { motion } from "framer-motion";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Сохраняем пояснение разработчика:
@@ -62,16 +64,19 @@ export default function CardEntrance({
   return (
     // Обрабатываем конструкцию: <motion.div initial={{ opacity: 0, y: 18, scale: 0.97 }….
     <motion.div
+      // Начальное состояние анимации появления: карточка подъезжает
+      // снизу с лёгким масштабом и задержкой по индексу в сетке.
       // Обрабатываем конструкцию: initial.
       initial={{ opacity: 0, y: 18, scale: 0.97 }}
       // Обрабатываем конструкцию: animate.
       animate={{ opacity: 1, y: 0, scale: 1 }}
       // Обрабатываем конструкцию: transition.
       transition={{
+        // Длительность и каскадная задержка — через настройку скорости.
         // Передаём поле duration в объект.
-        duration,
+        duration: speedS(duration),
         // Обрабатываем конструкцию: delay.
-        delay: Math.min(index * 0.03, maxDelaySeconds),
+        delay: speedS(Math.min(index * 0.03, maxDelaySeconds)),
         // Обрабатываем конструкцию: ease.
         ease: [0.22, 1, 0.36, 1],
         // Закрываем текущий блок.

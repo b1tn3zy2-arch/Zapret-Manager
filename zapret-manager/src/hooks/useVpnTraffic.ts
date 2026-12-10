@@ -134,6 +134,10 @@ export function useVpnTraffic(enabled: boolean): VpnTraffic {
  * здесь: иначе в панели часами стояло бы «00:00:00».
  // Сохраняем пояснение разработчика: 
  */
+// Последнее показанное значение переживает перемонтирования панели
+// (переключения DPI ↔ VPN): иначе таймер сбрасывался на базу статуса.
+let rememberedUptimeSeconds: number | null = null;
+
 // Обрабатываем конструкцию: export.
 export function useVpnUptime(status: XrayStatus | null): number | null {
   // Обрабатываем конструкцию: const running = status?.running === true.
@@ -141,7 +145,9 @@ export function useVpnUptime(status: XrayStatus | null): number | null {
   // Обрабатываем конструкцию: const base = status?.uptimeSec ?? 0.
   const base = status?.uptimeSec ?? 0;
   // Обрабатываем конструкцию: const [uptime, setUptime] = useState<number | null>(run….
-  const [uptime, setUptime] = useState<number | null>(running ? base : null);
+  const [uptime, setUptime] = useState<number | null>(
+    running ? Math.max(base, rememberedUptimeSeconds ?? 0) : null
+  );
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: useEffect.
@@ -150,6 +156,8 @@ export function useVpnUptime(status: XrayStatus | null): number | null {
     if (!running) {
       // Обрабатываем конструкцию: queueMicrotask.
       queueMicrotask(() => {
+        // Выполняем операцию: rememberedUptimeSeconds = null;.
+        rememberedUptimeSeconds = null;
         // Обрабатываем конструкцию: setUptime.
         setUptime(null);
         // Закрываем текущий блок.
@@ -165,7 +173,11 @@ export function useVpnUptime(status: XrayStatus | null): number | null {
     // Обрабатываем конструкцию: queueMicrotask.
     queueMicrotask(() => {
       // Обрабатываем конструкцию: setUptime.
-      setUptime((current) => (current === null ? base : current));
+      setUptime((current) =>
+        current === null
+          ? Math.max(base, rememberedUptimeSeconds ?? 0)
+          : current
+      );
       // Закрываем текущий блок.
     });
     // — разделитель логических блоков —
@@ -173,7 +185,16 @@ export function useVpnUptime(status: XrayStatus | null): number | null {
     // Обрабатываем конструкцию: const timer = window.setInterval(() => { setUptime((cur….
     const timer = window.setInterval(() => {
       // Обрабатываем конструкцию: setUptime.
-      setUptime((current) => (current ?? base) + 1);
+      setUptime((current) => {
+        // Обрабатываем конструкцию: const next = (current ?? base) + 1.
+        const next = (current ?? base) + 1;
+        // Выполняем операцию: rememberedUptimeSeconds = next;.
+        rememberedUptimeSeconds = next;
+
+        // Возвращаем результат: next.
+        return next;
+        // Закрываем блок.
+      });
       // Закрываем текущий блок.
     }, 1000);
     // — разделитель логических блоков —

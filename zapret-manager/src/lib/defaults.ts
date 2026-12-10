@@ -79,9 +79,9 @@ export const DEFAULT_GENERAL: GeneralSettings = {
   // Обрабатываем конструкцию: enableLogs.
   enableLogs: true,
   // Обрабатываем конструкцию: showNotificationsOnStart.
-  showNotificationsOnStart: false,
+  showNotificationsOnStart: true,
   // Обрабатываем конструкцию: showNotificationsOnStop.
-  showNotificationsOnStop: false,
+  showNotificationsOnStop: true,
   // Обрабатываем конструкцию: showUpdateNotifications.
   showUpdateNotifications: true,
   // Закрываем текущий блок.
@@ -127,7 +127,9 @@ export const DEFAULT_ADVANCED: AdvancedSettings = {
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
-export const DEFAULT_LOG_BUFFER_SIZE = 10_000;
+// Держим в памяти только последние 2000 строк: старое всё равно
+// вытесняется, а каждый лишний элемент нагружает перерисовку.
+export const DEFAULT_LOG_BUFFER_SIZE = 2_000;
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.

@@ -501,6 +501,7 @@ pub async fn start(state: &XrayState, server: &SubscriptionServer, now: u64) -> 
             "Ядро завершилось сразу, код {:?}",
             // Выполняем операцию: status.code().
             status.code() // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -589,6 +590,7 @@ pub async fn ensure_bundled_core(app: &AppHandle) -> AppResult<bool> {
             return Ok(false);
             // Закрываем блок.
         } // Закрываем блок.
+          // Закрываем блок.
     };
 
     // Проверяем условие: !verify_core_digest(&bytes, BUNDLED_CORE_ARCHIVE_S.
@@ -599,6 +601,7 @@ pub async fn ensure_bundled_core(app: &AppHandle) -> AppResult<bool> {
             "Хеш встроенного архива Xray не совпал: {}",
             // Выполняем операцию: hash_bytes(&bytes).
             hash_bytes(&bytes) // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         );
 
         // Возвращаем результат из функции.
@@ -675,6 +678,7 @@ pub async fn ensure_bundled_core(app: &AppHandle) -> AppResult<bool> {
             "Встроенное ядро Xray {} распаковано ({count} файлов)",
             // Выполняем операцию: BUNDLED_CORE_VERSION.
             BUNDLED_CORE_VERSION // Закрываем выражение или коллекцию.
+                                 // Закрываем выражение или список аргументов.
         );
 
         // Выполняем операцию: Ok(true).
@@ -728,6 +732,10 @@ pub async fn download_core() -> AppResult<PathBuf> {
         .timeout(std::time::Duration::from_secs(300))
         // Выполняем операцию: .user_agent("ZapretManager/0.1 (core)").
         .user_agent("ZapretManager/0.1 (core)")
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить скачивание ядра в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .map_err(|error| AppError::custom(format!("HTTP клиент .
@@ -777,6 +785,7 @@ pub async fn download_core() -> AppResult<PathBuf> {
             "Сервер ядра ответил {}",
             // Выполняем операцию: response.status().as_u16().
             response.status().as_u16() // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -809,6 +818,7 @@ pub async fn download_core() -> AppResult<PathBuf> {
             "Хеш ядра не совпал: ожидался {CORE_ASSET_SHA256}, получен {}",
             // Выполняем операцию: hash_bytes(&bytes).
             hash_bytes(&bytes) // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }

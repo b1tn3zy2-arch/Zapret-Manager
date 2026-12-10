@@ -54,26 +54,28 @@ export interface GameCardInstalledProps {
   busy: boolean;
   // Обрабатываем конструкцию: motionDisabled.
   motionDisabled: boolean;
+  // Обработчики принимают игру явно: сетка передаёт одни стабильные
+  // ссылки на все карточки, иначе memo карточки не срабатывал никогда.
   // Обрабатываем конструкцию: onLaunch.
-  onLaunch: () => void;
+  onLaunch: (game: InstalledGame) => void;
   // Обрабатываем конструкцию: onClose.
-  onClose?: (() => void) | undefined;
+  onClose?: ((game: InstalledGame) => void) | undefined;
   // Обрабатываем конструкцию: running.
   running?: boolean;
   // Обрабатываем конструкцию: removeLabel.
   removeLabel: string;
   // Обрабатываем конструкцию: onRemove.
-  onRemove: () => void;
+  onRemove: (game: InstalledGame) => void;
   // Обрабатываем конструкцию: diagnoseLabel.
   diagnoseLabel: string;
   // Обрабатываем конструкцию: onDiagnose.
-  onDiagnose: () => void;
+  onDiagnose: (game: InstalledGame) => void;
   // Сохраняем пояснение разработчика: Смена способа запуска: «с обходом / без обхода».
   /** Смена способа запуска: «с обходом / без обхода». */
   // Обрабатываем конструкцию: changeLaunchLabel.
   changeLaunchLabel: string;
   // Обрабатываем конструкцию: onChangeLaunchMode.
-  onChangeLaunchMode: () => void;
+  onChangeLaunchMode: (game: InstalledGame) => void;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —
@@ -221,7 +223,7 @@ function GameCardInstalled({
             // Сохраняем пояснение разработчика: // без задержки на рендер состояния.
             // без задержки на рендер состояния.
             // Обрабатываем конструкцию: bg-gradient-to-br opacity-0 transition-opacity duration….
-            "bg-gradient-to-br opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            "bg-gradient-to-br opacity-0 transition-opacity duration-200 group-hover:opacity-100"
             // Закрываем выражение или список аргументов.
           )}
           // Продолжаем выражение.
@@ -297,7 +299,7 @@ function GameCardInstalled({
                 // Обрабатываем конструкцию: event.
                 event.stopPropagation();
                 // Обрабатываем конструкцию: onChangeLaunchMode.
-                onChangeLaunchMode();
+                onChangeLaunchMode(game);
                 // Закрываем текущий блок.
               }}
               // Обрабатываем конструкцию: className.
@@ -329,7 +331,7 @@ function GameCardInstalled({
                 // Обрабатываем конструкцию: event.
                 event.stopPropagation();
                 // Обрабатываем конструкцию: onDiagnose.
-                onDiagnose();
+                onDiagnose(game);
                 // Закрываем текущий блок.
               }}
               // Обрабатываем конструкцию: className.
@@ -361,7 +363,7 @@ function GameCardInstalled({
                   // Обрабатываем конструкцию: event.
                   event.stopPropagation();
                   // Обрабатываем конструкцию: onRemove.
-                  onRemove();
+                  onRemove(game);
                   // Закрываем текущий блок.
                 }}
                 // Обрабатываем конструкцию: className.
@@ -403,7 +405,20 @@ function GameCardInstalled({
           // Обрабатываем конструкцию: motionDisabled.
           motionDisabled={motionDisabled}
           // Обрабатываем конструкцию: onLaunch.
-          onLaunch={running && onClose !== undefined ? onClose : onLaunch}
+          onLaunch={() => {
+            // Запущенная игра останавливается через onClose, иначе — запуск.
+            // Обрабатываем конструкцию: running && onClose !== undefined ? onClose(game) : onLaunch(game).
+            if (running && onClose !== undefined) {
+              // Обрабатываем конструкцию: onClose.
+              onClose(game);
+              // Закрываем текущий блок.
+            } else {
+              // Обрабатываем конструкцию: onLaunch.
+              onLaunch(game);
+              // Закрываем текущий блок.
+            }
+            // Закрываем текущий блок.
+          }}
           // Продолжаем выражение.
         />
         {/* Выводим текстовое содержимое в JSX. */}

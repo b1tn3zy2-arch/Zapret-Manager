@@ -277,6 +277,7 @@ fn test_resolve_winws_path_falls_back_to_bin_dir() {
         resolve_winws_path(&config, &dir),
         // Выполняем операцию: dir.join("bin").join("winws.exe").
         dir.join("bin").join("winws.exe") // Закрываем выражение или коллекцию.
+                                          // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -339,6 +340,7 @@ fn test_generated_args_have_no_extended_prefix_when_available() {
             !arg.contains(r"\\?\"),
             // Выполняем операцию: "аргумент содержит extended-префикс: {arg}".
             "аргумент содержит extended-префикс: {arg}" // Закрываем выражение или коллекцию.
+                                                        // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
@@ -501,7 +503,18 @@ fn test_winws_dry_run_all_real_strategies_when_available() {
         let prepared = prepare_run(&path, &content, &[], &log).expect("prepare");
 
         // Объявляем переменную command .
-        let mut command = Command::new(&winws);
+        // zapret2-стратегии запускают winws2.exe; winws1 — winws.exe.
+        let executable = if prepared.config.winws_path.is_empty() {
+            // Выполняем операцию: winws.clone().
+            winws.clone()
+        // Закрываем блок.
+        } else {
+            // Выполняем операцию: PathBuf::from(&prepared.config.winws_path).
+            PathBuf::from(&prepared.config.winws_path)
+            // Закрываем блок.
+        };
+        // Объявляем переменную command .
+        let mut command = Command::new(&executable);
         // Выполняем операцию: command.current_dir(&dir);.
         command.current_dir(&dir);
         // Выполняем операцию: command.args(&prepared.arguments);.
@@ -526,12 +539,127 @@ fn test_winws_dry_run_all_real_strategies_when_available() {
             "{name}: winws.exe отклонил аргументы: {}\nstdout: {stdout}\nstderr: {stderr}",
             // Выполняем операцию: output.status.
             output.status // Закрываем выражение или коллекцию.
+                          // Закрываем выражение или список аргументов.
         );
         // Закрываем блок.
     }
 
     // Выполняем операцию: cleanup(&games_dir());.
     cleanup(&games_dir());
+    // Объявляем переменную _ .
+    let _ = fs::remove_file(&log);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[cfg(windows)]
+// Выполняем операцию: #[test].
+#[test]
+// Объявляем функцию test_winws2_dry_run_bundled_strategies.
+fn test_winws2_dry_run_bundled_strategies() {
+    // Проверяем ровно то, что генерирует встроенный движок: все .bat
+    // пакета должны приниматься настоящим winws2.exe.
+    // winws2 не допускает два экземпляра с одинаковым фильтром, поэтому
+    // тест сериализуется с остальными запусками.
+    // Объявляем переменную _guard .
+    let _guard = crate::strategy::games_hostlist::GAMES_TEST_LOCK
+        // Выполняем операцию: .lock().
+        .lock()
+        // Выполняем операцию: .unwrap_or_else(|error| error.into_inner());.
+        .unwrap_or_else(|error| error.into_inner());
+    // Объявляем переменную _winws_guard .
+    let _winws_guard = crate::commands::winws::WINWS_TEST_LOCK
+        // Выполняем операцию: .lock().
+        .lock()
+        // Выполняем операцию: .unwrap_or_else(|poisoned| poisoned.into_inner());.
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    // Объявляем переменную source .
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        // Выполняем операцию: .join("resources").
+        .join("resources")
+        // Выполняем операцию: .join("zapret");.
+        .join("zapret");
+    // Объявляем переменную winws .
+    let winws = source.join("bin").join("winws2.exe");
+
+    // Проверяем условие: !winws.is_file() {.
+    if !winws.is_file() {
+        // Возвращаем результат из функции.
+        return;
+        // Закрываем блок.
+    }
+
+    // Копия в temp: ensure_user_lists не должен трогать исходные ресурсы.
+    // Объявляем переменную dir .
+    let dir = temp_dir("winws2-dry-run");
+    // Выполняем операцию: crate::commands::updater_backup::copy_tree(&source, &dir).expect("копия ресурсов");.
+    crate::commands::updater_backup::copy_tree(&source, &dir).expect("копия ресурсов");
+    // Объявляем переменную winws .
+    let winws = dir.join("bin").join("winws2.exe");
+    // Объявляем переменную log .
+    let log = std::env::temp_dir().join("zapret-winws2-dry-run.log");
+    // Объявляем переменную checked .
+    let mut checked = 0usize;
+
+    // Перебираем элементы коллекции.
+    for entry in fs::read_dir(&dir).expect("прочитать ресурсы") {
+        // Объявляем переменную path .
+        let path = entry.expect("запись").path();
+        // Объявляем переменную name .
+        let name = path
+            // Выполняем операцию: .file_name().
+            .file_name()
+            // Выполняем операцию: .map(|value| value.to_string_lossy().to_string()).
+            .map(|value| value.to_string_lossy().to_string())
+            // Выполняем операцию: .unwrap_or_default();.
+            .unwrap_or_default();
+
+        // Проверяем условие: !name.to_ascii_lowercase().ends_with(".bat") || name.eq_ignore_ascii_case("service.bat").
+        if !name.to_ascii_lowercase().ends_with(".bat") || name.eq_ignore_ascii_case("service.bat")
+        // Выполняем операцию: {.
+        {
+            // Выполняем операцию: continue;.
+            continue;
+            // Закрываем блок.
+        }
+
+        // Объявляем переменную content .
+        let content = fs::read_to_string(&path).expect("прочитать .bat");
+        // Объявляем переменную prepared .
+        let prepared = prepare_run(&path, &content, &[], &log).expect("подготовить запуск");
+        // Объявляем переменную command .
+        let mut command = Command::new(&winws);
+        // Выполняем операцию: command.current_dir(&dir);.
+        command.current_dir(&dir);
+        // Выполняем операцию: command.args(&prepared.arguments);.
+        command.args(&prepared.arguments);
+        // Выполняем операцию: command.arg("--dry-run");.
+        command.arg("--dry-run");
+        // Выполняем операцию: command.creation_flags(CREATE_NO_WINDOW);.
+        command.creation_flags(CREATE_NO_WINDOW);
+
+        // Объявляем переменную output .
+        let output = command.output().expect("запустить winws2.exe");
+        // Объявляем переменную stderr .
+        let stderr = String::from_utf8_lossy(&output.stderr);
+
+        // Выполняем операцию: assert!(.
+        assert!(
+            // Выполняем операцию: output.status.success(),.
+            output.status.success(),
+            // Выполняем операцию: "{name}: winws2.exe отклонил аргументы: {stderr}".
+            "{name}: winws2.exe отклонил аргументы: {stderr}" // Закрываем выражение или коллекцию.
+                                                              // Закрываем выражение или список аргументов.
+        );
+        // Выполняем операцию: checked += 1;.
+        checked += 1;
+        // Закрываем блок.
+    }
+
+    // Выполняем операцию: assert!(checked >= 20, "проверено только {checked}");.
+    assert!(checked >= 20, "проверено только {checked}");
+    // Объявляем переменную _ .
+    let _ = fs::remove_dir_all(&dir);
     // Объявляем переменную _ .
     let _ = fs::remove_file(&log);
     // Закрываем блок.

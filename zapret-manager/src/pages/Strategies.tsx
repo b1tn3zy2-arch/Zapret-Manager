@@ -12,6 +12,10 @@ import RatingFilters from "@/components/strategies/game/RatingFilters";
 import StrategyCollection from "@/components/strategies/game/StrategyCollection";
 // Импортируем зависимости из модуля @/components/strategies/game/SortDropdown.
 import SortDropdown from "@/components/strategies/game/SortDropdown";
+// Импортируем зависимости из модуля @/components/strategies/game/StrategyRecommendation.
+import StrategyRecommendation from "@/components/strategies/game/StrategyRecommendation";
+// Импортируем зависимости из модуля @/components/strategies/game/ServiceSettingsPanel.
+import ServiceSettingsPanel from "@/components/strategies/game/ServiceSettingsPanel";
 // Импортируем зависимости из модуля @/components/shared/EmptyState.
 import EmptyState from "@/components/shared/EmptyState";
 // Импортируем зависимости из модуля @/components/ui.
@@ -344,6 +348,14 @@ export default function Strategies() {
       </header>
       {/* — разделитель логических блоков — */}
 
+      {/* Лучшая стратегия по замерам для текущего провайдера. */}
+      <StrategyRecommendation />
+      {/* — разделитель логических блоков — */}
+
+      {/* Параметры zapret для продвинутых пользователей. */}
+      <ServiceSettingsPanel />
+      {/* — разделитель логических блоков — */}
+
       {/* Выводим текстовое содержимое в JSX. */}
       <div className="flex flex-col gap-3">
         {/* Выводим текстовое содержимое в JSX. */}
@@ -599,6 +611,10 @@ export default function Strategies() {
                 // Продолжаем выражение.
               />
             ) : (
+              // Закрываем выражение или список аргументов.
+              // Закрываем выражение или список аргументов.
+              // Закрываем выражение или список аргументов.
+              // Закрываем выражение или список аргументов.
               // Продолжаем предыдущую конструкцию.
               // Закрываем выражение или список аргументов.
               // Рендерим самозакрывающийся элемент FolderSearch.

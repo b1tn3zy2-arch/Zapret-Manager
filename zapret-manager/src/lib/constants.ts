@@ -31,7 +31,7 @@ import type { LogLevel, LogSource } from "@/types";
 // Обрабатываем конструкцию: export.
 export const APP_NAME = "Zapret";
 // Обрабатываем конструкцию: export.
-export const APP_VERSION = "1.0.2";
+export const APP_VERSION = "1.1.0";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -147,11 +147,11 @@ export const NAV_ITEMS = [
 // Обрабатываем конструкцию: const ANIMATION_BASE = { fast: 0.15, normal: 0.25, slow….
 const ANIMATION_BASE = {
   // Обрабатываем конструкцию: fast.
-  fast: 0.15,
+  fast: 0.12,
   // Обрабатываем конструкцию: normal.
-  normal: 0.25,
+  normal: 0.18,
   // Обрабатываем конструкцию: slow.
-  slow: 0.4,
+  slow: 0.3,
   // Закрываем текущий блок.
 } as const;
 // — разделитель логических блоков —
@@ -264,6 +264,8 @@ export const LOG_FLUSH_IDLE_TIMEOUT_MS = 100;
 export const NETWORK_INFO_CACHE_KEY = "zapret-manager:network-info";
 // Обрабатываем конструкцию: export.
 export const NETWORK_INFO_CACHE_MS = 5 * 60 * 1000;
+// Обрабатываем конструкцию: export.
+export const NETWORK_INFO_REFRESH_MS = 60 * 1000;
 // — разделитель логических блоков —
 
 // Сохраняем пояснение разработчика: Кэш email последнего заказа оплаты: вводить его каждый раз у…
@@ -341,9 +343,9 @@ export const TOOLTIP_Z_INDEX = 10000;
 // Обрабатываем конструкцию: export.
 export const CARD_ASPECT_RATIO = 0.68;
 // Обрабатываем конструкцию: export.
-export const CARD_FLIP_DURATION_MS = 600;
+export const CARD_FLIP_DURATION_MS = 380;
 // Обрабатываем конструкцию: export.
-export const CARD_TILT_SPRING = { stiffness: 200, damping: 20 } as const;
+export const CARD_TILT_SPRING = { stiffness: 260, damping: 24 } as const;
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.

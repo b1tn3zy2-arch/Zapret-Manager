@@ -23,6 +23,7 @@ fn test_parse_icon_target_strips_index() {
         parse_icon_target("\"D:\\Games\\game.exe\",0").as_deref(),
         // Выполняем операцию: Some("D:\\Games\\game.exe").
         Some("D:\\Games\\game.exe") // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -37,6 +38,7 @@ fn test_parse_icon_target_without_index() {
         parse_icon_target("D:\\Games\\game.exe").as_deref(),
         // Выполняем операцию: Some("D:\\Games\\game.exe").
         Some("D:\\Games\\game.exe") // Закрываем выражение или коллекцию.
+                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

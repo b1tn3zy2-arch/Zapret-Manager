@@ -1,9 +1,15 @@
+// Импортируем зависимости из модуля @tauri-apps/api/event.
+import { listen } from "@tauri-apps/api/event";
 // Импортируем зависимости из модуля react.
 import { useCallback, useEffect, useRef, useState } from "react";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля @/lib/constants.
-import { NETWORK_INFO_CACHE_KEY, NETWORK_INFO_CACHE_MS } from "@/lib/constants";
+import {
+  NETWORK_INFO_CACHE_KEY,
+  NETWORK_INFO_CACHE_MS,
+  NETWORK_INFO_REFRESH_MS,
+} from "@/lib/constants";
 // Импортируем зависимости из модуля @/lib/utils.
 import { toErrorMessage } from "@/lib/utils";
 // Импортируем зависимости из модуля @/types/ipcSchemas.
@@ -271,7 +277,7 @@ export function useNetworkInfo(): UseNetworkInfoResult {
         // Закрываем текущий блок.
       }
       // Закрываем текущий блок.
-    }, NETWORK_INFO_CACHE_MS);
+    }, NETWORK_INFO_REFRESH_MS);
     // — разделитель логических блоков —
 
     // Возвращаем результат: () => { window.clearInterval(timer); }.
@@ -279,6 +285,87 @@ export function useNetworkInfo(): UseNetworkInfoResult {
       // Обрабатываем конструкцию: window.
       window.clearInterval(timer);
       // Закрываем текущий блок.
+    };
+    // Закрываем текущий блок.
+  }, [load]);
+  // — разделитель логических блоков —
+
+  // VPN и стратегии меняют маршрут трафика: после такого события
+  // кэш на пять минут показывал бы старый IP. Обновляем данные сразу.
+  // Обрабатываем конструкцию: useEffect.
+  useEffect(() => {
+    // Объявляем переменную cancelled .
+    let cancelled = false;
+    // Объявляем переменную unlisteners .
+    const unlisteners: Array<() => void> = [];
+
+    // Объявляем функцию subscribe.
+    const subscribe = (event: string): void => {
+      // Пробуем выполнить блок с обработкой ошибок.
+      try {
+        // Обрабатываем конструкцию: void listen(event, () => { void load(true); }) .then….
+        void listen(event, () => {
+          // Обрабатываем конструкцию: void load(true).
+          void load(true);
+          // Закрываем текущий блок.
+        })
+          // Продолжаем цепочку вызовов.
+          .then((unlisten) => {
+            // Проверяем бизнес-условие: cancelled.
+            if (cancelled) {
+              // Обрабатываем конструкцию: unlisten.
+              unlisten();
+              // — разделитель логических блоков —
+
+              // Завершаем функцию без возвращаемого значения.
+              return;
+              // Закрываем текущий блок.
+            }
+            // — разделитель логических блоков —
+
+            // Обрабатываем конструкцию: unlisteners.
+            unlisteners.push(unlisten);
+            // Закрываем текущий блок.
+          })
+          // Продолжаем цепочку вызовов.
+          .catch(() => undefined);
+        // Закрываем текущий блок.
+      } catch {
+        // В браузерных тестах Tauri IPC отсутствует: без подписки
+        // остаётся обычное обновление по таймеру.
+        // Закрываем текущий блок.
+      }
+      // Закрываем текущий блок.
+    };
+
+    // Перебираем элементы коллекции.
+    for (const event of [
+      // Выполняем операцию: "vpn-connected",.
+      "vpn-connected",
+      // Выполняем операцию: "vpn-disconnected",.
+      "vpn-disconnected",
+      // Выполняем операцию: "strategy-started",.
+      "strategy-started",
+      // Выполняем операцию: "strategy-stopped",.
+      "strategy-stopped",
+      // Закрываем выражение или коллекцию.
+    ]) {
+      // Выполняем операцию: subscribe(event);.
+      subscribe(event);
+      // Закрываем блок.
+    }
+
+    // Возвращаем результат: () => { cancelled = true; for (const unlisten of unlisten….
+    return () => {
+      // Обрабатываем конструкцию: cancelled.
+      cancelled = true;
+      // Перебираем элементы коллекции unlisteners.
+      for (const unlisten of unlisteners) {
+        // Обрабатываем конструкцию: unlisten.
+        unlisten();
+        // Закрываем текущий блок.
+      }
+      // Закрываем блок.
     };
     // Закрываем текущий блок.
   }, [load]);

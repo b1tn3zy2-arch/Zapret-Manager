@@ -260,6 +260,7 @@ fn test_parse_subscription_plain_lines() {
         "# комментарий\n",
         // Выполняем операцию: "trojan://pass@b.example.com:8443#B\n".
         "trojan://pass@b.example.com:8443#B\n" // Закрываем выражение или коллекцию.
+                                               // Закрываем выражение или список аргументов.
     );
     // Объявляем переменную servers .
     let servers = parse_subscription(body);
@@ -391,6 +392,7 @@ fn test_validate_subscription_url() {
         validate_subscription_url("https://maximavps.cloud/api/v1/client/subscribe?token=abc")
             // Выполняем операцию: .is_ok().
             .is_ok() // Закрываем выражение или коллекцию.
+                     // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(validate_subscription_url("https://sub.maximavp.
     assert!(validate_subscription_url("https://sub.maximavps.cloud/abc").is_ok());
@@ -537,6 +539,7 @@ fn test_subscription_user_agent_is_known_client() {
             "sing-box",
             // Выполняем операцию: "streisand".
             "streisand" // Выполняем операцию: ].
+                        // Закрываем массив или коллекцию.
         ]
         // Выполняем операцию: .iter().
         .iter()
@@ -544,6 +547,7 @@ fn test_subscription_user_agent_is_known_client() {
         .any(|known| agent.contains(known)),
         // Выполняем операцию: "подписка запрашивается от неизвестного клиента: {SUBSC.
         "подписка запрашивается от неизвестного клиента: {SUBSCRIPTION_USER_AGENT}" // Закрываем выражение или коллекцию.
+                                                                                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -638,6 +642,7 @@ fn test_subscription_title_reads_plain_and_base64() {
         SubscriptionMeta::parse_title("  Локации РФ  "),
         // Выполняем операцию: Some("Локации РФ".to_string()).
         Some("Локации РФ".to_string()) // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -645,10 +650,48 @@ fn test_subscription_title_reads_plain_and_base64() {
         SubscriptionMeta::parse_title("base64:VGVzdA=="),
         // Выполняем операцию: Some("Test".to_string()).
         Some("Test".to_string()) // Закрываем выражение или коллекцию.
+                                 // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(SubscriptionMeta::parse_title(""), None);.
     assert_eq!(SubscriptionMeta::parse_title(""), None);
     // Выполняем операцию: assert_eq!(SubscriptionMeta::parse_title("base64:####").
     assert_eq!(SubscriptionMeta::parse_title("base64:####"), None);
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_parse_email_from_content_disposition.
+fn test_parse_email_from_content_disposition() {
+    // Выполняем операцию: assert_eq!(.
+    assert_eq!(
+        // Выполняем операцию: parse_subscription_email(r#"attachment; filename="i-grafo.
+        parse_subscription_email(r#"attachment; filename="i-grafovi@list.ru""#),
+        // Выполняем операцию: Some("i-grafovi@list.ru".to_string()).
+        Some("i-grafovi@list.ru".to_string()) // Закрываем выражение или коллекцию.
+                                              // Закрываем выражение или список аргументов.
+    );
+    // Заголовок без кавычек тоже встречается у прокси.
+    // Выполняем операцию: assert_eq!(.
+    assert_eq!(
+        // Выполняем операцию: parse_subscription_email("attachment; filename=user@exam.
+        parse_subscription_email("attachment; filename=user@example.com; size=10"),
+        // Выполняем операцию: Some("user@example.com".to_string()).
+        Some("user@example.com".to_string()) // Закрываем выражение или коллекцию.
+                                             // Закрываем выражение или список аргументов.
+    );
+    // Расширенная форма с процентным кодированием.
+    // Выполняем операцию: assert_eq!(.
+    assert_eq!(
+        // Выполняем операцию: parse_subscription_email("attachment; filename*=UTF-8''i%.
+        parse_subscription_email("attachment; filename*=UTF-8''i-grafovi%40list.ru"),
+        // Выполняем операцию: Some("i-grafovi@list.ru".to_string()).
+        Some("i-grafovi@list.ru".to_string()) // Закрываем выражение или коллекцию.
+                                              // Закрываем выражение или список аргументов.
+    );
+    // Выполняем операцию: assert_eq!(parse_subscription_email("attachment"), None.
+    assert_eq!(parse_subscription_email("attachment"), None);
+    // Выполняем операцию: assert_eq!(parse_subscription_email(r#"filename="not-an-ema.
+    assert_eq!(parse_subscription_email(r#"filename="not-an-email""#), None);
     // Закрываем блок.
 }

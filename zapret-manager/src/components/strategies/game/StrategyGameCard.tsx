@@ -10,6 +10,8 @@ import StrategyCardBack from "@/components/strategies/game/StrategyCardBack";
 import StrategyCardFront from "@/components/strategies/game/StrategyCardFront";
 // Импортируем зависимости из модуля @/hooks/useCardTilt.
 import { useCardTilt } from "@/hooks/useCardTilt";
+// Импортируем зависимости из модуля @/lib/appearanceTokens.
+import { speedS } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/lib/constants.
 import {
   // Подключаем именованный импорт ANIMATION.
@@ -56,14 +58,6 @@ export interface StrategyGameCardProps {
 }
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const FLIP_TRANSITION = { duration: CARD_FLIP_DURATION_….
-const FLIP_TRANSITION = {
-  // Обрабатываем конструкцию: duration.
-  duration: CARD_FLIP_DURATION_MS / 1000,
-  // Обрабатываем конструкцию: ease.
-  ease: [0.16, 1, 0.3, 1] as const,
-  // Закрываем текущий блок.
-};
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: const INSTANT_TRANSITION = { duration: 0 } as const.
@@ -128,6 +122,16 @@ function StrategyGameCardImpl({
   // «работает» видно с первого взгляда, без вглядывания в бейдж.
   // Обрабатываем конструкцию: const raised = isRunning && !motionDisabled.
   const raised = isRunning && !motionDisabled;
+  // Переход переворота: длительность из настройки скорости при рендере,
+  // а не константа модуля, замороженная на импорте до загрузки настроек.
+  // Обрабатываем конструкцию: const flipTransition = {.
+  const flipTransition = {
+    // Обрабатываем конструкцию: duration.
+    duration: speedS(CARD_FLIP_DURATION_MS / 1000),
+    // Обрабатываем конструкцию: ease.
+    ease: [0.16, 1, 0.3, 1] as const,
+    // Закрываем текущий блок.
+  };
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <motion.div ref={containerRef} onMouseMove={handleMou….
@@ -215,7 +219,7 @@ function StrategyGameCardImpl({
           // Обрабатываем конструкцию: animate.
           animate={{ rotateY: flipped ? 180 : 0 }}
           // Обрабатываем конструкцию: transition.
-          transition={motionDisabled ? INSTANT_TRANSITION : FLIP_TRANSITION}
+          transition={motionDisabled ? INSTANT_TRANSITION : flipTransition}
           // Продолжаем выражение.
         >
           {/* Выводим текстовое содержимое в JSX. */}
@@ -245,7 +249,7 @@ function StrategyGameCardImpl({
           {/* Выводим текстовое содержимое в JSX. */}
           <div
             // Обрабатываем конструкцию: className.
-            className="bg-bg-secondary/95 border-glass-border absolute inset-0 flex flex-col rounded-xl border p-0 [backface-visibility:hidden]"
+            className="bg-bg-secondary/95 absolute inset-0 flex flex-col rounded-xl p-0 shadow-[0_10px_30px_rgba(0,0,0,0.35)] [backface-visibility:hidden]"
             // Обрабатываем конструкцию: style.
             style={{ transform: "rotateY(180deg)" }}
             // Продолжаем выражение.
@@ -307,7 +311,7 @@ function StrategyGameCardImpl({
           // Обрабатываем конструкцию: pointer-events-none absolute inset-0 z-20 rounded-xl.
           "pointer-events-none absolute inset-0 z-20 rounded-xl",
           // Обрабатываем конструкцию: transition-opacity duration-300 ease-out.
-          "transition-opacity duration-300 ease-out",
+          "transition-opacity duration-200 ease-out",
           // Изменяем значение выражения !isRunning.
           !isRunning && !flipped
             ? // Обрабатываем конструкцию: ?.

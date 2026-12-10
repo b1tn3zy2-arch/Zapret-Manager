@@ -6,6 +6,7 @@ import { Play, Square } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { scaledSpring } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -139,7 +140,7 @@ export default function GamePlayOverlay({
                   { duration: 0 }
                 : // Обрабатываем конструкцию: :.
                   // Продолжаем предыдущую конструкцию.
-                  { type: "spring", stiffness: 340, damping: 24 }
+                  scaledSpring(340, 24)
               // Закрываем текущий блок.
             }
             // Обрабатываем конструкцию: className.

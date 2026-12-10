@@ -92,6 +92,7 @@ fn test_find_core_in_case_insensitive() {
         found.file_name().and_then(|name| name.to_str()),
         // Выполняем операцию: Some("XRAY.EXE").
         Some("XRAY.EXE") // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную _ .
@@ -251,6 +252,7 @@ fn test_bundled_core_archive_contains_verified_files() {
         verify_core_digest(&bytes, BUNDLED_CORE_ARCHIVE_SHA256),
         // Выполняем операцию: "хеш встроенного архива Xray должен совпадать с констан.
         "хеш встроенного архива Xray должен совпадать с константой" // Закрываем выражение или коллекцию.
+                                                                    // Закрываем выражение или список аргументов.
     );
 
     // Объявляем переменную archive .

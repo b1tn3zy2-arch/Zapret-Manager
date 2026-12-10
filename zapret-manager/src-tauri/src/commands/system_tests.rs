@@ -79,6 +79,7 @@ fn test_get_folder_path_builds_expected_paths() {
         get_folder_path(FOLDER_STRATEGIES.to_string(), root.to_string()).unwrap(),
         // Выполняем операцию: root.
         root // Закрываем выражение или коллекцию.
+             // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(.
     assert!(
@@ -88,6 +89,7 @@ fn test_get_folder_path_builds_expected_paths() {
             .unwrap()
             // Выполняем операцию: .ends_with(BACKUP_DIR_NAME).
             .ends_with(BACKUP_DIR_NAME) // Закрываем выражение или коллекцию.
+                                        // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert!(get_folder_path(FOLDER_LOGS.to_string(), root.t.
     assert!(get_folder_path(FOLDER_LOGS.to_string(), root.to_string())

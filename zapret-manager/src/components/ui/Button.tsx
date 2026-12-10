@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { speedS } from "@/lib/appearanceTokens";
 // — разделитель логических блоков —
 
 // Импортируем зависимости из модуля ./types.
@@ -141,7 +142,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // Обрабатываем конструкцию: {...(isDisabled ? {} : { whileTap: { scale: 0.97 } })}.
         {...(isDisabled ? {} : { whileTap: { scale: 0.97 } })}
         // Обрабатываем конструкцию: transition.
-        transition={{ duration: 0.15, ease: "easeOut" }}
+        transition={{ duration: speedS(0.15), ease: "easeOut" }}
         // Обрабатываем конструкцию: className.
         className={cn(
           // Обрабатываем конструкцию: inline-flex shrink-0 items-center justify-center font-m….
@@ -184,7 +185,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             // Обрабатываем конструкцию: aria-hidden.
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
-            className={cn("inline-flex", ICON_SIZE_CLASSES[size])}
+            className={cn(
+              // Центрируем иконку в слоте: если её размер больше слота,
+              // она всё равно останется на одной оси с текстом.
+              "inline-flex shrink-0 items-center justify-center",
+              // Выполняем операцию: ICON_SIZE_CLASSES[size].
+              ICON_SIZE_CLASSES[size]
+              // Закрываем выражение или список аргументов.
+            )}
             // Продолжаем выражение.
           >
             {/* Выводим текстовое содержимое в JSX. */}
@@ -207,7 +215,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             // Обрабатываем конструкцию: aria-hidden.
             aria-hidden="true"
             // Обрабатываем конструкцию: className.
-            className={cn("inline-flex", ICON_SIZE_CLASSES[size])}
+            className={cn(
+              // Центрируем иконку в слоте: если её размер больше слота,
+              // она всё равно останется на одной оси с текстом.
+              "inline-flex shrink-0 items-center justify-center",
+              // Выполняем операцию: ICON_SIZE_CLASSES[size].
+              ICON_SIZE_CLASSES[size]
+              // Закрываем выражение или список аргументов.
+            )}
             // Продолжаем выражение.
           >
             {/* Выводим текстовое содержимое в JSX. */}

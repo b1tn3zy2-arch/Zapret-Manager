@@ -144,8 +144,10 @@ export function useTrayNotifications(): void {
     lastVpnState.current = vpnState;
     // — разделитель логических блоков —
 
-    // Проверяем бизнес-условие: previous === null || previous === vpnState.
-    if (previous === null || previous === vpnState) {
+    // Первое известное состояние тоже считаем переходом: VPN мог
+    // подключиться автозапуском ещё до монтирования хука.
+    // Проверяем бизнес-условие: previous === vpnState.
+    if (previous === vpnState) {
       // Завершаем функцию без возвращаемого значения.
       return;
       // Закрываем текущий блок.

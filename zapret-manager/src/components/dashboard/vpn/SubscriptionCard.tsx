@@ -6,8 +6,6 @@ import {
   CreditCard,
   // Подключаем именованный импорт Link2.
   Link2,
-  // Подключаем именованный импорт RefreshCw.
-  RefreshCw,
   // Подключаем именованный импорт RotateCcw.
   RotateCcw,
   // Подключаем именованный импорт Trash2.
@@ -19,7 +17,7 @@ import {
 // Импортируем зависимости из модуля @/components/shared/GlassPanel.
 import { GlassPanel } from "@/components/shared/GlassPanel";
 // Импортируем зависимости из модуля @/components/ui.
-import { Badge, Button, Text } from "@/components/ui";
+import { Badge, Button, Skeleton, Text } from "@/components/ui";
 // Импортируем зависимости из модуля @/i18n.
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/i18n/types.
@@ -27,7 +25,13 @@ import type { Translate } from "@/i18n/types";
 // Импортируем зависимости из модуля @/lib/constants.
 import { MAXIMA_TRAFFIC_RESET_URL } from "@/lib/constants";
 // Импортируем зависимости из модуля @/lib/vpnCommands.
-import { openPaymentWindow } from "@/lib/vpnCommands";
+import {
+  // Подключаем именованный импорт createTrafficResetPayment.
+  createTrafficResetPayment,
+  // Подключаем именованный импорт openPaymentWindow.
+  openPaymentWindow,
+  // Закрываем текущий блок.
+} from "@/lib/vpnCommands";
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
 // Импортируем зависимости из модуля @/types.
@@ -42,16 +46,12 @@ interface SubscriptionCardProps {
   isLoading: boolean;
   // Обрабатываем конструкцию: isSaving.
   isSaving: boolean;
-  // Обрабатываем конструкцию: isRefreshing.
-  isRefreshing: boolean;
   // Обрабатываем конструкцию: error.
   error: string | null;
   // Обрабатываем конструкцию: onAdd.
   onAdd: () => void;
   // Обрабатываем конструкцию: onRemove.
   onRemove: () => void;
-  // Обрабатываем конструкцию: onRefresh.
-  onRefresh: () => void;
   // Обрабатываем конструкцию: onPay.
   onPay: () => void;
   // Закрываем текущий блок.
@@ -96,16 +96,12 @@ export default function SubscriptionCard({
   isLoading,
   // Обрабатываем конструкцию: isSaving.
   isSaving,
-  // Обрабатываем конструкцию: isRefreshing.
-  isRefreshing,
   // Обрабатываем конструкцию: error.
   error,
   // Обрабатываем конструкцию: onAdd.
   onAdd,
   // Обрабатываем конструкцию: onRemove.
   onRemove,
-  // Обрабатываем конструкцию: onRefresh.
-  onRefresh,
   // Обрабатываем конструкцию: onPay.
   onPay,
   // Закрываем текущий блок.
@@ -116,10 +112,43 @@ export default function SubscriptionCard({
   const isLinked = info?.isLinked === true;
   // Обрабатываем конструкцию: const isActive = info?.isActive === true.
   const isActive = info?.isActive === true;
-  // Обрабатываем конструкцию: const percent = info?.trafficPercent ?? null.
-  const percent = info?.trafficPercent ?? null;
+  // Процент трафика клампим в 0..100: бэкенд может прислать больше лимита,
+  // а aria-valuenow и ширина полосы обязаны оставаться в допустимых границах.
+  // Обрабатываем конструкцию: const rawPercent = info?.trafficPercent ?? null.
+  const rawPercent = info?.trafficPercent ?? null;
+  // Обрабатываем конструкцию: const percent = rawPercent === null || !Number.isFinite(rawPercent) ? null : Math.min(100, Math.max(0, rawPercent)).
+  const percent =
+    rawPercent === null || !Number.isFinite(rawPercent)
+      ? null
+      : Math.min(100, Math.max(0, rawPercent));
   // Обрабатываем конструкцию: const daysRemaining = info?.daysRemaining ?? null.
   const daysRemaining = info?.daysRemaining ?? null;
+  // — разделитель логических блоков —
+
+  // Пока данные читаются, не показываем «подписка не добавлена»:
+  // иначе при переходе на страницу VPN пустой блок мигал на секунду.
+  // Проверяем бизнес-условие: isLoading && info === null.
+  if (isLoading && info === null) {
+    // Возвращаем результат: скелетон карточки.
+    return (
+      // Обрабатываем конструкцию: <GlassPanel>.
+      <GlassPanel variant="default" padding="lg" rounded="xl">
+        {/* Скелетон заголовка и содержимого. */}
+        <div className="flex flex-col gap-4">
+          {/* Заголовок. */}
+          <Skeleton className="h-6 w-40" />
+          {/* Строка статуса. */}
+          <Skeleton className="h-10 w-full" />
+          {/* Тело карточки. */}
+          <Skeleton className="h-24 w-full" />
+          {/* Обрабатываем конструкцию: </div>. */}
+        </div>
+        {/* Обрабатываем конструкцию: </GlassPanel>. */}
+      </GlassPanel>
+      // Закрываем выражение или список аргументов.
+    );
+    // Закрываем текущий блок.
+  }
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <GlassPanel variant=default padding=lg rounded=xl> <d….
@@ -161,6 +190,10 @@ export default function SubscriptionCard({
               {/* Выводим текстовое содержимое в JSX. */}
             </Badge>
           ) : (
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
+            // Закрываем выражение или список аргументов.
             // Продолжаем предыдущую конструкцию.
             // Закрываем выражение или список аргументов.
             // Обрабатываем конструкцию: <Badge variant=neutral>.
@@ -358,33 +391,60 @@ export default function SubscriptionCard({
                     // Обрабатываем конструкцию: size.
                     size="sm"
                     // Обрабатываем конструкцию: disabled.
-                    disabled={isSaving || isRefreshing}
+                    disabled={isSaving}
                     // Обрабатываем конструкцию: icon.
                     icon={<RotateCcw aria-hidden="true" className="size-4" />}
                     // Обрабатываем конструкцию: onClick.
                     onClick={() => {
-                      // Обрабатываем конструкцию: void openPaymentWindow( MAXIMA_TRAFFIC_RESET_URL, t(das….
-                      void openPaymentWindow(
-                        // Обрабатываем конструкцию: MAXIMA_TRAFFIC_RESET_URL.
-                        MAXIMA_TRAFFIC_RESET_URL,
-                        // Обрабатываем конструкцию: t.
-                        t("dashboard.vpn.payment.windowTitle")
-                        // Закрываем выражение или список аргументов.
-                      ).catch((caught: unknown) => {
-                        // Сохраняем пояснение разработчика: // Dev-диагностика на английском: i18n-check
-                        // Dev-диагностика на английском: i18n-check
-                        // Сохраняем пояснение разработчика: // защищает только строки, видимые пользователю.
-                        // защищает только строки, видимые пользователю.
-                        // Обрабатываем конструкцию: console.
-                        console.warn(
-                          // Обрабатываем конструкцию: Failed to open traffic reset window.
-                          "Failed to open traffic reset window",
-                          // Обрабатываем конструкцию: caught.
-                          caught
-                          // Закрываем выражение или список аргументов.
-                        );
+                      // Обрабатываем конструкцию: void (async () => { ... })().
+                      void (async () => {
+                        // Объявляем переменную title .
+                        const title = t("dashboard.vpn.payment.windowTitle");
+
+                        // Пробуем выполнить блок с обработкой ошибок.
+                        try {
+                          // Сначала создаём оплату сервиса и открываем кассу сразу,
+                          // а не просто страницу MaximaVPS /traffic-reset.
+                          // Объявляем переменную order .
+                          const order = await createTrafficResetPayment();
+                          // Ожидаем завершение асинхронной операции await openPaymentWindow(order.url, title).
+                          await openPaymentWindow(order.url, title);
+                          // Закрываем текущий блок.
+                        } catch (caught: unknown) {
+                          // Dev-диагностика на английском: i18n-check
+                          // защищает только строки, видимые пользователю.
+                          console.warn(
+                            // Выполняем операцию: "Failed to create traffic reset payment".
+                            "Failed to create traffic reset payment",
+                            // Выполняем операцию: caught.
+                            caught
+                            // Закрываем выражение или список аргументов.
+                          );
+
+                          // Fallback: открываем страницу сброса, если API оплаты недоступно.
+                          // Ожидаем завершение асинхронной операции await openPaymentWindow(...).
+                          await openPaymentWindow(
+                            // Выполняем операцию: MAXIMA_TRAFFIC_RESET_URL.
+                            MAXIMA_TRAFFIC_RESET_URL,
+                            // Выполняем операцию: title.
+                            title
+                            // Закрываем выражение или список аргументов.
+                          ).catch((fallbackError: unknown) => {
+                            // Dev-диагностика на английском: i18n-check
+                            // защищает только строки, видимые пользователю.
+                            console.warn(
+                              // Выполняем операцию: "Failed to open traffic reset window".
+                              "Failed to open traffic reset window",
+                              // Выполняем операцию: fallbackError.
+                              fallbackError
+                              // Закрываем выражение или список аргументов.
+                            );
+                            // Закрываем текущий блок.
+                          });
+                          // Закрываем текущий блок.
+                        }
                         // Закрываем текущий блок.
-                      });
+                      })();
                       // Закрываем текущий блок.
                     }}
                     // Продолжаем выражение.
@@ -405,7 +465,7 @@ export default function SubscriptionCard({
                   // Обрабатываем конструкцию: size.
                   size="sm"
                   // Обрабатываем конструкцию: disabled.
-                  disabled={isSaving || isRefreshing}
+                  disabled={isSaving}
                   // Обрабатываем конструкцию: onClick.
                   onClick={onRemove}
                   // Обрабатываем конструкцию: icon.
@@ -425,7 +485,7 @@ export default function SubscriptionCard({
                   // Обрабатываем конструкцию: size.
                   size="sm"
                   // Обрабатываем конструкцию: disabled.
-                  disabled={isSaving || isRefreshing}
+                  disabled={isSaving}
                   // Обрабатываем конструкцию: onClick.
                   onClick={onPay}
                   // Обрабатываем конструкцию: icon.
@@ -457,6 +517,10 @@ export default function SubscriptionCard({
             {/* Выводим текстовое содержимое в JSX. */}
           </div>
         ) : (
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
+          // Закрываем выражение или список аргументов.
           // Продолжаем предыдущую конструкцию.
           // Закрываем выражение или список аргументов.
           // Обрабатываем конструкцию: <div className=flex flex-col items-start gap-3>.
@@ -529,28 +593,6 @@ export default function SubscriptionCard({
       </div>
       {/* — разделитель логических блоков — */}
 
-      {/* Выводим текстовое содержимое в JSX. */}
-      <div className="mt-4 flex justify-end">
-        {/* Выводим текстовое содержимое в JSX. */}
-        <Button
-          // Обрабатываем конструкцию: variant.
-          variant="ghost"
-          // Обрабатываем конструкцию: size.
-          size="sm"
-          // Обрабатываем конструкцию: disabled.
-          disabled={!isLinked || isLoading || isSaving || isRefreshing}
-          // Обрабатываем конструкцию: onClick.
-          onClick={onRefresh}
-          // Обрабатываем конструкцию: icon.
-          icon={<RefreshCw aria-hidden="true" className="size-4" />}
-          // Продолжаем выражение.
-        >
-          {/* Выводим текстовое содержимое в JSX. */}
-          {t("dashboard.vpn.subscription.refresh")}
-          {/* Выводим текстовое содержимое в JSX. */}
-        </Button>
-        {/* Выводим текстовое содержимое в JSX. */}
-      </div>
       {/* Выводим текстовое содержимое в JSX. */}
     </GlassPanel>
     // Закрываем выражение или список аргументов.

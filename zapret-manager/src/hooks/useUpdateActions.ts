@@ -16,6 +16,10 @@ import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useStrategiesStore } from "@/stores/useStrategiesStore";
 // Импортируем зависимости из модуля @/stores/useUpdateStore.
 import { useUpdateStore } from "@/stores/useUpdateStore";
+// Импортируем зависимости из модуля @/hooks/useAppUpdateActions.
+import { useAppUpdateActions } from "@/hooks/useAppUpdateActions";
+// Импортируем зависимости из модуля @/hooks/useResourceInit.
+import { refreshResourcesVersion } from "@/hooks/useResourceInit";
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -62,6 +66,8 @@ export async function rescanStrategies(folder: string): Promise<void> {
 export function useUpdateActions(): UpdateTransferActions {
   // Обрабатываем конструкцию: const addLog = useLogsStore((state) => state.addLog).
   const addLog = useLogsStore((state) => state.addLog);
+  // Обновления самого приложения проверяются вместе со стратегиями.
+  const { check: checkAppUpdate } = useAppUpdateActions();
   // Обрабатываем конструкцию: const mountedRef = useRef(true).
   const mountedRef = useRef(true);
   // — разделитель логических блоков —
@@ -86,6 +92,10 @@ export function useUpdateActions(): UpdateTransferActions {
   const check = useCallback(async () => {
     // Обрабатываем конструкцию: const { settings } = useSettingsStore.getState().
     const { settings } = useSettingsStore.getState();
+    // — разделитель логических блоков —
+
+    // Приложение проверяем независимо от наличия папки стратегий.
+    void checkAppUpdate();
     // — разделитель логических блоков —
 
     // Проверяем бизнес-условие: settings.strategiesFolder ===.
@@ -191,7 +201,7 @@ export function useUpdateActions(): UpdateTransferActions {
       // Закрываем текущий блок.
     }
     // Закрываем текущий блок.
-  }, [addLog]);
+  }, [addLog, checkAppUpdate]);
   // — разделитель логических блоков —
 
   // Обрабатываем конструкцию: const download = useCallback(async () => { const info =….
@@ -354,6 +364,8 @@ export function useUpdateActions(): UpdateTransferActions {
 
       // Ожидаем завершение асинхронной операции await rescanStrategies(settings.strategiesFol….
       await rescanStrategies(settings.strategiesFolder);
+      // Версия ресурсов в «О приложении» перечитывается после обновления.
+      await refreshResourcesVersion();
       // Обрабатываем конструкцию: useSettingsStore.
       useSettingsStore.getState().updateStrategyUpdates({
         // Обрабатываем конструкцию: ignoredVersions.

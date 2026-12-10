@@ -101,6 +101,7 @@ fn test_tray_config_falls_back_to_defaults() {
         config.animate_on_connect,
         // Выполняем операцию: TrayConfig::default().animate_on_connect.
         TrayConfig::default().animate_on_connect // Закрываем выражение или коллекцию.
+                                                 // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(.
     assert_eq!(
@@ -108,6 +109,7 @@ fn test_tray_config_falls_back_to_defaults() {
         config.show_update_notifications,
         // Выполняем операцию: TrayConfig::default().show_update_notifications.
         TrayConfig::default().show_update_notifications // Закрываем выражение или коллекцию.
+                                                        // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

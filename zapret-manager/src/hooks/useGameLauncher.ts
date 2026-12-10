@@ -1029,8 +1029,10 @@ export function useGameLauncher(): UseGameLauncherResult {
                         // Обрабатываем конструкцию: caught.
                         caught instanceof Error
                           ? // Продолжаем предыдущую конструкцию.
+                            // Выполняем операцию: caught.message.
                             caught.message
                           : // Продолжаем предыдущую конструкцию.
+                            // Выполняем операцию: String(caught).
                             String(caught),
                       // Обрабатываем конструкцию: hint.
                       hint: translateKey(

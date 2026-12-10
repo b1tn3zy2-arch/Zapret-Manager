@@ -1,6 +1,6 @@
 [package]
 name = "zapret-manager"
-version = "1.0.2"
+version = "1.1.0"
 description = "Zapret Manager — управление стратегиями обхода блокировок"
 authors = ["Zapret Manager Project"]
 edition = "2021"
@@ -22,7 +22,10 @@ tauri-plugin-fs = "2.6.0"
 tauri-plugin-dialog = "2.8.1"
 tauri-plugin-notification = "2.5.1"
 tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
 tokio = { version = "1.53.2", features = ["full"] }
+native-tls = "0.2.18"
+tokio-native-tls = "0.3.1"
 thiserror = "2.0.21"
 anyhow = "1.0.104"
 tracing = "0.1.44"
@@ -53,6 +56,7 @@ winapi = { version = "0.3.9", features = [
   "minwinbase",
   "winnt",
   "winuser",
+  "wincon",
   "wingdi",
   "commctrl",
   "libloaderapi",

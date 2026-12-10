@@ -14,6 +14,7 @@ import { ANIMATION, type DashboardMode } from "@/lib/constants";
 import { SWITCH_STEP_LABELS } from "@/lib/vpnConstants";
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { scaledSpring } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/types.
 import type { SwitchStep } from "@/types";
 // — разделитель логических блоков —
@@ -85,7 +86,7 @@ export default function ModeSwitcher({
       { duration: 0 }
     : // Обрабатываем конструкцию: :.
       // Продолжаем предыдущую конструкцию.
-      { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.7 };
+      scaledSpring(380, 32, 0.7);
   // — разделитель логических блоков —
 
   // Возвращаем результат: ( <div className=flex flex-col items-end gap-2> <div ro….

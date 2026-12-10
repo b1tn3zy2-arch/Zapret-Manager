@@ -10,6 +10,7 @@ import type { LucideIcon } from "lucide-react";
 
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { speedS } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/types.
 import type { CardStats } from "@/types";
 // — разделитель логических блоков —
@@ -110,7 +111,11 @@ function StatRow({ icon: Icon, label, value, compact, delay }: StatRowProps) {
           // Обрабатываем конструкцию: animate.
           animate={{ scaleX: 1 }}
           // Обрабатываем конструкцию: transition.
-          transition={{ duration: 0.8, delay, ease: "easeOut" }}
+          transition={{
+            duration: speedS(0.6),
+            delay: speedS(delay),
+            ease: "easeOut",
+          }}
           // Продолжаем выражение.
         />
         {/* Выводим текстовое содержимое в JSX. */}

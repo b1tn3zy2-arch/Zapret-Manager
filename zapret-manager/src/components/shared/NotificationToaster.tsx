@@ -12,22 +12,13 @@ import { AlertCircle, Check, Info, TriangleAlert, X } from "lucide-react";
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/lib/constants.
 import { NOTIFY_EVENT } from "@/lib/constants";
-// Импортируем зависимости из модуля @/lib/notifySound.
-import {
-  // Подключаем именованный импорт playNotificationSound.
-  playNotificationSound,
-  // Подключаем именованный импорт preloadNotificationSounds.
-  preloadNotificationSounds,
-  // Подключаем именованный импорт unlockNotificationSound.
-  unlockNotificationSound,
-  // Закрываем текущий блок.
-} from "@/lib/notifySound";
 // Импортируем зависимости из модуля @/lib/notifyProtocol.
 import { parseNotify } from "@/lib/notifyProtocol";
 // Импортируем зависимости из модуля @/stores/useSettingsStore.
 import { useSettingsStore } from "@/stores/useSettingsStore";
 // Импортируем зависимости из модуля @/lib/utils.
 import { cn } from "@/lib/utils";
+import { scaledSpring } from "@/lib/appearanceTokens";
 // Импортируем зависимости из модуля @/stores/useToastsStore.
 import {
   // Подключаем именованный импорт TOAST_TTL_MS.
@@ -117,7 +108,7 @@ function ToastCard({ toast }: { toast: AppToast }) {
       // Обрабатываем конструкцию: exit.
       exit={{ opacity: 0, x: 48, scale: 0.94, filter: "blur(4px)" }}
       // Обрабатываем конструкцию: transition.
-      transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.9 }}
+      transition={scaledSpring(380, 32, 0.9)}
       // Обрабатываем конструкцию: className.
       className={cn(
         // Обрабатываем конструкцию: bg-bg-secondary/95 pointer-events-auto flex w-[320px] i….
@@ -200,42 +191,6 @@ export default function NotificationToaster() {
 
   // Обрабатываем конструкцию: useEffect.
   useEffect(() => {
-    // Обрабатываем конструкцию: void preloadNotificationSounds().
-    void preloadNotificationSounds();
-    // Закрываем текущий блок.
-  }, []);
-  // — разделитель логических блоков —
-
-  // Обрабатываем конструкцию: useEffect.
-  useEffect(() => {
-    // Обрабатываем конструкцию: const unlock = (): void => { unlockNotificationSound();….
-    const unlock = (): void => {
-      // Обрабатываем конструкцию: unlockNotificationSound.
-      unlockNotificationSound();
-      // Закрываем текущий блок.
-    };
-    // — разделитель логических блоков —
-
-    // Обрабатываем конструкцию: window.
-    window.addEventListener("pointerdown", unlock, { once: true });
-    // Обрабатываем конструкцию: window.
-    window.addEventListener("keydown", unlock, { once: true });
-    // — разделитель логических блоков —
-
-    // Возвращаем результат: () => { window.removeEventListener(pointerdown, unlock)….
-    return () => {
-      // Обрабатываем конструкцию: window.
-      window.removeEventListener("pointerdown", unlock);
-      // Обрабатываем конструкцию: window.
-      window.removeEventListener("keydown", unlock);
-      // Закрываем текущий блок.
-    };
-    // Закрываем текущий блок.
-  }, []);
-  // — разделитель логических блоков —
-
-  // Обрабатываем конструкцию: useEffect.
-  useEffect(() => {
     // Обрабатываем конструкцию: const subscription = listen<string>(NOTIFY_EVENT, (even….
     const subscription = listen<string>(NOTIFY_EVENT, (event) => {
       // Обрабатываем конструкцию: const parsed = parseNotify(event.payload).
@@ -250,15 +205,12 @@ export default function NotificationToaster() {
       }
       // — разделитель логических блоков —
 
-      // Сохраняем пояснение разработчика: // Канал «Windows»: системное уведомление ушло из Rust, звук…
-      // Канал «Windows»: системное уведомление ушло из Rust, звук играет
-      // Сохраняем пояснение разработчика: // Windows, тостер интерфейса лишний.
-      // Windows, тостер интерфейса лишний.
-      // Обрабатываем конструкцию: const channel = useSettingsStore.getState().settings.ge….
+      // Канал «Windows»: системное уведомление отправляет backend,
+      // тостер интерфейса его не дублирует.
+      // Обрабатываем конструкцию: const channel = ….
       const channel =
-        // Обрабатываем конструкцию: useSettingsStore.
+        // Выполняем операцию: useSettingsStore.getState().settings.general.notificationChann.
         useSettingsStore.getState().settings.general.notificationChannel;
-      // — разделитель логических блоков —
 
       // Проверяем бизнес-условие: channel === windows.
       if (channel === "windows") {
@@ -266,10 +218,7 @@ export default function NotificationToaster() {
         return;
         // Закрываем текущий блок.
       }
-      // — разделитель логических блоков —
 
-      // Обрабатываем конструкцию: playNotificationSound.
-      playNotificationSound(parsed.kind);
       // Обрабатываем конструкцию: useToastsStore.
       useToastsStore.getState().push(parsed.kind, parsed.title, parsed.body);
       // Закрываем текущий блок.

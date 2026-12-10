@@ -21,6 +21,8 @@ use crate::security::{security_denied, MAX_ARCHIVE_BYTES};
 
 // Объявляем константу EVENT_UPDATE_PROGRESS.
 pub const EVENT_UPDATE_PROGRESS: &str = "update-download-progress";
+// Объявляем константу EVENT_APP_UPDATE_PROGRESS.
+pub const EVENT_APP_UPDATE_PROGRESS: &str = "app-update-download-progress";
 
 // Объявляем константу USER_AGENT.
 const USER_AGENT: &str = concat!("Zapret-Manager/", env!("CARGO_PKG_VERSION"));
@@ -158,6 +160,55 @@ pub async fn download_update(
     // Объявляем переменную target .
     let target = download_path(&version);
 
+    // Выполняем операцию: download_to(app, monitor, validated, target, expected_digest, MAX_ARCHIVE_BYTES, EVENT_UPDATE_PROGRESS).await.
+    download_to(
+        // Выполняем операцию: app.
+        app,
+        // Выполняем операцию: monitor.
+        monitor,
+        // Выполняем операцию: validated.
+        validated,
+        // Выполняем операцию: target.
+        target,
+        // Выполняем операцию: expected_digest.
+        expected_digest,
+        // Выполняем операцию: MAX_ARCHIVE_BYTES.
+        MAX_ARCHIVE_BYTES,
+        // Выполняем операцию: EVENT_UPDATE_PROGRESS.
+        EVENT_UPDATE_PROGRESS,
+        // Закрываем выражение или список аргументов.
+    )
+    // Выполняем операцию: .await.
+    .await
+    // Закрываем блок.
+}
+
+/// Общая потоковая загрузка файла с проверкой SHA-256 и прогрессом.
+/// `max_bytes` отделяет лимит архивов стратегий от больших установщиков.
+/// `event_name` разделяет события прогресса между потребителями.
+// Объявляем функцию download_to.
+#[allow(clippy::too_many_arguments)]
+// Выполняем операцию: pub(crate) async fn download_to(.
+pub(crate) async fn download_to(
+    // Выполняем операцию: app: AppHandle,.
+    app: AppHandle,
+    // Выполняем операцию: monitor: UpdateState,.
+    monitor: UpdateState,
+    // Выполняем операцию: url: String,.
+    url: String,
+    // Выполняем операцию: target: std::path::PathBuf,.
+    target: std::path::PathBuf,
+    // Выполняем операцию: expected_digest: String,.
+    expected_digest: String,
+    // Выполняем операцию: max_bytes: u64,.
+    max_bytes: u64,
+    // Выполняем операцию: event_name: &'static str,.
+    event_name: &'static str,
+    // Закрываем выражение или коллекцию.
+) -> AppResult<String> {
+    // Объявляем переменную validated .
+    let validated = validate_download_url(&url)?;
+
     // Проверяем условие: let Some(parent) = target.parent() {.
     if let Some(parent) = target.parent() {
         // Выполняем операцию: std::fs::create_dir_all(parent)?;.
@@ -173,6 +224,10 @@ pub async fn download_update(
         .timeout(DOWNLOAD_TIMEOUT)
         // Выполняем операцию: .user_agent(USER_AGENT).
         .user_agent(USER_AGENT)
+        // Прямой запрос: остаточный системный прокси после VPN
+        // не должен уводить скачивание в мёртвый туннель.
+        // Выполняем операцию: .no_proxy().
+        .no_proxy()
         // Выполняем операцию: .build().
         .build()
         // Выполняем операцию: .map_err(|error| AppError::custom(error.to_string()))?;.
@@ -197,6 +252,7 @@ pub async fn download_update(
             "Сервер ответил статусом {}",
             // Выполняем операцию: response.status().as_u16().
             response.status().as_u16() // Закрываем выражение или коллекцию.
+                                       // Закрываем выражение или список аргументов.
         )));
         // Закрываем блок.
     }
@@ -204,14 +260,14 @@ pub async fn download_update(
     // Объявляем переменную total .
     let total = response.content_length().unwrap_or(0);
 
-    // Проверяем условие: total > MAX_ARCHIVE_BYTES {.
-    if total > MAX_ARCHIVE_BYTES {
+    // Проверяем условие: total > max_bytes {.
+    if total > max_bytes {
         // Возвращаем результат из функции.
         return Err(security_denied(
             // Выполняем операцию: "download-size",.
             "download-size",
-            // Выполняем операцию: &format!("{total} байт при лимите {MAX_ARCHIVE_BYTES}").
-            &format!("{total} байт при лимите {MAX_ARCHIVE_BYTES}"),
+            // Выполняем операцию: &format!("{total} байт при лимите {max_bytes}").
+            &format!("{total} байт при лимите {max_bytes}"),
             // Закрываем выражение или коллекцию.
         ));
         // Закрываем блок.
@@ -260,8 +316,8 @@ pub async fn download_update(
             last_emit = Instant::now();
             // Объявляем переменную _ .
             let _ = app.emit(
-                // Выполняем операцию: EVENT_UPDATE_PROGRESS,.
-                EVENT_UPDATE_PROGRESS,
+                // Выполняем операцию: event_name,.
+                event_name,
                 // Выполняем операцию: build_progress(downloaded, total, started),.
                 build_progress(downloaded, total, started),
                 // Закрываем выражение или коллекцию.
@@ -273,8 +329,8 @@ pub async fn download_update(
 
     // Объявляем переменную _ .
     let _ = app.emit(
-        // Выполняем операцию: EVENT_UPDATE_PROGRESS,.
-        EVENT_UPDATE_PROGRESS,
+        // Выполняем операцию: event_name,.
+        event_name,
         // Выполняем операцию: build_progress(downloaded, total, started),.
         build_progress(downloaded, total, started),
         // Закрываем выражение или коллекцию.

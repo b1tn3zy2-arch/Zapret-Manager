@@ -410,6 +410,20 @@ export const en = {
     updateAvailableTitle: "Update available",
     // Обрабатываем конструкцию: updateAvailableBody.
     updateAvailableBody: "Strategies can be updated to {version}",
+    // Обрабатываем конструкцию: appUpdateAvailable: "App update available: {from} → {to}".
+    appUpdateAvailable: "App update available: {from} → {to}",
+    // Обрабатываем конструкцию: appUpdateUpToDate: "App is up to date, version {version}".
+    appUpdateUpToDate: "App is up to date, version {version}",
+    // Обрабатываем конструкцию: appUpdateCheckFailed: "App update check failed: {error}".
+    appUpdateCheckFailed: "App update check failed: {error}",
+    // Обрабатываем конструкцию: appUpdateDownloaded: "Update installer downloaded: {name}".
+    appUpdateDownloaded: "Update installer downloaded: {name}",
+    // Обрабатываем конструкцию: appUpdateDownloadFailed: "App update download failed: {error}".
+    appUpdateDownloadFailed: "App update download failed: {error}",
+    // Обрабатываем конструкцию: appUpdateInstalling: "Starting app update installer: {version}.
+    appUpdateInstalling: "Starting app update installer: {version}",
+    // Обрабатываем конструкцию: appUpdateInstallFailed: "App update installation failed: {erro.
+    appUpdateInstallFailed: "App update installation failed: {error}",
     // Закрываем текущий блок.
   },
   // Обрабатываем конструкцию: settings.
@@ -547,7 +561,7 @@ export const en = {
       // Обрабатываем конструкцию: showInHint.
       showInHint:
         // Обрабатываем конструкцию: In the app — in-window toasts and sounds; in Windows — ….
-        "In the app — in-window toasts and sounds; in Windows — native Windows notifications",
+        "In the app — in-window toasts; in Windows — native Windows notifications",
       // Обрабатываем конструкцию: showInApp.
       showInApp: "In the app",
       // Обрабатываем конструкцию: showInWindows.
@@ -634,6 +648,8 @@ export const en = {
       rescan: "Rescan now",
       // Обрабатываем конструкцию: rescanning.
       rescanning: "Rescanning strategies…",
+      // Обрабатываем конструкцию: rescanFailed.
+      rescanFailed: "Rescan failed: {error}",
       // Обрабатываем конструкцию: found.
       found: "Strategies found",
       // Обрабатываем конструкцию: foundLog.
@@ -794,6 +810,10 @@ export const en = {
       badgeDpi: "DPI",
       // Обрабатываем конструкцию: badgeOff.
       badgeOff: "OFF",
+      // Обрабатываем конструкцию: badgeConnecting.
+      badgeConnecting: "Connecting…",
+      // Обрабатываем конструкцию: badgeError.
+      badgeError: "Error",
       // Обрабатываем конструкцию: badgeAriaLabel.
       badgeAriaLabel: "Current bypass mode: {mode}",
       // Обрабатываем конструкцию: heroVpn.
@@ -1460,6 +1480,8 @@ export const en = {
       check: "Check integrity",
       // Обрабатываем конструкцию: checking.
       checking: "Checking…",
+      // Обрабатываем конструкцию: checkFailed.
+      checkFailed: "Integrity check failed.",
       // Обрабатываем конструкцию: restore.
       restore: "Restore bundled strategies",
       // Обрабатываем конструкцию: restoring.
@@ -1558,6 +1580,92 @@ export const en = {
       searchPlaceholder: "Search by name",
       // Обрабатываем конструкцию: searchAria.
       searchAria: "Search strategy by name",
+      // Обрабатываем конструкцию: recommend.
+      recommend: "Recommended for {isp}: {name}",
+      // Обрабатываем конструкцию: recommendNoIsp.
+      recommendNoIsp: "Recommended: {name}",
+      // Обрабатываем конструкцию: recommendHint.
+      recommendHint:
+        // Выполняем операцию: "Best score from your measurements on this network: {score} /.
+        "Best score from your measurements on this network: {score} / 100",
+      // Обрабатываем конструкцию: recommendEmpty.
+      recommendEmpty:
+        // Выполняем операцию: "Run a few strategies and the app will pick the best one for y.
+        "Run a few strategies and the app will pick the best one for your provider",
+      // Кнопка автоподбора.
+      probe: "Auto-pick",
+      // Отмена автоподбора.
+      probeCancel: "Cancel",
+      // Подготовка автоподбора.
+      probePreparing: "Preparing the probe…",
+      // Прогресс автоподбора.
+      probeProgress: "Testing {name} ({index} of {total})",
+      // Лучшая стратегия после подбора.
+      probeBest: "Best strategy: {name}",
+      // Ошибка автоподбора.
+      probeFailed: "Auto-pick failed: {error}",
+      // Параметры zapret из service.bat.
+      service: {
+        // Заголовок панели.
+        title: "zapret settings",
+        // Пояснение.
+        subtitle: "Game filter, YouTube WS, IPSet and service state",
+        // Префикс версии.
+        version: "Version:",
+        // Состояние «запущено».
+        running: "running",
+        // Состояние «остановлено».
+        stopped: "stopped",
+        // Служба не установлена.
+        notInstalled: "not installed",
+        // Кнопка перечитать.
+        reload: "Refresh",
+        // Игровой фильтр.
+        gameFilter: "Game filter",
+        // TCP-диапазон.
+        tcpRange: "TCP range",
+        // UDP-диапазон.
+        udpRange: "UDP range",
+        // Кнопка сохранить.
+        save: "Save",
+        // YouTube WS.
+        youtubeWs: "YouTube WS",
+        // IPSet.
+        ipset: "IPSet filter",
+        // Кнопка обновления списка.
+        ipsetUpdate: "Update list",
+        // Список обновлён.
+        ipsetUpdated: "IPSet list updated: {count} lines",
+        // Автопроверка обновлений.
+        checkUpdates: "Check zapret updates",
+        // Пояснение автопроверки.
+        checkUpdatesHint:
+          // Выполняем операцию: "service.bat checks for updates when strategies start".
+          "service.bat checks for updates when strategies start",
+        // Режимы игрового фильтра.
+        game_disabled: "Disabled",
+        // Режим TCP и UDP.
+        game_all: "TCP and UDP",
+        // Режим TCP.
+        game_tcp: "TCP only",
+        // Режим UDP.
+        game_udp: "UDP only",
+        // YouTube WS выключен.
+        ws_disabled: "Disabled",
+        // Режим ws-fake.
+        "ws_ws-fake": "ws-fake",
+        // Режим ws-disorder.
+        "ws_ws-disorder": "ws-disorder",
+        // Режим ws-disorder2.
+        "ws_ws-disorder2": "ws-disorder2",
+        // Список IPSet загружен.
+        ipset_loaded: "Loaded",
+        // Список IPSet отключён.
+        ipset_none: "Disabled (none)",
+        // Список IPSet пуст.
+        ipset_any: "Any (any)",
+        // Закрываем текущий блок.
+      },
       // Закрываем текущий блок.
     },
     // Обрабатываем конструкцию: sort.
@@ -1754,6 +1862,14 @@ export const en = {
       aria: "Chart: {label}, {value}",
       // Обрабатываем конструкцию: frozen.
       frozen: "Paused — chart is frozen",
+      // Обрабатываем конструкцию: average.
+      average: "average",
+      // Обрабатываем конструкцию: peak.
+      peak: "peak",
+      // Обрабатываем конструкцию: window.
+      window: "{seconds}s window",
+      // Обрабатываем конструкцию: ago.
+      ago: "−{seconds}s",
       // Закрываем текущий блок.
     },
     // Обрабатываем конструкцию: totals.
@@ -1782,6 +1898,12 @@ export const en = {
       measurementsFew: "{count} samples per minute",
       // Обрабатываем конструкцию: measurementsMany.
       measurementsMany: "{count} samples per minute",
+      // Обрабатываем конструкцию: available.
+      available: "{available} of {total} reachable",
+      // Обрабатываем конструкцию: average.
+      average: "avg. {value}",
+      // Обрабатываем конструкцию: range.
+      range: "min {min}, max {max}",
       // Закрываем текущий блок.
     },
     // Обрабатываем конструкцию: status.
@@ -1964,6 +2086,14 @@ export const en = {
       "No backups yet. They appear automatically before each update.",
     // Обрабатываем конструкцию: revert.
     revert: "Revert",
+    // Обрабатываем конструкцию: backupLoading.
+    backupLoading: "Loading backups…",
+    // Обрабатываем конструкцию: backupLoadFailed.
+    backupLoadFailed: "Failed to load the backup list.",
+    // Обрабатываем конструкцию: backupRollbackConfirm.
+    backupRollbackConfirm:
+      // Обрабатываем конструкцию: The current resource version will be replaced with the sel….
+      "The current resource version will be replaced with the selected backup. Continue?",
     // Обрабатываем конструкцию: changelogEmpty.
     changelogEmpty: "No release notes available.",
     // Обрабатываем конструкцию: progressAria.
@@ -2065,9 +2195,17 @@ export const en = {
       // Обрабатываем конструкцию: title.
       title: "Service latency",
       // Обрабатываем конструкцию: hint.
-      hint: "TCP availability on port 443, refreshed every 2 seconds",
+      hint: "HTTPS service reachability; time to TLS connection, refreshed every 2 seconds",
       // Обрабатываем конструкцию: hintCompact.
-      hintCompact: "TCP, port 443, every 2 seconds",
+      hintCompact: "HTTPS, TCP+TLS, every 2 seconds",
+      // Обрабатываем конструкцию: available.
+      available: "{available} of {total} reachable",
+      // Обрабатываем конструкцию: average.
+      average: "avg. {value}",
+      // Обрабатываем конструкцию: peak.
+      peak: "max {value}",
+      // Обрабатываем конструкцию: range.
+      range: "min {min}, max {max}",
       // Закрываем текущий блок.
     },
     // Обрабатываем конструкцию: recentLogs.
@@ -2472,8 +2610,96 @@ export const en = {
     copyInfo: "Copy system info",
     // Обрабатываем конструкцию: upstream.
     upstream: "zapret-discord-youtube repository",
+    // Обрабатываем конструкцию: appRepo.
+    appRepo: "Zapret Manager repository",
     // Обрабатываем конструкцию: licenses.
     licenses: "Licenses",
+    // Обрабатываем конструкцию: aboutTitle: "What it is".
+    aboutTitle: "What it is",
+    // Обрабатываем конструкцию: appDescription:.
+    appDescription:
+      // Выполняем операцию: "Zapret Manager is a Windows desktop app that simplifies block.
+      "Zapret Manager is a Windows desktop app that simplifies blocking circumvention: it manages zapret/winws strategies, can bring up a VPN through Xray, tailors bypass for games, monitors connectivity, and automatically updates strategies and the app itself.",
+    // Обрабатываем конструкцию: features: "Features".
+    features: "Features",
+    // Обрабатываем конструкцию: featureDpi: "DPI filtering bypass via winws.exe + WinDivert".
+    featureDpi: "DPI filtering bypass via winws.exe + WinDivert",
+    // Обрабатываем конструкцию: featureVpn: "VPN tunnel through Xray-core".
+    featureVpn: "VPN tunnel through Xray-core",
+    // Обрабатываем конструкцию: featureGames: "Bypass profile for the running game and a game.
+    featureGames: "Bypass profile for the running game and a game catalog",
+    // Обрабатываем конструкцию: featureStrategies: "Ready-made strategies and GitHub updates".
+    featureStrategies: "Ready-made strategies and GitHub updates",
+    // Обрабатываем конструкцию: featureAutoUpdate: "App updates from GitHub Releases".
+    featureAutoUpdate: "App updates from GitHub Releases",
+    // Обрабатываем конструкцию: featurePortable: "Portable launch and offline installer with W.
+    featurePortable: "Portable launch and offline installer with WebView2",
+    // Обрабатываем конструкцию: architecture: "Architecture".
+    architecture: "Architecture",
+    // Обрабатываем конструкцию: architectureHint: "How the app is built: layers and technologi.
+    architectureHint: "How the app is built: layers and technologies",
+    // Обрабатываем конструкцию: layerUi: "Interface".
+    layerUi: "Interface",
+    // Обрабатываем конструкцию: layerUiDesc: "React + TypeScript, Zustand; rendered in WebView.
+    layerUiDesc: "React + TypeScript, Zustand; rendered in WebView2",
+    // Обрабатываем конструкцию: layerCore: "App core".
+    layerCore: "App core",
+    // Обрабатываем конструкцию: layerCoreDesc: "Tauri 2 + Rust; secure IPC commands".
+    layerCoreDesc: "Tauri 2 + Rust; secure IPC commands",
+    // Обрабатываем конструкцию: layerDpi: "DPI bypass".
+    layerDpi: "DPI bypass",
+    // Обрабатываем конструкцию: layerDpiDesc: "winws.exe + WinDivert driver; .bat strategies".
+    layerDpiDesc: "winws.exe + WinDivert driver; .bat strategies",
+    // Обрабатываем конструкцию: layerVpn: "VPN".
+    layerVpn: "VPN",
+    // Обрабатываем конструкцию: layerVpnDesc: "Xray-core; routing and subscriptions".
+    layerVpnDesc: "Xray-core; routing and subscriptions",
+    // Обрабатываем конструкцию: layerStrategies: "Strategies".
+    layerStrategies: "Strategies",
+    // Обрабатываем конструкцию: layerStrategiesDesc: "Local folder + auto-update from a GitHub.
+    layerStrategiesDesc: "Local folder + auto-update from a GitHub repository",
+    // Обрабатываем конструкцию: stack: "Tech stack".
+    stack: "Tech stack",
+    // Обрабатываем конструкцию: appUpdate: "Application update".
+    appUpdate: "Application update",
+    // Обрабатываем конструкцию: appUpdateHint:.
+    appUpdateHint:
+      // Выполняем операцию: "Check and install a new version from GitHub Releases (b1tn3zy.
+      "Check and install a new version from GitHub Releases (b1tn3zy2-arch/Zapret-Manager)",
+    // Обрабатываем конструкцию: checkAppUpdate: "Check for update".
+    checkAppUpdate: "Check for update",
+    // Обрабатываем конструкцию: downloadUpdate: "Download".
+    downloadUpdate: "Download",
+    // Обрабатываем конструкцию: installUpdate: "Install and restart".
+    installUpdate: "Install and restart",
+    // Обрабатываем конструкцию: appUpdateCurrent: "Current version".
+    appUpdateCurrent: "Current version",
+    // Обрабатываем конструкцию: appUpdateLatest: "Latest version".
+    appUpdateLatest: "Latest version",
+    // Обрабатываем конструкцию: appUpdateAvailable: "Version {version} available".
+    appUpdateAvailable: "Version {version} available",
+    // Обрабатываем конструкцию: appUpdateUpToDate: "Up to date".
+    appUpdateUpToDate: "Up to date",
+    // Обрабатываем конструкцию: appUpdateNoReleases: "No releases published yet — check again.
+    appUpdateNoReleases: "No releases published yet — check again later",
+    // Обрабатываем конструкцию: appUpdateNoDigest:.
+    appUpdateNoDigest:
+      // Выполняем операцию: "Release has no SHA-256 hash: auto-update unavailable, downloa.
+      "Release has no SHA-256 hash: auto-update unavailable, download manually",
+    // Обрабатываем конструкцию: appUpdateNoAsset:.
+    appUpdateNoAsset:
+      // Выполняем операцию: "No .exe/.msi installer in the release — download manually".
+      "No .exe/.msi installer in the release — download manually",
+    // Обрабатываем конструкцию: appUpdateDownloaded: "Installer downloaded and verified with S.
+    appUpdateDownloaded: "Installer downloaded and verified with SHA-256",
+    // Обрабатываем конструкцию: appUpdateInstalling: "Starting installer… the app will close".
+    appUpdateInstalling: "Starting installer… the app will close",
+    // Обрабатываем конструкцию: releaseNotes: "Release notes".
+    releaseNotes: "Release notes",
+    // Обрабатываем конструкцию: releasePage: "Release page".
+    releasePage: "Release page",
+    // Обрабатываем конструкцию: releaseDate: "Release date".
+    releaseDate: "Release date",
     // Закрываем текущий блок.
   },
   // Обрабатываем конструкцию: licenses.

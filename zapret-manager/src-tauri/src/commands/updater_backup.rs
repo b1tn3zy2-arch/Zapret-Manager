@@ -257,6 +257,22 @@ pub fn rollback_from(backup: &Path, dir: &Path) -> AppResult<usize> {
     crate::commands::updater_manifest::remove_installed_extras(backup, dir);
     // Объявляем переменную copied .
     let copied = copy_tree(backup, dir)?;
+
+    // Версия — часть состояния ресурсов: без неё «О приложении»
+    // продолжало показывать версию, от которой откатились.
+    // Объявляем переменную version_file .
+    let version_file = crate::commands::updater_install::VERSION_FILE_NAME;
+
+    // Проверяем условие: !backup.join(version_file).is_file() {.
+    if !backup.join(version_file).is_file() {
+        // В старом бэкапе .version могло не быть вовсе: файл появился
+        // позже. Удаляем текущий, чтобы версия читалась из
+        // восстановленного service.bat, а не из новой установки.
+        // Объявляем переменную _ .
+        let _ = std::fs::remove_file(dir.join(version_file));
+        // Закрываем блок.
+    }
+
     // Выполняем операцию: tracing::info!("Откат из {}: файлов {copied}", backup.d.
     tracing::info!("Откат из {}: файлов {copied}", backup.display());
 

@@ -19,7 +19,12 @@ use winapi::shared::windef::{HWND, POINT};
 // Подключаем модули: winapi::um::commctrl::{DefSubclassProc, SetWindowSubcla.
 use winapi::um::commctrl::{DefSubclassProc, SetWindowSubclass};
 // Подключаем модули: winapi::um::winuser::{FindWindowExW, GetWindowLongPtrW,.
-use winapi::um::winuser::{FindWindowExW, GetWindowLongPtrW, ScreenToClient, SetWindowLongPtrW};
+// Полный обход детей вместо поиска по классам: состав окон WebView2
+// меняется между версиями, а подкласс нужен на каждом.
+use winapi::um::winuser::{
+    GetWindow, GetWindowLongPtrW, ScreenToClient, SetWindowLongPtrW, SetWindowPos, GW_CHILD,
+    GW_HWNDNEXT, SWP_FRAMECHANGED, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+};
 
 /// Произвольный, но постоянный идентификатор подкласса.
 // Объявляем константу SUBCLASS_ID.
@@ -42,24 +47,6 @@ const SC_KEYMENU: WPARAM = 0xF090;
 /// кликом по шапке.
 // Объявляем константу TITLE_BAR_HEIGHT.
 const TITLE_BAR_HEIGHT: i32 = 56;
-
-/// Классы вложенных окон. Меню рисуется в самом глубоком из них, поэтому
-/// обход обязан начинаться с корня и спускаться по всей цепочке:
-/// `WRY_WEBVIEW` → `Chrome_WidgetWin_0` → `Chrome_WidgetWin_1` →
-/// `Chrome_RenderWidgetHostHWND`. Начать с `Chrome_WidgetWin_1` нельзя — это
-/// внучатый элемент, и перебор прямых потомков его просто не увидит.
-// Объявляем константу WEBVIEW_CLASSES.
-const WEBVIEW_CLASSES: [&str; 4] = [
-    // Выполняем операцию: "WRY_WEBVIEW",.
-    "WRY_WEBVIEW",
-    // Выполняем операцию: "Chrome_WidgetWin_0",.
-    "Chrome_WidgetWin_0",
-    // Выполняем операцию: "Chrome_WidgetWin_1",.
-    "Chrome_WidgetWin_1",
-    // Выполняем операцию: "Chrome_RenderWidgetHostHWND",.
-    "Chrome_RenderWidgetHostHWND",
-    // Закрываем выражение или коллекцию.
-];
 
 // Выполняем операцию: unsafe extern "system" fn hook(.
 unsafe extern "system" fn hook(
@@ -92,9 +79,10 @@ unsafe extern "system" fn hook(
     }
 
     // Клик по шапке гасим, клик по содержимому страницы пропускаем: там
-    // контекстное меню нужно для «Копировать» у выделенного текста.
-    // Проверяем условие: code == WM_CONTEXTMENU && !in_title_bar(window, lp.
-    if code == WM_CONTEXTMENU && !in_title_bar(window, lparam) {
+    // контекстное меню нужно для «Копировать» у выделенного текста
+    // (разрешает его обработчик в интерфейсе).
+    // Проверяем условие: code == WM_CONTEXTMENU && in_title_bar(window, lparam) {.
+    if code == WM_CONTEXTMENU && in_title_bar(window, lparam) {
         // Возвращаем результат из функции.
         return 0;
         // Закрываем блок.
@@ -132,13 +120,6 @@ unsafe fn in_title_bar(window: HWND, lparam: LPARAM) -> bool {
     // Закрываем блок.
 }
 
-// Объявляем функцию wide.
-fn wide(value: &str) -> Vec<u16> {
-    // Выполняем операцию: value.encode_utf16().chain(std::iter::once(0)).collect(.
-    value.encode_utf16().chain(std::iter::once(0)).collect()
-    // Закрываем блок.
-}
-
 // Объявляем функцию subclass.
 unsafe fn subclass(handle: HWND) -> usize {
     // Проверяем условие: handle.is_null() {.
@@ -160,41 +141,35 @@ unsafe fn subclass(handle: HWND) -> usize {
     // Закрываем блок.
 }
 
-/// Обходит окно и все вложенные окна WebView2.
-// Объявляем функцию collect_webview_windows.
+/// Обходит окно и все вложенные окна WebView2 рекурсивно,
+/// без привязки к именам классов: состав цепочки окон WebView2
+/// меняется между версиями, а подкласс нужен на каждом окне,
+/// через которое может пройти WM_CONTEXTMENU.
+/// Объявляем функцию collect_webview_windows.
 fn collect_webview_windows(root: HWND, depth: u8) -> Vec<HWND> {
     // Объявляем переменную found .
     let mut found = Vec::new();
 
-    // Проверяем условие: depth > 3 {.
-    if depth > 3 {
+    // Проверяем условие: depth > 8 {.
+    if depth > 8 {
         // Возвращаем результат из функции.
         return found;
         // Закрываем блок.
     }
 
-    // Перебираем элементы коллекции.
-    for class in WEBVIEW_CLASSES {
-        // Объявляем переменную name .
-        let name = wide(class);
+    // Выполняем операцию: unsafe {.
+    unsafe {
+        // Объявляем переменную child .
+        let mut child = GetWindow(root, GW_CHILD);
 
-        // Выполняем операцию: unsafe {.
-        unsafe {
-            // Объявляем переменную child .
-            let mut child =
-                // Выполняем операцию: FindWindowExW(root, std::ptr::null_mut(), name.as_ptr().
-                FindWindowExW(root, std::ptr::null_mut(), name.as_ptr(), std::ptr::null());
-
-            // Повторяем, пока выполняется условие.
-            while !child.is_null() {
-                // Выполняем операцию: found.push(child);.
-                found.push(child);
-                // Выполняем операцию: found.extend(collect_webview_windows(child, depth + 1)).
-                found.extend(collect_webview_windows(child, depth + 1));
-                // Выполняем операцию: child = FindWindowExW(child, std::ptr::null_mut(), name.
-                child = FindWindowExW(child, std::ptr::null_mut(), name.as_ptr(), std::ptr::null());
-                // Закрываем блок.
-            }
+        // Повторяем, пока выполняется условие.
+        while !child.is_null() {
+            // Выполняем операцию: found.push(child);.
+            found.push(child);
+            // Выполняем операцию: found.extend(collect_webview_windows(child, depth + 1)).
+            found.extend(collect_webview_windows(child, depth + 1));
+            // Выполняем операцию: child = GetWindow(child, GW_HWNDNEXT);.
+            child = GetWindow(child, GW_HWNDNEXT);
             // Закрываем блок.
         }
         // Закрываем блок.
@@ -238,6 +213,18 @@ pub fn suppress_context_menu<R: Runtime>(window: &WebviewWindow<R>) {
         let style = GetWindowLongPtrW(root, GWL_STYLE);
         // Выполняем операцию: SetWindowLongPtrW(root, GWL_STYLE, style & !WS_SYSMENU).
         SetWindowLongPtrW(root, GWL_STYLE, style & !WS_SYSMENU);
+        // Фрейм без переприменения стиля продолжает показывать меню:
+        // SWP_FRAMECHANGED заставляет Windows пересобрать неклиентскую область.
+        // Выполняем операцию: SetWindowPos(root, std::ptr::null_mut(), 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);.
+        SetWindowPos(
+            root,
+            std::ptr::null_mut(),
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER,
+        );
         // Закрываем блок.
     }
 
@@ -291,16 +278,27 @@ pub fn retry_context_menu<R: Runtime>(window: &WebviewWindow<R>) {
     let mut targets = Vec::new();
     // Выполняем операцию: targets.extend(collect_webview_windows(root, 0));.
     targets.extend(collect_webview_windows(root, 0));
+    // Объявляем переменную targets_len .
+    let targets_len = targets.len();
 
+    // Объявляем переменную applied .
+    let mut applied = 0usize;
     // Перебираем элементы коллекции.
     for target in targets {
         // Выполняем операцию: unsafe {.
         unsafe {
-            // Выполняем операцию: subclass(target);.
-            subclass(target);
+            // Проверяем условие: subclass(target) == 1 {.
+            if subclass(target) == 1 {
+                // Выполняем операцию: applied += 1;.
+                applied += 1;
+                // Закрываем блок.
+            }
             // Закрываем блок.
         }
         // Закрываем блок.
     }
+
+    // Выполняем операцию: tracing::info!("контекстное меню: найдено окон: {}, подкласс применён: {applied}", targets_len);.
+    tracing::debug!("контекстное меню: найдено окон: {targets_len}, подкласс применён: {applied}");
     // Закрываем блок.
 }

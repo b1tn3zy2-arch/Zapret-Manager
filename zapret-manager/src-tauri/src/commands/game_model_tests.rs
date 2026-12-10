@@ -11,6 +11,7 @@ fn test_sanitize_id_part_collapses_separators() {
         sanitize_id_part("C:\\Games\\Some Game!"),
         // Выполняем операцию: "c-games-some-game".
         "c-games-some-game" // Закрываем выражение или коллекцию.
+                            // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(sanitize_id_part("  spaced  name "), "spaced.
     assert_eq!(sanitize_id_part("  spaced  name "), "spaced-name");
@@ -27,6 +28,7 @@ fn test_game_id_uses_only_exe_path() {
         game_id("D:\\Steam\\Library\\game.exe"),
         // Выполняем операцию: "g-d-steam-library-game-exe".
         "g-d-steam-library-game-exe" // Закрываем выражение или коллекцию.
+                                     // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -88,6 +90,7 @@ fn test_folder_title_prefers_folder_name() {
         folder_title("C:\\Games\\Portal", "C:\\Games\\Portal\\portal.exe"),
         // Выполняем операцию: "Portal".
         "Portal" // Закрываем выражение или коллекцию.
+                 // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -102,6 +105,7 @@ fn test_folder_title_adds_file_stem_when_different() {
         folder_title("C:\\Games\\Portal", "C:\\Games\\Portal\\shart.exe"),
         // Выполняем операцию: "Portal — shart".
         "Portal — shart" // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

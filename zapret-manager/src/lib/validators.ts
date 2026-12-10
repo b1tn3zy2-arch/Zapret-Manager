@@ -16,8 +16,8 @@ import { translateKey } from "@/i18n/core";
  * и импорт списка позволял внести порт 80, который Rust затем
  // Сохраняем пояснение разработчика: * отвергал. Теперь правила одни и те же в интерфейсе и в бэк…
  * отвергал. Теперь правила одни и те же в интерфейсе и в бэкенде:
- // Сохраняем пояснение разработчика: * порт — от 1024 до 65535, адрес — IPv4 или IPv6.
- * порт — от 1024 до 65535, адрес — IPv4 или IPv6.
+ // Сохраняем пояснение разработчика: * порт — от 1 до 65535, адрес — IPv4 или IPv6.
+ * порт — от 1 до 65535, адрес — IPv4 или IPv6.
  // Сохраняем пояснение разработчика: 
  */
 // — разделитель логических блоков —
@@ -178,20 +178,42 @@ export function isValidIpv6(raw: string): boolean {
 
   // Обрабатываем конструкцию: const segments = raw.split(::).filter((part) => part !=….
   const segments = raw.split("::").filter((part) => part !== "");
+  // Встроенный IPv4 вида ::ffff:1.2.3.4 занимает две последние группы
+  // и проверяется как обычный IPv4, а не как шестнадцатеричная группа.
+  // Обрабатываем конструкцию: const tail = segments.at(-1)?.split(:).at(-1) ??.
+  const tail = segments.at(-1)?.split(":").at(-1) ?? "";
+  // Обрабатываем конструкцию: const embedded = tail.includes(.). ? 2 : 0.
+  const embedded = tail.includes(".") ? 2 : 0;
+  // Проверяем бизнес-условие: embedded === 2 && !isValidIpv4(tail).
+  if (embedded === 2 && !isValidIpv4(tail)) {
+    // Возвращаем результат: false.
+    return false;
+    // Закрываем текущий блок.
+  }
+
   // Обрабатываем конструкцию: const groups = segments.flatMap((part) => part.split(:)….
   const groups = segments.flatMap((part) => part.split(":"));
+  // Обрабатываем конструкцию: const effective = groups.length - (embedded === 2 ? 1 : 0) + embedded.
+  const effective = groups.length - (embedded === 2 ? 1 : 0) + embedded;
   // — разделитель логических блоков —
 
   // Проверяем бизнес-условие: groups.length === 0 || groups.some((group) => !IPV6_GRO….
-  if (groups.length === 0 || groups.some((group) => !IPV6_GROUP.test(group))) {
+  if (
+    groups.length === 0 ||
+    groups.some(
+      // Объявляем функцию-обработчик или стрелочную функцию.
+      (group) => !(embedded === 2 && group === tail) && !IPV6_GROUP.test(group)
+      // Закрываем выражение или список аргументов.
+    )
+  ) {
     // Возвращаем результат: false.
     return false;
     // Закрываем текущий блок.
   }
   // — разделитель логических блоков —
 
-  // Возвращаем результат: doubled === 1 ? groups.length < 8 : groups.length === 8.
-  return doubled === 1 ? groups.length < 8 : groups.length === 8;
+  // Возвращаем результат: doubled === 1 ? effective < 8 : effective === 8.
+  return doubled === 1 ? effective < 8 : effective === 8;
   // Закрываем текущий блок.
 }
 // — разделитель логических блоков —

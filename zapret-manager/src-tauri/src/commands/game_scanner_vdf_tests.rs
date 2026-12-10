@@ -49,6 +49,7 @@ fn test_parse_acf_reads_core_fields() {
         pairs.get("name").map(String::as_str),
         // Выполняем операцию: Some("Outlast Trials").
         Some("Outlast Trials") // Закрываем выражение или коллекцию.
+                               // Закрываем выражение или список аргументов.
     );
     // Выполняем операцию: assert_eq!(pairs.get("StateFlags").map(String::as_str),.
     assert_eq!(pairs.get("StateFlags").map(String::as_str), Some("4"));
@@ -68,6 +69,7 @@ fn test_parse_acf_ignores_nested_blocks() {
         parse_acf(content).get("appid").map(String::as_str),
         // Выполняем операцию: Some("570").
         Some("570") // Закрываем выражение или коллекцию.
+                    // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -121,6 +123,7 @@ fn test_parse_library_paths_new_format() {
         paths,
         // Выполняем операцию: vec!["C:\\Program Files (x86)\\Steam", "D:\\SteamLibrar.
         vec!["C:\\Program Files (x86)\\Steam", "D:\\SteamLibrary"] // Закрываем выражение или коллекцию.
+                                                                   // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }

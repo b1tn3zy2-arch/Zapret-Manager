@@ -57,9 +57,19 @@ import type {
 // Объявляем функцию mergeSettings.
 function mergeSettings(fromFile: AppSettings): AppSettings {
   // Возвращаем результат: { ...fromFile, strategiesFolder: fromFile.strategiesFol….
+  // Исправление: срезаем случайный junk-ключ `settings`, который мог попасть
+  // в сохранённые данные из-за прежней ошибки `persist.merge`.
+  const { settings: _dropPersistedJunk, ...rest } = fromFile as AppSettings & {
+    // Выполняем операцию: settings?: unknown.
+    settings?: unknown;
+    // Закрываем текущий блок.
+  };
+  // Проверяем бизнес-условие: _dropPersistedJunk.
+  void _dropPersistedJunk;
+  // Возвращаем результат: {.
   return {
-    // Разворачиваем ...fromFile в коллекцию.
-    ...fromFile,
+    // Разворачиваем ...rest в коллекцию.
+    ...rest,
     // Обрабатываем конструкцию: strategiesFolder.
     strategiesFolder: fromFile.strategiesFolder ?? "",
     // Обрабатываем конструкцию: lastStrategyId.
@@ -121,7 +131,20 @@ function resetSection(settings: AppSettings, section: SettingsSection): void {
     // Обрабатываем вариант strategies.
     case "strategies":
       // Обрабатываем конструкцию: settings.
-      settings.advanced = structuredClone(DEFAULT_ADVANCED);
+      // Исправление: сброс секции «стратегии» НЕ должен трогать `advanced`.
+      // Раньше здесь ошибочно сбрасывалась секция `advanced`.
+      // Секция `strategies` не имеет отдельной вложенной структуры в AppSettings,
+      // поэтому сбрасываем стратегийные поля верхнего уровня.
+      settings.strategiesFolder = "";
+      // Выполняем операцию: settings.lastStrategyId = null.
+      settings.lastStrategyId = null;
+      // Прерываем текущий цикл или переключатель.
+      break;
+    // Обрабатываем вариант vpn.
+    case "vpn":
+      // Обрабатываем конструкцию: settings.
+      // Исправление: добавлен отсутствовавший сброс секции VPN.
+      settings.vpn = structuredClone(DEFAULT_VPN);
       // Прерываем текущий цикл или переключатель.
       break;
     // Обрабатываем вариант updates.
@@ -132,6 +155,9 @@ function resetSection(settings: AppSettings, section: SettingsSection): void {
       break;
     // Обрабатываем вариант advanced.
     case "advanced":
+      // Обрабатываем конструкцию: settings.
+      // Исправление: раньше `advanced` не сбрасывалось вовсе.
+      settings.advanced = structuredClone(DEFAULT_ADVANCED);
       // Прерываем текущий цикл или переключатель.
       break;
     // Закрываем текущий блок.
@@ -539,19 +565,41 @@ export const useSettingsStore = create<SettingsStoreState>()(
       // Обрабатываем конструкцию: partialize.
       partialize: (state) => ({ settings: state.settings }),
       // Обрабатываем конструкцию: merge.
-      merge: (persisted, current) => ({
-        // Разворачиваем ...current в коллекцию.
-        ...current,
-        // Обрабатываем конструкцию: settings.
-        settings: mergeSettings({
-          // Разворачиваем ...current.settings в коллекцию.
-          ...current.settings,
-          // Разворачиваем ...(persisted as Partial<PersistedSettings>) в коллекцию.
-          ...(persisted as Partial<PersistedSettings>),
+      // Исправление: zustand v5 передаёт `persisted` = `{ settings: ... }`
+      // (значение `state`, сохранённое `partialize`). Раньше спредился сам
+      // `persisted`, а не `persisted.settings`, из-за чего сохранённые настройки
+      // игнорировались, а лишний junk-ключ `settings` попадал в store.
+      merge: (persisted, current) => {
+        // Объявляем переменную persistedSettings .
+        const persistedSettings =
+          // Проверяем бизнес-условие: persistedSettings.
+          typeof persisted === "object" &&
+          // Выполняем операцию: persisted !== null &&.
+          persisted !== null &&
+          // Выполняем операцию: "settings" in persisted.
+          "settings" in persisted
+            ? // Продолжаем предыдущую конструкцию.
+              // Выполняем операцию: (persisted as PersistedSettings).settings.
+              (persisted as PersistedSettings).settings
+            : // Продолжаем предыдущую конструкцию.
+              // Выполняем операцию: undefined.
+              undefined;
+        // Возвращаем результат:
+        return {
+          // Разворачиваем ...current в коллекцию.
+          ...current,
+          // Обрабатываем конструкцию: settings.
+          settings: mergeSettings({
+            // Разворачиваем ...current.settings в коллекцию.
+            ...current.settings,
+            // Разворачиваем ...(persistedSettings ?? {}) в коллекцию.
+            ...(persistedSettings ?? {}),
+            // Закрываем текущий блок.
+          }),
           // Закрываем текущий блок.
-        }),
+        };
         // Закрываем текущий блок.
-      }),
+      },
       // Закрываем текущий блок.
     }
     // Закрываем выражение или список аргументов.

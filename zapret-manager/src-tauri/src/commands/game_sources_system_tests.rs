@@ -408,6 +408,7 @@ fn test_pick_registry_executable_prefers_name_match() {
             .and_then(|stem| stem.to_str()),
         // Выполняем операцию: Some("zerohour").
         Some("zerohour") // Закрываем выражение или коллекцию.
+                         // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -448,6 +449,7 @@ fn test_pick_registry_executable_relaxed_fallback() {
             .and_then(|stem| stem.to_str()),
         // Выполняем операцию: Some("forgottensea").
         Some("forgottensea") // Закрываем выражение или коллекцию.
+                             // Закрываем выражение или список аргументов.
     );
     // Закрываем блок.
 }
@@ -597,6 +599,7 @@ fn test_volume_skip_roots() {
         Path::new("D:\\"),
         // Выполняем операцию: Path::new("D:\\Program Files\\SomeGame\\game.exe").
         Path::new("D:\\Program Files\\SomeGame\\game.exe") // Закрываем выражение или коллекцию.
+                                                           // Закрываем выражение или список аргументов.
     ));
     // Выполняем операцию: assert!(!has_skip_root(.
     assert!(!has_skip_root(
@@ -604,6 +607,7 @@ fn test_volume_skip_roots() {
         Path::new("D:\\"),
         // Выполняем операцию: Path::new("D:\\Games\\SomeGame\\bin\\game.exe").
         Path::new("D:\\Games\\SomeGame\\bin\\game.exe") // Закрываем выражение или коллекцию.
+                                                        // Закрываем выражение или список аргументов.
     ));
     // Относительный путь вне корня тома — не считается служебным.
     // Выполняем операцию: assert!(!has_skip_root(.
@@ -612,6 +616,7 @@ fn test_volume_skip_roots() {
         Path::new("D:\\Games"),
         // Выполняем операцию: Path::new("C:\\Program Files\\Other").
         Path::new("C:\\Program Files\\Other") // Закрываем выражение или коллекцию.
+                                              // Закрываем выражение или список аргументов.
     ));
     // Закрываем блок.
 }

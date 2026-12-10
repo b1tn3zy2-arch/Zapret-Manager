@@ -158,6 +158,7 @@ start \"zapret\" /min \"%BIN%winws.exe\" --wf-tcp=80,443 --filter-udp=443 --dpi-
         content,
         // Выполняем операцию: Path::new("C:/zapret/general-01-alt.bat").
         Path::new("C:/zapret/general-01-alt.bat") // Закрываем выражение или коллекцию.
+                                                  // Закрываем выражение или список аргументов.
     ));
     // Закрываем блок.
 }
@@ -172,6 +173,7 @@ fn test_strategy_is_native_rejects_bat_without_winws() {
         "@echo off\r\nnotepad.exe\r\n",
         // Выполняем операцию: Path::new("C:/zapret/custom.bat").
         Path::new("C:/zapret/custom.bat") // Закрываем выражение или коллекцию.
+                                          // Закрываем выражение или список аргументов.
     ));
     // Закрываем блок.
 }
