@@ -511,7 +511,7 @@ export default function AutoConnectBlock({
         // Обрабатываем конструкцию: <div className=flex flex-col items-center gap-1.5>.
         <div className="flex flex-col items-center gap-1.5">
           {/* Выводим текстовое содержимое в JSX. */}
-          <Badge variant="error" dot>
+          <Badge variant="error">
             {/* Выводим текстовое содержимое в JSX. */}
             {t("dashboard.vpn.autoConnect.connectionFailed")}
             {/* Выводим текстовое содержимое в JSX. */}

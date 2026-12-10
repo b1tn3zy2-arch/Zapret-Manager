@@ -326,8 +326,6 @@ export const TRAFFIC_MIN_SCALE = 4096;
 export const EWMA_ALPHA = 0.3;
 // Обрабатываем конструкцию: export.
 export const CHART_SMOOTH_TENSION = 0.4;
-// Обрабатываем конструкцию: export.
-export const CHART_PULSE_PERIOD_MS = 2000;
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.

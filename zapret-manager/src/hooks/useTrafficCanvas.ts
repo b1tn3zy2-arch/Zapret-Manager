@@ -12,8 +12,6 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { MONITOR_INTERVAL_MS } from "@/lib/constants";
 // Импортируем зависимости из модуля @/lib/constants.
 import {
-  // Подключаем именованный импорт CHART_PULSE_PERIOD_MS.
-  CHART_PULSE_PERIOD_MS,
   // Подключаем именованный импорт CHART_SMOOTH_TENSION.
   CHART_SMOOTH_TENSION,
   // Подключаем именованный импорт EWMA_ALPHA.
@@ -288,48 +286,6 @@ function drawFrame(
 }
 // — разделитель логических блоков —
 
-// Объявляем функцию drawEndpoint.
-function drawEndpoint(
-  // Обрабатываем конструкцию: context.
-  context: CanvasRenderingContext2D,
-  // Обрабатываем конструкцию: x.
-  x: number,
-  // Обрабатываем конструкцию: y.
-  y: number,
-  // Обрабатываем конструкцию: color.
-  color: string,
-  // Обрабатываем конструкцию: animate.
-  animate: boolean
-  // Закрываем выражение или список аргументов.
-): void {
-  // Обрабатываем конструкцию: const pulse = animate ? 1 + Math.sin((performance.now()….
-  const pulse = animate
-    ? // Обрабатываем конструкцию: ?.
-      // Продолжаем предыдущую конструкцию.
-      1 +
-      // Обрабатываем конструкцию: Math.
-      Math.sin((performance.now() / CHART_PULSE_PERIOD_MS) * Math.PI * 2) * 0.2
-    : // Обрабатываем конструкцию: :.
-      // Продолжаем предыдущую конструкцию.
-      1;
-  // — разделитель логических блоков —
-
-  // Обрабатываем конструкцию: context.
-  context.beginPath();
-  // Обрабатываем конструкцию: context.
-  context.arc(x, y, 3.2 * pulse, 0, Math.PI * 2);
-  // Обрабатываем конструкцию: context.
-  context.fillStyle = color;
-  // Обрабатываем конструкцию: context.
-  context.shadowColor = color;
-  // Обрабатываем конструкцию: context.
-  context.shadowBlur = animate ? 12 : 0;
-  // Обрабатываем конструкцию: context.
-  context.fill();
-  // Обрабатываем конструкцию: context.
-  context.shadowBlur = 0;
-  // Закрываем текущий блок.
-}
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -709,30 +665,6 @@ export function useTrafficCanvas({
       context.shadowBlur = 0;
       // — разделитель логических блоков —
 
-      // Обрабатываем конструкцию: const lastPoint = chart[chart.length - 1].
-      const lastPoint = chart[chart.length - 1];
-      // — разделитель логических блоков —
-
-      // Проверяем бизнес-условие: lastPoint !== undefined.
-      if (lastPoint !== undefined) {
-        // Обрабатываем конструкцию: drawEndpoint.
-        drawEndpoint(
-          // Обрабатываем конструкцию: context.
-          context,
-          // Обрабатываем конструкцию: lastPoint.
-          lastPoint.x,
-          // Обрабатываем конструкцию: lastPoint.
-          lastPoint.y,
-          // Обрабатываем конструкцию: color.
-          color,
-          // Изменяем значение выражения !paused.
-          !paused && !reducedMotion
-          // Закрываем выражение или список аргументов.
-        );
-        // Закрываем текущий блок.
-      }
-
-      // Подписи рисуем последними, чтобы заливка их не перекрывала.
       drawFrame(context, width, height, scaleValue);
       // Закрываем текущий блок.
     };

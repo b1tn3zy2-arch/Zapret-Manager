@@ -104,26 +104,6 @@ function TrafficChart({
         <div className="flex min-w-0 flex-col gap-1">
           {/* Выводим текстовое содержимое в JSX. */}
           <span className="text-text-secondary flex items-center gap-2 text-xs font-medium">
-            {/* Живой индикатор: цвет совпадает с линией графика. */}
-            <span
-              // Обрабатываем конструкцию: aria-hidden.
-              aria-hidden="true"
-              // Обрабатываем конструкцию: className.
-              className={
-                // Выполняем операцию: isPaused.
-                isPaused
-                  ? // Продолжаем предыдущую конструкцию.
-                    // Выполняем операцию: "size-1.5 rounded-full opacity-40".
-                    "size-1.5 rounded-full opacity-40"
-                  : // Продолжаем предыдущую конструкцию.
-                    // Выполняем операцию: "size-1.5 animate-pulse rounded-full".
-                    "size-1.5 animate-pulse rounded-full"
-                // Закрываем текущий блок.
-              }
-              // Обрабатываем конструкцию: style.
-              style={{ backgroundColor: color }}
-              // Продолжаем выражение.
-            />
             {/* Выводим текстовое содержимое в JSX. */}
             {label}
             {/* Выводим текстовое содержимое в JSX. */}

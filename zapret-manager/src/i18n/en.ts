@@ -2200,6 +2200,10 @@ export const en = {
       hintCompact: "HTTPS, TCP+TLS, every 2 seconds",
       // Обрабатываем конструкцию: available.
       available: "{available} of {total} reachable",
+      // Обрабатываем конструкцию: serviceAvailable.
+      serviceAvailable: "Reachable",
+      // Обрабатываем конструкцию: serviceUnavailable.
+      serviceUnavailable: "Unreachable",
       // Обрабатываем конструкцию: average.
       average: "avg. {value}",
       // Обрабатываем конструкцию: peak.

@@ -226,8 +226,6 @@ function PingMonitor() {
           variant={available === rows.length ? "success" : "warning"}
           // Обрабатываем конструкцию: size.
           size="sm"
-          // Обрабатываем конструкцию: dot.
-          dot
           // Продолжаем выражение.
         >
           {/* Выводим текстовое содержимое в JSX. */}

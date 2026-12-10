@@ -4,6 +4,8 @@ import { memo } from "react";
 
 // Импортируем зависимости из модуля @/components/dashboard/PingSparkline.
 import PingSparkline from "@/components/dashboard/PingSparkline";
+// Импортируем зависимости из модуля @/components/dashboard/ServiceIcon.
+import ServiceIcon from "@/components/dashboard/ServiceIcon";
 // Импортируем зависимости из модуля @/components/shared/GlassPanel.
 import { GlassPanel } from "@/components/shared/GlassPanel";
 // Импортируем зависимости из модуля @/components/ui.
@@ -135,8 +137,6 @@ function DashboardPing() {
               variant={allAvailable ? "success" : "warning"}
               // Обрабатываем конструкцию: size.
               size="sm"
-              // Обрабатываем конструкцию: dot.
-              dot
               // Продолжаем выражение.
             >
               {/* Выводим текстовое содержимое в JSX. */}
@@ -281,11 +281,14 @@ function PingRowWide({
         // Обрабатываем конструкцию: transition-colors duration-200.
         "transition-colors duration-200",
         // Обрабатываем конструкцию: grid-cols-[minmax(96px,150px)_1fr_minmax(64px,auto)].
-        "grid-cols-[minmax(96px,150px)_1fr_minmax(104px,auto)]"
+        "grid-cols-[auto_minmax(110px,160px)_1fr_minmax(104px,auto)]"
         // Закрываем выражение или список аргументов.
       )}
       // Продолжаем выражение.
     >
+      {/* Цветная плитка сервиса, как в эталонном макете главной. */}
+      {/* Выводим текстовое содержимое в JSX. */}
+      <ServiceIcon host={host} />
       {/* Выводим текстовое содержимое в JSX. */}
       <div className="flex min-w-0 flex-col">
         {/* Выводим текстовое содержимое в JSX. */}
@@ -295,7 +298,27 @@ function PingRowWide({
           {/* Выводим текстовое содержимое в JSX. */}
         </span>
         {/* Выводим текстовое содержимое в JSX. */}
-        <span className="text-text-tertiary truncate text-[11px]">{host}</span>
+        <span
+          // Обрабатываем конструкцию: className.
+          className={cn(
+            // Обрабатываем конструкцию: truncate text-[11px].
+            "truncate text-[11px]",
+            // Обрабатываем конструкцию: latency.
+            latency === null ? "text-accent-danger" : "text-accent-success"
+            // Закрываем выражение или список аргументов.
+          )}
+          // Продолжаем выражение.
+        >
+          {/* Выводим текстовое содержимое в JSX. */}
+          {latency === null
+            ? // Обрабатываем конструкцию: ?.
+              // Продолжаем предыдущую конструкцию.
+              t("dashboard.ping.serviceUnavailable")
+            : // Обрабатываем конструкцию: :.
+              // Продолжаем предыдущую конструкцию.
+              t("dashboard.ping.serviceAvailable")}
+          {/* Выводим текстовое содержимое в JSX. */}
+        </span>
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
       {/* — разделитель логических блоков — */}
@@ -425,13 +448,51 @@ function PingRowCompact({
       // Продолжаем выражение.
     >
       {/* Выводим текстовое содержимое в JSX. */}
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         {/* Выводим текстовое содержимое в JSX. */}
-        <span className="text-text-primary truncate text-sm font-medium">
+        <div className="flex min-w-0 items-center gap-2.5">
           {/* Выводим текстовое содержимое в JSX. */}
-          {label}
+          <ServiceIcon host={host} className="size-9" />
           {/* Выводим текстовое содержимое в JSX. */}
-        </span>
+          <div className="flex min-w-0 flex-col">
+            {/* Выводим текстовое содержимое в JSX. */}
+            <span className="text-text-primary truncate text-sm font-medium">
+              {/* Выводим текстовое содержимое в JSX. */}
+              {label}
+              {/* Выводим текстовое содержимое в JSX. */}
+            </span>
+            {/* Выводим текстовое содержимое в JSX. */}
+            <span
+              // Обрабатываем конструкцию: className.
+              className={cn(
+                // Обрабатываем конструкцию: truncate text-[11px].
+                "truncate text-[11px]",
+                // Обрабатываем конструкцию: latency.
+                latency === null
+                  ? // Обрабатываем конструкцию: ?.
+                    // Продолжаем предыдущую конструкцию.
+                    "text-accent-danger"
+                  : // Обрабатываем конструкцию: :.
+                    // Продолжаем предыдущую конструкцию.
+                    "text-accent-success"
+                // Закрываем выражение или список аргументов.
+              )}
+              // Продолжаем выражение.
+            >
+              {/* Выводим текстовое содержимое в JSX. */}
+              {latency === null
+                ? // Обрабатываем конструкцию: ?.
+                  // Продолжаем предыдущую конструкцию.
+                  t("dashboard.ping.serviceUnavailable")
+                : // Обрабатываем конструкцию: :.
+                  // Продолжаем предыдущую конструкцию.
+                  t("dashboard.ping.serviceAvailable")}
+              {/* Выводим текстовое содержимое в JSX. */}
+            </span>
+            {/* Выводим текстовое содержимое в JSX. */}
+          </div>
+          {/* Выводим текстовое содержимое в JSX. */}
+        </div>
         {/* Выводим текстовое содержимое в JSX. */}
         <span className="text-sm font-semibold tabular-nums" style={{ color }}>
           {/* Выводим текстовое содержимое в JSX. */}
@@ -440,10 +501,6 @@ function PingRowCompact({
         </span>
         {/* Выводим текстовое содержимое в JSX. */}
       </div>
-      {/* — разделитель логических блоков — */}
-
-      {/* Выводим текстовое содержимое в JSX. */}
-      <span className="text-text-tertiary truncate text-[11px]">{host}</span>
       {/* — разделитель логических блоков — */}
 
       {/* Выводим текстовое содержимое в JSX. */}

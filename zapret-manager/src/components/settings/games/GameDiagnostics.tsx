@@ -488,8 +488,6 @@ export default function GameDiagnostics({
             <Badge
               // Обрабатываем конструкцию: variant.
               variant={failed.length === 0 ? "success" : "warning"}
-              // Обрабатываем конструкцию: dot.
-              dot={failed.length === 0}
               // Продолжаем выражение.
             >
               {/* Выводим текстовое содержимое в JSX. */}

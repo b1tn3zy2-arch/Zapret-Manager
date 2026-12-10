@@ -16,10 +16,6 @@ export interface BadgeProps {
   variant?: BadgeVariant;
   // Обрабатываем конструкцию: size.
   size?: BadgeSize;
-  // Обрабатываем конструкцию: dot.
-  dot?: boolean;
-  // Обрабатываем конструкцию: pulse.
-  pulse?: boolean;
   // Обрабатываем конструкцию: className.
   className?: string;
   // Обрабатываем конструкцию: children.
@@ -56,14 +52,6 @@ const SIZE_CLASSES = {
 } as const satisfies Record<BadgeSize, string>;
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const DOT_SIZE_CLASSES = { sm: size-1.5, md: size-2, } ….
-const DOT_SIZE_CLASSES = {
-  // Обрабатываем конструкцию: sm.
-  sm: "size-1.5",
-  // Обрабатываем конструкцию: md.
-  md: "size-2",
-  // Закрываем текущий блок.
-} as const satisfies Record<BadgeSize, string>;
 // — разделитель логических блоков —
 
 // Обрабатываем конструкцию: export.
@@ -72,10 +60,6 @@ export default function Badge({
   variant = "neutral",
   // Обрабатываем конструкцию: size.
   size = "md",
-  // Обрабатываем конструкцию: dot.
-  dot = false,
-  // Обрабатываем конструкцию: pulse.
-  pulse = false,
   // Обрабатываем конструкцию: className.
   className,
   // Обрабатываем конструкцию: children.
@@ -102,27 +86,6 @@ export default function Badge({
       )}
       // Продолжаем выражение.
     >
-      {/* Выводим текстовое содержимое в JSX. */}
-      {dot ? (
-        // Рендерим самозакрывающийся элемент span.
-        <span
-          // Обрабатываем конструкцию: aria-hidden.
-          aria-hidden="true"
-          // Обрабатываем конструкцию: className.
-          className={cn(
-            // Обрабатываем конструкцию: shrink-0 rounded-full bg-current.
-            "shrink-0 rounded-full bg-current",
-            // Обрабатываем конструкцию: DOT_SIZE_CLASSES.
-            DOT_SIZE_CLASSES[size],
-            // Обрабатываем конструкцию: pulse.
-            pulse && "animate-pulse"
-            // Закрываем выражение или список аргументов.
-          )}
-          // Продолжаем выражение.
-        />
-      ) : // Закрываем выражение или список аргументов.
-      // Продолжаем предыдущую конструкцию.
-      null}
       {/* Выводим текстовое содержимое в JSX. */}
       {children}
       {/* Выводим текстовое содержимое в JSX. */}

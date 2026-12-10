@@ -285,7 +285,7 @@ function TrafficStatus({
           {/* Выводим текстовое содержимое в JSX. */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Выводим текстовое содержимое в JSX. */}
-            <Badge variant={view.variant} pulse={state === "active"}>
+            <Badge variant={view.variant}>
               {/* Выводим текстовое содержимое в JSX. */}
               {t(view.labelKey)}
               {/* Выводим текстовое содержимое в JSX. */}

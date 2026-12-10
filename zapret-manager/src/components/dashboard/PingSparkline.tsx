@@ -8,8 +8,6 @@ import { useMotionPreference } from "@/hooks/useMotionPreference";
 import { useI18n } from "@/i18n";
 // Импортируем зависимости из модуля @/lib/constants.
 import {
-  // Подключаем именованный импорт CHART_PULSE_PERIOD_MS.
-  CHART_PULSE_PERIOD_MS,
   // Подключаем именованный импорт CHART_SMOOTH_TENSION.
   CHART_SMOOTH_TENSION,
   // Подключаем именованный импорт PING_HISTORY_SIZE.
@@ -52,8 +50,6 @@ export interface PingSparklineProps {
 }
 // — разделитель логических блоков —
 
-// Обрабатываем конструкцию: const ENDPOINT_RADIUS = 2.6.
-const ENDPOINT_RADIUS = 2.6;
 // Обрабатываем конструкцию: const Y_PADDING = 2.
 const Y_PADDING = 2;
 // Сохраняем пояснение разработчика: // Ограничиваем частоту перерисовки: данные приходят раз в P…
@@ -364,8 +360,7 @@ function PingSparkline({
         let segment: { x: number; y: number }[] = [];
         // Обрабатываем конструкцию: let segmentColor =.
         let segmentColor = "";
-        // Обрабатываем конструкцию: let lastPoint: { x: number; y: number; color: string } ….
-        let lastPoint: { x: number; y: number; color: string } | null = null;
+
         // — разделитель логических блоков —
 
         // Обрабатываем конструкцию: const flush = (): void => { if (segment.length >= 2) { ….
@@ -450,8 +445,7 @@ function PingSparkline({
           segment.push(entry);
           // Обрабатываем конструкцию: segmentColor.
           segmentColor = getPingColor(point.latencyMs);
-          // Обрабатываем конструкцию: lastPoint.
-          lastPoint = { ...entry, color: segmentColor };
+
           // Закрываем текущий блок.
         }
         // — разделитель логических блоков —
@@ -460,48 +454,6 @@ function PingSparkline({
         flush();
         // — разделитель логических блоков —
 
-        // Проверяем бизнес-условие: lastPoint !== null.
-        if (lastPoint !== null) {
-          // Обрабатываем конструкцию: const pulse = reducedMotion ? 1 : 1 + Math.sin( (perfor….
-          const pulse = reducedMotion
-            ? // Обрабатываем конструкцию: ?.
-              // Продолжаем предыдущую конструкцию.
-              1
-            : // Обрабатываем конструкцию: :.
-              // Продолжаем предыдущую конструкцию.
-              1 +
-              // Обрабатываем конструкцию: Math.
-              Math.sin(
-                // Обрабатываем конструкцию: (performance.now() / CHART_PULSE_PERIOD_MS).
-                (performance.now() / CHART_PULSE_PERIOD_MS) * Math.PI * 2
-                // Закрываем выражение или список аргументов.
-              ) *
-                // Обрабатываем конструкцию: 0.25.
-                0.25;
-          // — разделитель логических блоков —
-
-          // Обрабатываем конструкцию: context.
-          context.beginPath();
-          // Обрабатываем конструкцию: context.
-          context.arc(
-            // Обрабатываем конструкцию: lastPoint.
-            lastPoint.x,
-            // Обрабатываем конструкцию: lastPoint.
-            lastPoint.y,
-            // Обрабатываем конструкцию: ENDPOINT_RADIUS.
-            ENDPOINT_RADIUS * pulse,
-            // Обрабатываем конструкцию: 0.
-            0,
-            // Обрабатываем конструкцию: Math.
-            Math.PI * 2
-            // Закрываем выражение или список аргументов.
-          );
-          // Обрабатываем конструкцию: context.
-          context.fillStyle = lastPoint.color;
-          // Обрабатываем конструкцию: context.
-          context.fill();
-          // Закрываем текущий блок.
-        }
         // Закрываем текущий блок.
       }
       // Закрываем текущий блок.

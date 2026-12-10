@@ -2208,6 +2208,10 @@ export const ru = {
       hintCompact: "HTTPS, TCP+TLS, раз в 2 секунды",
       // Обрабатываем конструкцию: available.
       available: "доступно {available} из {total}",
+      // Обрабатываем конструкцию: serviceAvailable.
+      serviceAvailable: "Доступен",
+      // Обрабатываем конструкцию: serviceUnavailable.
+      serviceUnavailable: "Недоступен",
       // Обрабатываем конструкцию: average.
       average: "ср. {value}",
       // Обрабатываем конструкцию: peak.

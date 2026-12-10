@@ -173,10 +173,6 @@ export default function SubscriptionCard({
             <Badge
               // Обрабатываем конструкцию: variant.
               variant={isActive ? "success" : "error"}
-              // Задаём атрибут dot элемента.
-              dot
-              // Обрабатываем конструкцию: pulse.
-              pulse={isActive}
               // Продолжаем выражение.
             >
               {/* Выводим текстовое содержимое в JSX. */}
