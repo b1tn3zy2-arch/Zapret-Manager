@@ -29,7 +29,10 @@ pub const WINDOW_LABEL: &str = "main";
 #[cfg(windows)]
 use winapi::shared::windef::HWND;
 #[cfg(windows)]
-use winapi::um::winuser::{BringWindowToTop, SetForegroundWindow};
+use winapi::um::winuser::{
+    BringWindowToTop, IsIconic, IsWindowVisible, SetForegroundWindow, ShowWindow, SW_RESTORE,
+    SW_SHOW,
+};
 
 // Объявляем структуру TrayStateHolder.
 pub struct TrayStateHolder {
@@ -195,15 +198,25 @@ pub fn show_window(app: &AppHandle) {
 
     // Окно может оказаться позади других окон: Tauri-вызовы show/set_focus
     // не всегда поднимают его в фокус из трея, поэтому повторяем то же,
-    // что уже сделано для меню трея.
+    // что уже сделано для меню трея, а для свёрнутого окна явно делаем
+    // SW_RESTORE через Win32 в обход прослойки tao.
     #[cfg(windows)]
     {
         if let Ok(handle) = window.hwnd() {
             let hwnd = handle.0 as HWND;
+            let iconic_before = unsafe { IsIconic(hwnd) } != 0;
+            let command = if iconic_before { SW_RESTORE } else { SW_SHOW };
             unsafe {
+                ShowWindow(hwnd, command);
                 BringWindowToTop(hwnd);
                 SetForegroundWindow(hwnd);
             }
+            tracing::info!(
+                "tray: show_window hwnd={:?} iconic_before={} visible_after={}",
+                hwnd,
+                iconic_before,
+                unsafe { IsWindowVisible(hwnd) } != 0
+            );
         }
     }
 
@@ -240,12 +253,29 @@ pub fn toggle_window(app: &AppHandle) {
     };
 
     // Ошибка запроса состояния трактуется как «окно не видно»: безопаснее
-    // показать его, чем оставить пользователя без интерфейса.
-    let is_visible = window.is_visible().unwrap_or(false);
-    let is_minimized = window.is_minimized().unwrap_or(false);
+    // показать его, чем оставить пользователя без интерфейса. На Windows
+    // дополнительно сверяемся с Win32 напрямую: состояние окна по HWND
+    // не зависит от прослойки tao.
+    let mut is_visible = window.is_visible().unwrap_or(false);
+    let mut is_minimized = window.is_minimized().unwrap_or(false);
+
+    #[cfg(windows)]
+    if let Ok(handle) = window.hwnd() {
+        let hwnd = handle.0 as HWND;
+        is_visible = unsafe { IsWindowVisible(hwnd) } != 0;
+        is_minimized = unsafe { IsIconic(hwnd) } != 0;
+    }
+
+    let action = tray_toggle_action(is_visible, is_minimized);
+    tracing::info!(
+        "tray click: visible={} minimized={} action={:?}",
+        is_visible,
+        is_minimized,
+        action
+    );
 
     // Выбираем вариант по значению.
-    match tray_toggle_action(is_visible, is_minimized) {
+    match action {
         // Выполняем операцию: TrayToggleAction::Hide => {.
         TrayToggleAction::Hide => {
             // Объявляем переменную _ .
@@ -615,14 +645,39 @@ fn handle_tray_event(tray: &tauri::tray::TrayIcon<Wry>, event: TrayIconEvent) {
     // Объявляем переменную app .
     let app = tray.app_handle();
 
+    // Реагируем на нажатие (Down), а не на отпускание: если курсор слегка
+    // уехал за пределы маленького значка трея, событие Up в окно не приходит
+    // и клик выглядел потерянным. Отпускание сюда намеренно не попадает:
+    // иначе один клик переключал окно дважды.
+    match &event {
+        TrayIconEvent::Click {
+            button,
+            button_state,
+            position,
+            ..
+        } => {
+            tracing::info!(
+                "tray event: click button={:?} state={:?} pos=({},{})",
+                button,
+                button_state,
+                position.x,
+                position.y
+            );
+        }
+        TrayIconEvent::DoubleClick { .. } => {
+            tracing::info!("tray event: double click");
+        }
+        _ => {}
+    }
+
     // Выбираем вариант по значению.
     match event {
         // Выполняем операцию: TrayIconEvent::Click {.
         TrayIconEvent::Click {
             // Выполняем операцию: button: tauri::tray::MouseButton::Left,.
             button: tauri::tray::MouseButton::Left,
-            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Up,.
-            button_state: tauri::tray::MouseButtonState::Up,
+            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Down,.
+            button_state: tauri::tray::MouseButtonState::Down,
             // Выполняем операцию: ...
             ..
         // Закрываем блок.
@@ -631,8 +686,8 @@ fn handle_tray_event(tray: &tauri::tray::TrayIcon<Wry>, event: TrayIconEvent) {
         TrayIconEvent::Click {
             // Выполняем операцию: button: tauri::tray::MouseButton::Right,.
             button: tauri::tray::MouseButton::Right,
-            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Up,.
-            button_state: tauri::tray::MouseButtonState::Up,
+            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Down,.
+            button_state: tauri::tray::MouseButtonState::Down,
             // Выполняем операцию: position,.
             position,
             // Выполняем операцию: ...
@@ -643,8 +698,8 @@ fn handle_tray_event(tray: &tauri::tray::TrayIcon<Wry>, event: TrayIconEvent) {
         TrayIconEvent::Click {
             // Выполняем операцию: button: tauri::tray::MouseButton::Middle,.
             button: tauri::tray::MouseButton::Middle,
-            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Up,.
-            button_state: tauri::tray::MouseButtonState::Up,
+            // Выполняем операцию: button_state: tauri::tray::MouseButtonState::Down,.
+            button_state: tauri::tray::MouseButtonState::Down,
             // Выполняем операцию: ...
             ..
         // Закрываем блок.

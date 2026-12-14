@@ -45,17 +45,10 @@ pub fn run() {
         // Один экземпляр приложения: повторный запуск поднимает
         // уже созданное окно, а не заводит вторую копию winws.exe.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            // Поднимаем основное окно второго запуска.
-            if let Some(window) = app.get_webview_window("main") {
-                // Объявляем переменную _ .
-                let _ = window.show();
-                // Объявляем переменную _ .
-                let _ = window.unminimize();
-                // Объявляем переменную _ .
-                let _ = window.set_focus();
-                // Закрываем блок.
-            }
-            // Закрываем блок.
+            // Поднимаем основное окно второго запуска тем же путём, что и
+            // клик по трею: с восстановлением из сворачивания и подъёмом
+            // в фокус поверх других окон.
+            tray::show_window(app);
         }))
         // Выполняем операцию: .plugin(tauri_plugin_fs::init()).
         .plugin(tauri_plugin_fs::init())
