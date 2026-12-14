@@ -182,13 +182,61 @@ pub fn tray_handle(app: &AppHandle) -> Option<TrayIcon<Wry>> {
     // Закрываем блок.
 }
 
+/// Ищет главное окно по label; если его нет (закрыли без трея или label
+/// разошёлся), берёт любое окно кроме меню трея, а если и такого нет —
+/// пересоздаёт главное окно из конфига приложения.
+fn find_or_create_main_window(
+    app: &AppHandle,
+) -> Option<tauri::WebviewWindow<Wry>> {
+    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
+        return Some(window);
+    }
+
+    let mut windows: Vec<_> = app
+        .webview_windows()
+        .into_values()
+        .filter(|window| window.label() != crate::tray_menu::MENU_WINDOW_LABEL)
+        .collect();
+
+    if let Some(window) = windows.pop() {
+        tracing::info!(
+            "tray: главное окно найдено по запасному label={}",
+            window.label()
+        );
+        return Some(window);
+    }
+
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|candidate| candidate.label == WINDOW_LABEL)?
+        .clone();
+
+    let window = tauri::WebviewWindowBuilder::from_config(app, &config)
+        .ok()?
+        .build()
+        .ok()?;
+
+    crate::window_menu::suppress_context_menu(&window);
+    tracing::info!("tray: главное окно пересоздано из конфига");
+    Some(window)
+}
+
 // Объявляем функцию show_window.
 pub fn show_window(app: &AppHandle) {
-    // Объявляем переменную Some(window) .
-    let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
-        // Возвращаем результат из функции.
+    tracing::info!(
+        "tray: show_window called, main_found={}",
+        app.get_webview_window(WINDOW_LABEL).is_some()
+    );
+
+    // Окно может отсутствовать, если его закрыли без сворачивания в трей:
+    // тогда пересоздаём главное окно из конфига, иначе клик по трею
+    // навсегда останется без адресата.
+    let Some(window) = find_or_create_main_window(app) else {
+        tracing::warn!("tray: главное окно не найдено и не пересоздано");
         return;
-        // Закрываем блок.
     };
 
     // Объявляем переменную _ .
@@ -245,9 +293,15 @@ fn tray_toggle_action(is_visible: bool, is_minimized: bool) -> TrayToggleAction 
 
 // Объявляем функцию toggle_window.
 pub fn toggle_window(app: &AppHandle) {
+    tracing::info!(
+        "tray: toggle_window called, main_found={}",
+        app.get_webview_window(WINDOW_LABEL).is_some()
+    );
+
     // Объявляем переменную Some(window) .
     let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
-        // Возвращаем результат из функции.
+        // Окна нет — переключать нечего; показываем (пересоздастся, если надо).
+        show_window(app);
         return;
         // Закрываем блок.
     };
