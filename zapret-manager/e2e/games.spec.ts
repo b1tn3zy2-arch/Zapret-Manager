@@ -190,8 +190,11 @@ test.describe("Страница игр", () => {
       .getByRole("button", { name: "Настройки обхода: домены и IP" })
       // Выполняем операцию: .click().
       .click();
-    // Ожидаем завершение операции: await expect(page.getByText("Outlast Trials").first()).toBeVis.
-    await expect(page.getByText("Outlast Trials").first()).toBeVisible();
+    // Outlast Trials намеренно скрыт из настроек обхода, поэтому панель
+    // проверяем по другой встроенной игре из списка.
+    await expect(
+      page.getByText("Escape from Tarkov").filter({ visible: true }).first()
+    ).toBeVisible();
     // Выполняем операцию: expect(errors).toEqual([]).
     expect(errors).toEqual([]);
     // Закрываем текущий блок.

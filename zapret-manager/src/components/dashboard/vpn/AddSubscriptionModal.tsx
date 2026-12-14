@@ -90,8 +90,12 @@ export default function AddSubscriptionModal({
   const cabinetUrl = parsed?.kind === "cabinet" ? parsed.url : null;
   // Обрабатываем конструкцию: const mailbox = parsed?.kind === mailbox.
   const mailbox = parsed?.kind === "mailbox";
-  // Обрабатываем конструкцию: const canSubmit = !isSaving && parsed?.kind === link.
-  const canSubmit = !isSaving && parsed?.kind === "link";
+  // Отправляем и адрес сайта без пути: submit покажет подсказку, почему
+  // это не подписка. Пустой ввод и письмо без ссылки не отправляются.
+  const canSubmit =
+    !isSaving &&
+    (parsed?.kind === "link" ||
+      (parsed?.kind === "site-root" && parsed.url !== null));
   // — разделитель логических блоков —
 
   // Проверяем бизнес-условие: !open.

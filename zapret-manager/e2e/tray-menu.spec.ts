@@ -1,7 +1,27 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Импортируем зависимости из модуля ./helpers.
 import { bootstrap, waitForAnimationsSettled } from "./helpers";
+
+/** Ждёт, пока TrayMenuRoot подпишется на событие открытия меню. */
+async function waitForTrayListener(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const log = (
+      window as unknown as {
+        __MOCK_INVOKE_LOG__?: {
+          command: string;
+          args?: { event?: string };
+        }[];
+      }
+    ).__MOCK_INVOKE_LOG__;
+
+    return (log ?? []).some(
+      (entry) =>
+        entry.command === "plugin:event|listen" &&
+        entry.args?.event === "tray-menu-open"
+    );
+  });
+}
 
 // Выполняем операцию: test.describe("Меню трея", () => {.
 test.describe("Меню трея", () => {
@@ -276,6 +296,31 @@ test.describe("Меню трея", () => {
     const collector = await bootstrap(page);
     // Ожидаем завершение операции: await page.goto("/?view=tray").
     await page.goto("/?view=tray");
+
+    // Событие должно дождаться подписки: emit сразу после goto
+    // терялся, пока эффект TrayMenuRoot ещё не выполнился.
+    await waitForTrayListener(page);
+
+    // Меню стартует закрытым: оболочка обрезана маской и не принимает
+    // клики. Открываем его тем же событием, что и настоящий трей.
+    await page.evaluate(() => {
+      const internals = (
+        window as unknown as Record<string, unknown>
+      ).__TAURI_EVENT_PLUGIN_INTERNALS__ as
+        | { emit: (event: string, payload?: unknown) => Promise<null> }
+        | undefined;
+
+      return internals?.emit("tray-menu-open", {
+        state: "connected",
+        activeStrategy: "Fake TLS Auto",
+        vpnName: null,
+      });
+    });
+
+    await expect(page.locator(".tray-menu-shell")).toHaveClass(
+      /pointer-events-auto/
+    );
+    await waitForAnimationsSettled(page);
 
     // Ожидаем завершение операции: await page.getByRole("button", { name: "Стратегии" }).click().
     await page.getByRole("button", { name: "Стратегии" }).click();

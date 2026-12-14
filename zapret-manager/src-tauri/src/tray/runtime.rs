@@ -26,6 +26,11 @@ pub const ANIMATION_INTERVAL_MS: u64 = 300;
 // Объявляем константу WINDOW_LABEL.
 pub const WINDOW_LABEL: &str = "main";
 
+#[cfg(windows)]
+use winapi::shared::windef::HWND;
+#[cfg(windows)]
+use winapi::um::winuser::{BringWindowToTop, SetForegroundWindow};
+
 // Объявляем структуру TrayStateHolder.
 pub struct TrayStateHolder {
     // Выполняем операцию: pub state: RwLock<TrayState>,.
@@ -187,9 +192,42 @@ pub fn show_window(app: &AppHandle) {
     let _ = window.unminimize();
     // Объявляем переменную _ .
     let _ = window.show();
+
+    // Окно может оказаться позади других окон: Tauri-вызовы show/set_focus
+    // не всегда поднимают его в фокус из трея, поэтому повторяем то же,
+    // что уже сделано для меню трея.
+    #[cfg(windows)]
+    {
+        if let Ok(handle) = window.hwnd() {
+            let hwnd = handle.0 as HWND;
+            unsafe {
+                BringWindowToTop(hwnd);
+                SetForegroundWindow(hwnd);
+            }
+        }
+    }
+
     // Объявляем переменную _ .
     let _ = window.set_focus();
     // Закрываем блок.
+}
+
+/// Что делать по клику на иконку трея.
+/// Свёрнутое окно Windows считает видимым (`is_visible == true`), поэтому
+/// без отдельной проверки минимизации клик по трею прятал уже свёрнутое
+/// окно вместо того, чтобы восстановить его.
+#[derive(Debug, PartialEq, Eq)]
+enum TrayToggleAction {
+    Show,
+    Hide,
+}
+
+fn tray_toggle_action(is_visible: bool, is_minimized: bool) -> TrayToggleAction {
+    if is_minimized || !is_visible {
+        TrayToggleAction::Show
+    } else {
+        TrayToggleAction::Hide
+    }
 }
 
 // Объявляем функцию toggle_window.
@@ -201,16 +239,21 @@ pub fn toggle_window(app: &AppHandle) {
         // Закрываем блок.
     };
 
+    // Ошибка запроса состояния трактуется как «окно не видно»: безопаснее
+    // показать его, чем оставить пользователя без интерфейса.
+    let is_visible = window.is_visible().unwrap_or(false);
+    let is_minimized = window.is_minimized().unwrap_or(false);
+
     // Выбираем вариант по значению.
-    match window.is_visible() {
-        // Выполняем операцию: Ok(true) => {.
-        Ok(true) => {
+    match tray_toggle_action(is_visible, is_minimized) {
+        // Выполняем операцию: TrayToggleAction::Hide => {.
+        TrayToggleAction::Hide => {
             // Объявляем переменную _ .
             let _ = window.hide();
             // Закрываем блок.
         }
-        // Выполняем операцию: _ => show_window(app),.
-        _ => show_window(app),
+        // Выполняем операцию: TrayToggleAction::Show => show_window(app),.
+        TrayToggleAction::Show => show_window(app),
         // Закрываем блок.
     }
     // Закрываем блок.

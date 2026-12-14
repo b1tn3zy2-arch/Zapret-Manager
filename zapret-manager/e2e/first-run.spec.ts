@@ -18,8 +18,9 @@ test.describe("Первый запуск", () => {
       page.getByRole("heading", { name: GREETING }).first()
       // Закрываем выражение или список аргументов.
     ).toBeVisible();
-    // Ожидаем завершение операции: await expect(page.getByText("Провайдер")).toBeVisible().
-    await expect(page.getByText("Провайдер")).toBeVisible();
+    // Полная строка: короткое «Провайдер» встречается ещё и в подсказке
+    // про локальный сервер, из-за чего locator становился неоднозначным.
+    await expect(page.getByText("Провайдер: Example ISP")).toBeVisible();
     // Ожидаем завершение операции: await expect(page.getByText("203.0.113.10")).toBeVisible().
     await expect(page.getByText("203.0.113.10")).toBeVisible();
 

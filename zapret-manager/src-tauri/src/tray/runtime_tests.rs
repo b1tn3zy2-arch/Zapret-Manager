@@ -190,3 +190,31 @@ fn test_sync_restores_strategy_state_after_disconnect() {
     assert_eq!(next_state(TrayState::Idle, false, false), None);
     // Закрываем блок.
 }
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_tray_toggle_restores_minimized_window.
+fn test_tray_toggle_restores_minimized_window() {
+    // Свёрнутое окно видно по is_visible, но клик по трею должен
+    // восстанавливать его, а не прятать ещё дальше.
+    assert_eq!(
+        tray_toggle_action(true, true),
+        TrayToggleAction::Show
+    );
+    // Закрываем блок.
+}
+
+// Применяем атрибут к следующему объявлению.
+#[test]
+// Объявляем функцию test_tray_toggle_shows_hidden_and_hides_visible.
+fn test_tray_toggle_shows_hidden_and_hides_visible() {
+    assert_eq!(
+        tray_toggle_action(false, false),
+        TrayToggleAction::Show
+    );
+    assert_eq!(
+        tray_toggle_action(true, false),
+        TrayToggleAction::Hide
+    );
+    // Закрываем блок.
+}

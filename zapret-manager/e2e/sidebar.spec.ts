@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 // Импортируем зависимости из модуля ./helpers.
 import { bootstrap, sidebar } from "./helpers";
 
-// Объявляем константу ACTIVE_INDICATOR.
-const ACTIVE_INDICATOR = "span.bg-accent-primary";
+// При 1280px и шире панель уже развёрнута, а мобильный drawer держит
+// вторую копию индикатора в DOM. Проверяем только видимый.
+const ACTIVE_INDICATOR = '[data-testid="sidebar-active-indicator"]:visible';
 
 // Выполняем операцию: test.describe("Панель слева", () => {.
 test.describe("Панель слева", () => {
@@ -18,9 +19,14 @@ test.describe("Панель слева", () => {
     const { errors } = await bootstrap(page);
     // Ожидаем завершение операции: await page.goto("/").
     await page.goto("/");
-    // Drawer закрыт по умолчанию: индикатор виден только после открытия.
-    // Ожидаем завершение операции: await page.getByRole("button", { name: "Открыть меню" }).click().
-    await page.getByRole("button", { name: "Открыть меню" }).click();
+    // На дефолтном viewport 1280px действует xl-брейкпоинт: панель уже
+    // развёрнута, кнопка называется «Свернуть меню». Открываем drawer
+    // только на узких экранах.
+    const openMenu = page.getByRole("button", { name: "Открыть меню" });
+
+    if (await openMenu.isVisible()) {
+      await openMenu.click();
+    }
 
     // Объявляем переменную indicator .
     const indicator = page.locator(ACTIVE_INDICATOR).first();

@@ -69,8 +69,9 @@ test.describe("Стратегии", () => {
     await unmeasured.click();
     // Ожидаем завершение операции: await expect(unmeasured).toHaveAttribute("aria-pressed", "true.
     await expect(unmeasured).toHaveAttribute("aria-pressed", "true");
-    // Ожидаем завершение операции: await expect(page.getByText("Нет данных").first()).toBeVisible.
-    await expect(page.getByText("Нет данных").first()).toBeVisible();
+    await expect(
+      page.getByText("Нет данных").filter({ visible: true }).first()
+    ).toBeVisible();
 
     // Объявляем переменную reset .
     const reset = page.getByRole("button", { name: "Сбросить", exact: true });
@@ -122,8 +123,10 @@ test.describe("Стратегии", () => {
 
     // Ожидаем завершение операции: await sidebar(page, "Логи").click().
     await sidebar(page, "Логи").click();
-    // Ожидаем завершение операции: await expect(page.getByText(/Запуск стратегии/).first()).toBeV.
-    await expect(page.getByText(/Запуск стратегии/).first()).toBeVisible();
+    // Скрытые копии строки лога с других страниц не должны попадать в проверку.
+    await expect(
+      page.getByText(/Запуск стратегии/).filter({ visible: true }).first()
+    ).toBeVisible();
     // Закрываем текущий блок.
   });
 
@@ -154,6 +157,11 @@ test.describe("Стратегии", () => {
 
     // Объявляем переменную close .
     const close = page.getByRole("button", { name: "Закрыть карту" }).first();
+
+    // Карточка может быть выше вьюпорта: прокручиваем к самой кнопке,
+    // иначе её центр остаётся за нижним краем и hit-test не находит цель.
+    await close.scrollIntoViewIfNeeded();
+    await waitForAnimationsSettled(page);
 
     // Проверяем, что задняя грань реально кликабельна: под курсором в
     // центре кнопки должен лежать элемент этой кнопки.

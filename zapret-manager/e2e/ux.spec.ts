@@ -106,7 +106,7 @@ test.describe("UX: загрузка, пустые состояния, клави
     await expect(dialog).toBeVisible();
 
     // Первый фокус — в первом поле ввода, а не на крестике.
-    await expect(page.getByLabel("Название")).toBeFocused();
+    await expect(dialog.getByLabel("Название")).toBeFocused();
 
     // Видимый фокус при переходе клавиатурой.
     await page.keyboard.press("Shift+Tab");

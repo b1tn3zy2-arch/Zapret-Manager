@@ -237,6 +237,17 @@ test.describe("Адаптив", () => {
                     // Закрываем текущий блок.
                   }
 
+                  // Свёрнутые секции (Collapsible) остаются в DOM и сохраняют
+                  // полную высоту детей, хотя визуально обрезаны. Их содержимое
+                  // не должно считаться нижним краем страницы.
+                  const clipped = node.closest('[aria-hidden="true"], [inert]');
+
+                  if (clipped !== null && main.contains(clipped)) {
+                    // Выполняем операцию: continue.
+                    continue;
+                    // Закрываем текущий блок.
+                  }
+
                   // Проверяем условие: if (rect.bottom > mainRect.top) {.
                   if (rect.bottom > mainRect.top) {
                     // Обрабатываем конструкцию: deepest = Math.max(deepest, rect.bottom).

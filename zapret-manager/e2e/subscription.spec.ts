@@ -182,14 +182,11 @@ test.describe("Подписка и оплата", () => {
       )
       // Закрываем выражение или список аргументов.
     ).toBeVisible();
-    // «Обновить» без подписки выключен, «Убрать» не отрисовывается вовсе.
-    // exact: рядом есть иконка «Обновить данные о соединении».
+    // Ручной кнопки «Обновить» больше нет: снимок перечитывается сам.
+    // В пустом состоянии доступно добавление подписки, а удалять нечего.
     await expect(
-      // Выполняем операцию: page.getByRole("button", { name: "Обновить", exact: true }).
-      page.getByRole("button", { name: "Обновить", exact: true })
-      // Закрываем выражение или список аргументов.
-    ).toBeDisabled();
-    // Ожидаем завершение операции: await expect(page.getByRole("button", { name: "Убрать" })).toH.
+      page.getByRole("button", { name: "Добавить подписку", exact: true })
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Убрать" })).toHaveCount(0);
 
     // Выполняем операцию: expect(errors).toEqual([]).
@@ -616,20 +613,35 @@ test.describe("Подписка и оплата", () => {
     page,
     // Закрываем текущий блок.
   }) => {
+    // Кнопку «Обновить» убрали: привязанная подписка перечитывается
+    // таймером раз в минуту. Управляем временем страницы, чтобы не ждать.
+    await page.clock.install();
+
     // Выполняем операцию: const { errors } = await bootstrap(page).
     const { errors } = await bootstrap(page);
 
     // Ожидаем завершение операции: await openVpn(page).
     await openVpn(page);
-    // exact: рядом есть иконка «Обновить данные о соединении».
-    await page.getByRole("button", { name: "Обновить", exact: true }).click();
 
-    // Карточка жива: обновление не убрать данные.
+    // Объявляем переменную refreshCalls .
+    const refreshCalls = async (): Promise<number> =>
+      (await invokeArgs(page, "refresh_subscription")).length;
+
+    // До срабатывания таймера снимок уже загружен, но ещё не перечитывался.
+    expect(await refreshCalls()).toBe(0);
+
+    // Ожидаем завершение операции: await page.clock.fastForward(60_000).
+    await page.clock.fastForward(60_000);
+
+    // Ожидаем завершение операции: await expect.
+    await expect
+      .poll(refreshCalls, { message: "подписка не перечиталась по таймеру" })
+      .toBeGreaterThan(0);
+
+    // Карточка жива: обновление не убрало данные.
     await expect(page.getByText("Активна")).toBeVisible();
     // Ожидаем завершение операции: await expect(page.getByText("45.2 ГБ / 100.0 ГБ")).toBeVisible.
     await expect(page.getByText("45.2 ГБ / 100.0 ГБ")).toBeVisible();
-    // Выполняем операцию: expect(await invokeLog(page)).toContain("refresh_subscription".
-    expect(await invokeLog(page)).toContain("refresh_subscription");
 
     // Выполняем операцию: expect(errors).toEqual([]).
     expect(errors).toEqual([]);

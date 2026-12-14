@@ -67,12 +67,15 @@ test.describe("Логи", () => {
     // Ожидаем завершение операции: await openLogsWithEntries(page).
     await openLogsWithEntries(page);
 
-    // Ожидаем завершение операции: await expect(page.getByText("Запуск стратегии").first()).toBeV.
-    await expect(page.getByText("Запуск стратегии").first()).toBeVisible();
+    // Скрытые копии строки лога с других страниц не должны попадать в проверку.
+    await expect(
+      page.getByText("Запуск стратегии").filter({ visible: true }).first()
+    ).toBeVisible();
     // Ожидаем завершение операции: await expect(.
     await expect(
-      // Выполняем операцию: page.getByText("zapret поднят на порту 7911").first().
-      page.getByText("zapret поднят на порту 7911").first()
+      // Страницы приложения остаются смонтированными, поэтому в DOM есть
+      // скрытые строки лога: проверяем именно видимую.
+      page.getByText("zapret поднят на порту 7911").filter({ visible: true }).first()
       // Закрываем выражение или список аргументов.
     ).toBeVisible();
 
@@ -95,10 +98,14 @@ test.describe("Логи", () => {
 
     // Ожидаем завершение операции: await search.fill("Инъекция").
     await search.fill("Инъекция");
-    // Ожидаем завершение операции: await expect(page.getByText("Инъекция недоступна").first()).to.
-    await expect(page.getByText("Инъекция недоступна").first()).toBeVisible();
-    // Ожидаем завершение операции: await expect(page.getByText("Запуск стратегии")).toBeHidden().
-    await expect(page.getByText("Запуск стратегии")).toBeHidden();
+    await expect(
+      page.getByText("Инъекция недоступна").filter({ visible: true }).first()
+    ).toBeVisible();
+    // Фильтр убрал строку из видимого списка; скрытые копии других
+    // страниц не должны учитываться.
+    await expect(
+      page.getByText("Запуск стратегии").filter({ visible: true })
+    ).toHaveCount(0);
 
     // Ожидаем завершение операции: await search.fill("ничего не найдётся").
     await search.fill("ничего не найдётся");
@@ -111,8 +118,9 @@ test.describe("Логи", () => {
 
     // Ожидаем завершение операции: await search.fill("").
     await search.fill("");
-    // Ожидаем завершение операции: await expect(page.getByText("Запуск стратегии").first()).toBeV.
-    await expect(page.getByText("Запуск стратегии").first()).toBeVisible();
+    await expect(
+      page.getByText("Запуск стратегии").filter({ visible: true }).first()
+    ).toBeVisible();
     // Закрываем текущий блок.
   });
 
@@ -147,8 +155,10 @@ test.describe("Логи", () => {
     await expect(dialog).toHaveCount(0);
     // Ожидаем завершение операции: await waitForAnimationsSettled(page).
     await waitForAnimationsSettled(page);
-    // Ожидаем завершение операции: await expect(page.getByText("Запуск стратегии").first()).toBeV.
-    await expect(page.getByText("Запуск стратегии").first()).toBeVisible();
+    // Скрытая копия строки с другой страницы не должна влиять на проверку.
+    await expect(
+      page.getByText("Запуск стратегии").filter({ visible: true }).first()
+    ).toBeVisible();
 
     // Ожидаем завершение операции: await page.
     await page

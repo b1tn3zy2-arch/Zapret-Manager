@@ -1995,8 +1995,15 @@ export async function mockTauri(
           listeners.delete(id);
           // Закрываем текущий блок.
         },
-        // Выполняем операцию: emit: async () => null.
-        emit: async () => null,
+        // Тестам нужно доставлять события во фронтенд так же, как это
+        // делает бэкенд Tauri. Раньше emit был заглушкой и события
+        // tray-menu-open терялись, поэтому меню в тестах не открывалось.
+        emit: async (event: string, payload?: unknown) => {
+          // Выполняем операцию: dispatch(event, payload).
+          dispatch(event, payload);
+          // Возвращаем результат: null.
+          return null;
+        },
         // Закрываем текущий блок.
       };
 

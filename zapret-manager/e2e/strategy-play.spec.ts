@@ -68,8 +68,10 @@ test.describe("Карточки стратегий: запуск с обратн
       .getByRole("button", { name: "Логи", exact: true })
       // Выполняем операцию: .click().
       .click();
-    // Ожидаем завершение операции: await expect(page.getByText(/Запуск стратегии/).first()).toBeV.
-    await expect(page.getByText(/Запуск стратегии/).first()).toBeVisible();
+    // Скрытые копии строки лога с других страниц не должны попадать в проверку.
+    await expect(
+      page.getByText(/Запуск стратегии/).filter({ visible: true }).first()
+    ).toBeVisible();
     // Закрываем текущий блок.
   });
   // Закрываем текущий блок.
